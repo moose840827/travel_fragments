@@ -2215,6 +2215,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
     body.showFilters .placeSearch { flex: 1 1 100%; }
     .filterToggle.on { background: var(--blue); color: #fff; border-color: var(--blue); }
   }
+
+  /* No gradient masks; atlas map scrollable/zoomable on mobile */
+  nav.filter, .placePills { -webkit-mask-image: none !important; mask-image: none !important; }
+  @media (max-width: 680px) {
+    .atlas { padding: 16px 12px; }
+    .worldStage { aspect-ratio: auto; height: 320px; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; }
+    .worldStage svg { width: 240%; height: auto; max-width: none; }
+  }
 </style>
 </head>
 <body>
