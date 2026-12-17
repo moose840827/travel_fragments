@@ -343,6 +343,44 @@
     font-weight: 700;
   }
 
+  /* === Cover Flow Bookshelf === */
+  .rail {
+    overflow: hidden;
+    perspective: 1400px;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    padding-inline: 0;
+  }
+  .rail.dragging { cursor: grabbing; }
+  .books {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: clamp(248px, 23.5vw, 312px);
+    transform-style: preserve-3d;
+  }
+  .slot {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+  .slot .chosen {
+    margin: 0;
+    animation: none;
+    transition: box-shadow .25s;
+    -webkit-box-reflect: below 9px linear-gradient(transparent 74%, rgba(255, 255, 255, .20));
+  }
+  .slot .chosen:hover { transform: none; }
+  .slot:not(.active) .chosen { filter: brightness(.965); }
+  @media (prefers-reduced-motion: reduce) {
+    .slot .chosen { -webkit-box-reflect: none; }
+  }
+
   /* A6 Bunko Book Proportions */
   .chosen, .backbone {
     height: clamp(248px, 23.5vw, 312px);
@@ -1193,6 +1231,7 @@
       box-shadow: 0 6px 12px -6px rgba(75, 51, 25, .24);
     }
     .chosen, .backbone { height: clamp(192px, 50vw, 255px); }
+    .books { height: clamp(192px, 50vw, 255px); }
     .backbone { width: calc(var(--w, 20px) * 0.82); }
     .chosen .backbone { width: 9px; }
     .shelfNum { bottom: -21px; font-size: 8.5px; }
@@ -1262,6 +1301,7 @@
   const STORE_KEY = 'travel_fragments_v86_atlas';
   let me, T, b, day = 0, tab = '行程', archive = false, prev = null, drag = null, focusBook = null, tm = null;
   let hoverLockUntil = 0;
+  let coverPos = null, coverAnim = null, coverDrag = null, coverSuppressClickUntil = 0;
   let aiMode = 'audit', aiScope = 'all', aiExtra = '', aiPasteRaw = '', aiParsed = null;
   let seasonFilter = '全部', continentFilter = '全部', placeQuery = '';
   let previewReadOnly = false;
@@ -1723,14 +1763,117 @@
   }
 
   function booksHTML(activeList, t) {
-    return activeList.map(({ body: v, i }) => `<div class="slot${i === t.i ? ' active' : ''}">
-      ${i === t.i
-        ? `<button type="button" class="chosen" aria-label="翻開 ${esc(v.name)}" onclick="TF.openTrip(${i})"><div class="backbone" style="${binding(v)}"></div>${face(v)}</button>`
-        : `<button type="button" class="backbone" data-tip="${vol(v)}　${esc(v.name)}（${countryOf(v)} · ${seasonOf(v).name}）" aria-label="${esc(v.name)}" style="${binding(v)}" onmouseenter="TF.hoverPick(${i})" onclick="TF.pick(${i})"></button>`
-      }
+    return activeList.map(({ body: v, i }, pos) => `<div class="slot${i === t.i ? ' active' : ''}" data-pos="${pos}" data-idx="${i}">
+      <button type="button" class="chosen" aria-label="${i === t.i ? '翻開' : '選擇'} ${esc(v.name)}" onclick="TF.coverClick(${i}, ${pos})"><div class="backbone" style="${binding(v)}"></div>${face(v)}</button>
       <span class="shelfNum">${vol(v)}</span>
     </div>`).join('');
   }
+
+  /* === Cover Flow Engine === */
+  const coverGap = stageW => Math.max(52, Math.min(118, stageW * 0.165));
+  function layoutCover() {
+    const rail = $('.rail'), booksEl = $('.books');
+    if (!rail || !booksEl) return;
+    const { activeList } = getActiveShelfList();
+    if (!activeList.length) return;
+    if (coverPos === null || coverPos > activeList.length - 1) {
+      coverPos = Math.max(0, activeList.findIndex(v => v.id === focusBook));
+    }
+    const gap = coverGap(rail.clientWidth);
+    booksEl.querySelectorAll('.slot').forEach(slot => {
+      const off = +slot.dataset.pos - coverPos;
+      const abs = Math.abs(off);
+      const ry = Math.max(-58, Math.min(58, -off * 54));
+      const z = -Math.min(abs, 4) * 96;
+      const scale = 1 - Math.min(abs, 3) * 0.04;
+      slot.style.transform = `translateX(-50%) translateX(${off * gap}px) translateZ(${z}px) rotateY(${ry}deg) scale(${scale})`;
+      slot.style.zIndex = String(100 - Math.round(abs * 10));
+      slot.style.opacity = abs > 4.6 ? '0' : String(1 - Math.max(0, abs - 3.4) * 0.45);
+      slot.style.pointerEvents = abs > 4.6 ? 'none' : 'auto';
+      const num = slot.querySelector('.shelfNum');
+      if (num) num.style.opacity = abs < 0.6 ? '1' : '0.45';
+    });
+  }
+  function setCoverFocus(pos) {
+    const { activeList } = getActiveShelfList();
+    const t = activeList[Math.max(0, Math.min(activeList.length - 1, pos))];
+    if (!t) return;
+    if (t.id === focusBook && $('.catalog h2') && $('.catalog h2').textContent === t.body.name) return;
+    focusBook = t.id;
+    const catalogEl = $('.catalog');
+    if (catalogEl) catalogEl.innerHTML = catalogHTML(t);
+    const cab = $('.cabinet');
+    if (cab) cab.style.cssText = binding(t.body);
+    document.querySelectorAll('.books .slot').forEach(s => s.classList.toggle('active', +s.dataset.idx === t.i));
+    document.querySelectorAll('.pager button[data-idx]').forEach(el => {
+      el.setAttribute('aria-pressed', String(+el.dataset.idx === t.i));
+    });
+  }
+  function animateCoverTo(target) {
+    const { activeList } = getActiveShelfList();
+    if (!activeList.length) return;
+    target = Math.max(0, Math.min(activeList.length - 1, target));
+    setCoverFocus(target);
+    if (coverAnim) cancelAnimationFrame(coverAnim);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      coverPos = target; layoutCover(); return;
+    }
+    let last = performance.now();
+    const step = now => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      coverPos += (target - coverPos) * (1 - Math.exp(-dt * 9.5));
+      if (Math.abs(target - coverPos) < 0.0015) {
+        coverPos = target; layoutCover(); coverAnim = null; return;
+      }
+      layoutCover();
+      coverAnim = requestAnimationFrame(step);
+    };
+    coverAnim = requestAnimationFrame(step);
+  }
+  function initCoverFlow() {
+    const rail = $('.rail');
+    if (!rail) return;
+    const { activeList } = getActiveShelfList();
+    coverPos = Math.max(0, activeList.findIndex(v => v.id === focusBook));
+    layoutCover();
+    rail.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (coverAnim) cancelAnimationFrame(coverAnim);
+      coverDrag = { x: e.clientX, pos: coverPos, lastX: e.clientX, lastT: performance.now(), vel: 0, moved: false };
+      try { rail.setPointerCapture(e.pointerId); } catch {}
+    });
+    rail.addEventListener('pointermove', e => {
+      if (!coverDrag) return;
+      const gap = coverGap(rail.clientWidth);
+      const dx = e.clientX - coverDrag.x;
+      if (Math.abs(dx) > 5) { coverDrag.moved = true; rail.classList.add('dragging'); }
+      const now = performance.now();
+      if (now > coverDrag.lastT) coverDrag.vel = (e.clientX - coverDrag.lastX) / (now - coverDrag.lastT) * 1000 / gap;
+      coverDrag.lastX = e.clientX; coverDrag.lastT = now;
+      const list = getActiveShelfList().activeList;
+      coverPos = Math.max(-0.35, Math.min(list.length - 0.65, coverDrag.pos - dx / gap));
+      layoutCover();
+      setCoverFocus(Math.round(coverPos));
+    });
+    const endDrag = () => {
+      if (!coverDrag) return;
+      const wasMoved = coverDrag.moved;
+      const target = Math.round(coverPos - coverDrag.vel * 0.14);
+      coverDrag = null;
+      rail.classList.remove('dragging');
+      if (wasMoved) coverSuppressClickUntil = performance.now() + 250;
+      animateCoverTo(target);
+    };
+    rail.addEventListener('pointerup', endDrag);
+    rail.addEventListener('pointercancel', endDrag);
+    rail.addEventListener('wheel', e => {
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+      if (!d) return;
+      e.preventDefault();
+      animateCoverTo(Math.round(coverPos) + (d > 0 ? 1 : -1));
+    }, { passive: false });
+  }
+  window.addEventListener('resize', () => layoutCover());
 
   function catalogHTML(t) {
     const x = t.body;
@@ -1824,7 +1967,7 @@
     ${!t
       ? `<section class="empty">${art[archive ? 'Archive' : 'BookOpen']}<h2>${isFiltering ? '找不到符合條件的旅行書冊' : archive ? '尚未封存旅行' : '書架上還沒有旅行'}</h2><p>${isFiltering ? '試試清除季節、五大洲或關鍵字篩選。' : archive ? '封存的旅行會保留在這裡。' : '建立你的第一本旅行小冊，或從手邊的筆記開始。'}</p>${isFiltering ? `<div style="margin-top:14px">${btn('顯示全部旅行', 'TF.clearFilters()', 'border')}</div>` : ''}</section>`
       : `<section class="cabinet" style="${binding(t.body)}">
-          <div class="rail" aria-label="依冊號排列的旅行書冊" onmouseleave="TF.cancelHover()">
+          <div class="rail" aria-label="旅行書冊，左右拖曳或用方向鍵瀏覽" title="左右拖曳瀏覽書冊">
             <div class="books">${booksHTML(activeList, t)}</div>
           </div>
           <div class="catalog">${catalogHTML(t)}</div>
@@ -1999,6 +2142,7 @@
 
     if (!b) {
       root.innerHTML = h + library();
+      initCoverFlow();
       return;
     }
 
@@ -2655,12 +2799,11 @@
     }
   }
 
-  function hoverPick(i, fromPager = false) {
+  function hoverPick(i) {
     const now = performance.now();
-    // Prevent ping-pong jumping caused by horizontal layout shift right after a spine expands
-    if (!fromPager && now < hoverLockUntil) return;
-    if (!fromPager) hoverLockUntil = now + 220;
-    pick(i, !fromPager);
+    if (now < hoverLockUntil) return;
+    hoverLockUntil = now + 220;
+    pick(i);
   }
 
   function cancelHover() {
@@ -2691,26 +2834,13 @@
     window.scrollTo(0, 0);
   }
 
-  function pick(i, fromHover = false) {
+  function pick(i) {
     const target = me.trips[i];
     if (!target) return;
+    const { activeList } = getActiveShelfList();
+    const pos = activeList.findIndex(v => v.id === target.id);
+    if (pos >= 0 && $('.rail')) { animateCoverTo(pos); return; }
     focusBook = target.id;
-    if (fromHover && !b) {
-      const { activeList } = getActiveShelfList();
-      const booksEl = $('.books');
-      const catalogEl = $('.catalog');
-      if (booksEl && catalogEl && activeList.length) {
-        const t = activeList.find(v => v.id === focusBook) || activeList[0];
-        booksEl.innerHTML = booksHTML(activeList, t);
-        catalogEl.innerHTML = catalogHTML(t);
-        const cab = $('.cabinet');
-        if (cab) cab.style.cssText = binding(t.body);
-        document.querySelectorAll('.pager button[data-idx]').forEach(el => {
-          el.setAttribute('aria-pressed', String(+el.dataset.idx === t.i));
-        });
-        return;
-      }
-    }
     draw();
   }
 
@@ -2957,6 +3087,11 @@
   window.TF = {
     openTrip,
     pick,
+    coverClick: (i, pos) => {
+      if (performance.now() < coverSuppressClickUntil) return;
+      if (Math.round(coverPos) !== pos) { animateCoverTo(pos); return; }
+      openTrip(i);
+    },
     hoverPick,
     cancelHover,
     tripForm,
@@ -3211,7 +3346,7 @@
     const { activeList } = getActiveShelfList();
     if (activeList.length < 2) return;
     const cur = Math.max(0, activeList.findIndex(v => v.id === focusBook));
-    const next = activeList[(cur + (e.key === 'ArrowRight' ? 1 : -1) + activeList.length) % activeList.length];
+    const next = activeList[Math.max(0, Math.min(activeList.length - 1, cur + (e.key === 'ArrowRight' ? 1 : -1)))];
     if (next) { e.preventDefault(); pick(next.i); }
   });
 
