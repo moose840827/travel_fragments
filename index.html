@@ -1,0 +1,3170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="安排行程，將每一次旅行裝訂成冊的私人旅行藏書室。">
+<meta name="theme-color" content="#004ff0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='18' fill='%23004ff0'/%3E%3Cpolygon points='10,54 29,42 40,30 51,41 70,54 53,49 41,42 32,49' fill='%23ffffff'/%3E%3C/svg%3E">
+<title>旅行切片 · Travel Fragments</title>
+<style>
+  /* === Base & Design Tokens === */
+  :root {
+    --blue: #004ff0;
+    --blue-dark: #003cb8;
+    --ink-text: #1b2536;
+    --muted: #5a677d;
+    --rule: #dfded9;
+    --bg: #faf9f6;
+    --card: #fffefa;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    color: var(--ink-text);
+    background: var(--bg);
+    font: 15px/1.65 "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 1184px;
+    margin: 0 auto;
+    padding: 0 44px 88px;
+  }
+  button, input, select, textarea { color: inherit; font: inherit; }
+  button {
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+    padding: 9px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color .18s, color .18s, transform .2s, box-shadow .2s, border-color .18s;
+  }
+  button:hover { color: var(--blue); background: #ebf0ff; }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  :is(button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible) {
+    outline: 2px solid #f48249;
+    outline-offset: 2px;
+  }
+  .border { border: 1px solid var(--rule); background: #fff; }
+  .border:hover { border-color: #b9caf9; background: #f6f9ff; color: var(--blue); }
+  .primary, .primary:hover {
+    background: var(--blue);
+    color: #fff;
+    padding: 11px 20px;
+    box-shadow: 0 3px 10px rgba(0, 79, 240, .18);
+  }
+  .primary:hover { background: var(--blue-dark); color: #fff; }
+  .danger { color: #b42318; border: 1px solid #f2c6c2; background: #fff5f5; }
+  .danger:hover { background: #fee4e2; color: #912018; }
+
+  h1, h2, h3, p { margin: 0; }
+  h1 {
+    letter-spacing: .06em;
+    font: 700 clamp(30px, 3.6vw, 42px)/1.3 "Noto Serif TC", "Songti TC", Georgia, serif;
+  }
+  h2 { margin: 16px 0; font-size: 20px; }
+  h3 { font-size: 18px; }
+  p, em { color: var(--muted); white-space: pre-line; margin: 4px 0; font-size: 14px; }
+  em { font-style: normal; display: block; }
+  small, footer {
+    letter-spacing: .16em;
+    color: var(--blue);
+    font: 700 11px/1.5 Arial, sans-serif;
+  }
+  a { color: var(--blue); font-size: 14px; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* === Header & Navigation === */
+  header, .row, .brand, .action, .commands, .category, .catalog > div,
+  .tools button, .tripNav, .days, nav.filter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  header, .row { justify-content: space-between; }
+  header {
+    border-bottom: 1px solid var(--rule);
+    height: 82px;
+  }
+  header > div { display: flex; align-items: center; gap: 10px; }
+  .brand {
+    letter-spacing: .12em;
+    text-align: left;
+    color: #12264b;
+    padding: 4px 6px 4px 0;
+    font: 800 20px/1.25 "PingFang TC", sans-serif;
+    gap: 12px;
+  }
+  .brand:hover { background: transparent; color: var(--blue); }
+  .brand svg { width: 46px; height: 22px; flex-shrink: 0; display: block; }
+  .brand small {
+    letter-spacing: .16em;
+    font: 700 9px/1.5 Arial, sans-serif;
+    display: block;
+    color: var(--blue);
+  }
+  .action { justify-content: center; }
+  .iconOnly { padding: 10px; }
+  .iconOnly span { display: none; }
+  .account { font-size: 14px; }
+
+  /* === Title & Stats === */
+  .title { margin: 30px 0 14px; align-items: flex-end; }
+  .title h1 { margin-top: 4px; }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .stats b { color: var(--ink-text); font-family: Arial, sans-serif; margin-right: 4px; }
+
+  /* === Filter, Season & Five Continents Bar === */
+  nav.filter, nav.tripNav {
+    border-bottom: 1px solid var(--rule);
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .filterGroup { display: flex; align-items: center; gap: 22px; }
+  nav button {
+    color: #68748b;
+    border-radius: 0;
+    padding: 10px 2px 12px;
+  }
+  nav button:hover { background: transparent; color: var(--blue); }
+  nav .active {
+    color: var(--blue);
+    box-shadow: inset 0 -2.5px 0 var(--blue);
+  }
+  .filter i {
+    background: #edf0f3;
+    border-radius: 20px;
+    margin-left: 5px;
+    padding: 2px 7px;
+    font: 600 11px Arial, sans-serif;
+    font-style: normal;
+  }
+  .filter .active i { background: #e5ecff; color: var(--blue); }
+
+  .shelfModes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-bottom: 8px;
+  }
+  .shelfModes button {
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 16px;
+    color: #556480;
+    border: 1px solid #e0ded8;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .shelfModes button em {
+    margin: 0;
+    font-size: 11px;
+    color: #8894a8;
+    font-family: Arial, sans-serif;
+  }
+  .shelfModes button:hover { border-color: #b7c8fa; color: var(--blue); background: #f5f8ff; }
+  .shelfModes button.on {
+    background: #1b2536;
+    color: #fff;
+    border-color: #1b2536;
+  }
+  .shelfModes button.on em { color: rgba(255, 255, 255, .78); }
+  .filterBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--blue);
+    background: #edf3ff;
+    padding: 3px 10px;
+    border-radius: 14px;
+  }
+  .filterBadge button {
+    padding: 1px 6px;
+    font-size: 11.5px;
+    color: var(--blue);
+    border-radius: 10px;
+  }
+  .filterBadge button:hover { background: #dbe7ff; }
+
+  .placeFilterBar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 0 6px;
+  }
+  .placePills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .placePills button {
+    font-size: 12.5px;
+    padding: 5px 12px;
+    border-radius: 16px;
+    color: #4f5e78;
+    border: 1px solid #e0ded8;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .placePills button em {
+    margin: 0;
+    font-size: 11px;
+    color: #8894a8;
+    font-family: Arial, sans-serif;
+  }
+  .placePills button:hover { border-color: #b7c8fa; color: var(--blue); background: #f5f8ff; }
+  .placePills button.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .placePills button.on em { color: rgba(255, 255, 255, .82); }
+  .placeSearch {
+    position: relative;
+    margin-left: auto;
+    min-width: 190px;
+    flex: 0 1 240px;
+  }
+  .placeSearch svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8290a1;
+    pointer-events: none;
+  }
+  .placeSearch input {
+    margin: 0;
+    padding: 6px 10px 6px 32px;
+    font-size: 13px;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid #dfded9;
+  }
+
+  .seasonTag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #4f5e78;
+    background: #eeece6;
+    padding: 2px 9px;
+    border-radius: 12px;
+    margin-left: 6px;
+    letter-spacing: .04em;
+  }
+
+  /* === Physical Bookshelf Cabinet (A6 Bunko + Stripe Press Light) === */
+  .cabinet {
+    background:
+      radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0) 60%),
+      linear-gradient(121deg, rgba(212, 207, 196, .24) 0 9%, transparent 9.8% 21%, rgba(255, 255, 255, .36) 22% 32%, transparent 33%),
+      linear-gradient(102deg, #ebe8e1, #f6f4ee 68%, #efece5);
+    border-radius: 14px 14px 0 0;
+    grid-template-columns: 58% 42%;
+    align-items: center;
+    margin: 22px 0 38px;
+    display: grid;
+    position: relative;
+    box-shadow: inset 0 -24px 36px -30px rgba(82, 65, 45, .35);
+  }
+  .cabinet:after {
+    content: "";
+    background: linear-gradient(#fffbf2 0 2px, #dfd6c7 3px, #e8e0d2 6px, #d7ccbb 100%);
+    border-radius: 3px;
+    height: 18px;
+    position: absolute;
+    inset: auto -6px -16px;
+    box-shadow: 0 10px 20px -6px rgba(66, 46, 26, .28), 0 1px 1px rgba(105, 82, 52, .35);
+    pointer-events: none;
+  }
+
+  .rail {
+    scrollbar-width: thin;
+    scrollbar-color: #c2bbb0 transparent;
+    padding: 46px 24px 28px;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+  .books {
+    justify-content: center;
+    align-items: flex-end;
+    gap: 4px;
+    width: max-content;
+    min-width: 100%;
+    display: flex;
+    padding-bottom: 2px;
+  }
+
+  .slot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .shelfNum {
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    font: 600 9.5px/1 Arial, sans-serif;
+    letter-spacing: .08em;
+    color: rgba(65, 58, 48, .38);
+    pointer-events: none;
+    transition: color .2s;
+    user-select: none;
+    z-index: 2;
+  }
+  .slot:hover .shelfNum,
+  .slot.active .shelfNum {
+    color: rgba(27, 37, 54, .88);
+    font-weight: 700;
+  }
+
+  /* A6 Bunko Book Proportions */
+  .chosen, .backbone {
+    height: clamp(248px, 23.5vw, 312px);
+    padding: 0;
+    display: flex;
+    position: relative;
+    border-radius: 2px;
+  }
+
+  /* Standing Unopened A6 Spine (No text, pure color + seasonal cut) */
+  .backbone {
+    width: var(--w, 20px);
+    color: var(--text);
+    border-radius: 2.5px 2.5px 1px 1px;
+    background: linear-gradient(
+      180deg,
+      var(--ink) 0 calc(var(--cut) - 1.35%),
+      #ffffff calc(var(--cut) - 1.35%) calc(var(--cut) + 1.35%),
+      var(--ink) calc(var(--cut) + 1.35%)
+    );
+    box-shadow:
+      -5px 3px 9px rgba(45, 34, 18, .18),
+      0 3px 3px rgba(45, 34, 18, .22),
+      inset 1px 0 0 rgba(255, 255, 255, .28),
+      inset -1px 0 0 rgba(0, 0, 0, .14);
+    transition: transform .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s;
+  }
+  .backbone:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .16), rgba(255, 255, 255, .14) 18%, transparent 45%, rgba(0, 0, 0, .06) 80%, rgba(0, 0, 0, .18));
+    pointer-events: none;
+  }
+  button.backbone:hover {
+    background: linear-gradient(
+      180deg,
+      var(--ink) 0 calc(var(--cut) - 1.35%),
+      #ffffff calc(var(--cut) - 1.35%) calc(var(--cut) + 1.35%),
+      var(--ink) calc(var(--cut) + 1.35%)
+    );
+    color: var(--text);
+    transform: translateY(-9px);
+    box-shadow:
+      -7px 10px 16px rgba(45, 34, 18, .22),
+      0 6px 6px rgba(45, 34, 18, .18);
+  }
+  button.backbone[data-tip]:before {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: #162238;
+    color: #fff;
+    font: 500 11.5px/1.3 "PingFang TC", sans-serif;
+    letter-spacing: .04em;
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .16s ease, transform .16s ease;
+    box-shadow: 0 6px 14px rgba(14, 24, 48, .24);
+    z-index: 12;
+  }
+  button.backbone[data-tip]:hover:before,
+  button.backbone[data-tip]:focus-visible:before {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Chosen / Expanded A6 Book */
+  .chosen {
+    transform-origin: bottom;
+    background: #fff;
+    border-radius: 3px 2px 2px 3px;
+    margin: 0 12px;
+    transform: perspective(1200px) rotateY(7deg);
+    box-shadow:
+      2px 0 0 #f4f3ef,
+      4px 0 0 #e6e4dd,
+      -14px 8px 22px rgba(48, 36, 20, .20),
+      -3px 6px 8px rgba(48, 36, 20, .18);
+    transition: transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .2s;
+    animation: bookReveal .16s cubic-bezier(.22, 1, .36, 1);
+  }
+  @keyframes bookReveal {
+    from { opacity: .82; transform: perspective(1200px) rotateY(16deg) scale(.985); }
+    to   { opacity: 1;   transform: perspective(1200px) rotateY(7deg) scale(1); }
+  }
+  .chosen:hover {
+    background: #fff;
+    transform: perspective(1200px) rotateY(2deg) translateY(-6px);
+    box-shadow:
+      2px 0 0 #f4f3ef,
+      4px 0 0 #e6e4dd,
+      -18px 14px 28px rgba(48, 36, 20, .24),
+      -4px 8px 10px rgba(48, 36, 20, .16);
+  }
+  .chosen .backbone {
+    width: 11px;
+    height: 100%;
+    box-shadow: none;
+    border-radius: 3px 0 0 2px;
+    flex-shrink: 0;
+  }
+
+  /* Book Front Cover (Exact A6 aspect ratio 105/148) */
+  .front {
+    aspect-ratio: 105 / 148;
+    background: #fff;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    container-type: inline-size;
+    border-radius: 0 2px 2px 0;
+  }
+  .front > img, .front > svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+  .front > i, .pager i {
+    background: linear-gradient(
+      180deg,
+      var(--ink) 0 calc(var(--cut) - 1.35%),
+      #ffffff calc(var(--cut) - 1.35%) calc(var(--cut) + 1.35%),
+      var(--ink) calc(var(--cut) + 1.35%)
+    );
+  }
+  .front > i {
+    width: 3.4%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+  }
+  .chosen .front:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .09), transparent 3.5%, rgba(0, 0, 0, .06) 5.5%, rgba(255, 255, 255, .22) 6.8%, transparent 12% 98%, rgba(0, 0, 0, .06));
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* Generated Editorial Cover inside .front */
+  .edition {
+    text-align: left;
+    color: #151719;
+    padding: 8% 7% 0 10%;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    background: #fff;
+  }
+  .edition small {
+    color: var(--ink);
+    font-size: 4.2cqw;
+    letter-spacing: .16em;
+    display: block;
+  }
+  .edition b {
+    margin-top: 5%;
+    font: 700 13.5cqw/1.22 "Noto Serif TC", serif;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: #18202c;
+  }
+  .edition .artbox {
+    position: absolute;
+    top: 39%;
+    left: 7%;
+    width: 89%;
+    height: 43%;
+    overflow: hidden;
+    border-radius: 2px;
+    background: #f4f3ef;
+  }
+  .edition .artbox img, .edition .artbox svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .edition .meta {
+    position: absolute;
+    bottom: 4%;
+    left: 9.5%;
+    right: 6%;
+    display: flex;
+    align-items: center;
+    gap: 4cqw;
+    font: 700 3.8cqw/1.35 Arial, sans-serif;
+    color: #364152;
+  }
+  .edition strong {
+    background: var(--ink);
+    color: var(--text);
+    padding: 2cqw 2.6cqw;
+    font-size: 8.5cqw;
+    line-height: 1;
+  }
+
+  /* Right Catalog Info Panel */
+  .catalog { padding: 30px 28px 30px 14px; }
+  .catalog small {
+    color: #354461;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .catalog small i {
+    background: var(--ink);
+    width: 28px;
+    height: 2px;
+    display: inline-block;
+  }
+  .catalog h2 {
+    letter-spacing: .07em;
+    margin: 12px 0 16px;
+    font: 700 clamp(30px, 3.6vw, 48px)/1.28 "Noto Serif TC", Georgia, serif;
+  }
+  .catalog > div {
+    color: #43516a;
+    font-variant-numeric: tabular-nums;
+    margin: 8px 0;
+    font-size: 14.5px;
+  }
+  .catalog .cta { flex-wrap: wrap; margin-top: 24px; gap: 10px; }
+  .turn { flex-direction: row-reverse; gap: 16px; }
+  .spineBtn { font-size: 14px; border: 1px solid #d9d8d2; background: rgba(255, 255, 255, .75); }
+  .spineBtn:hover { background: #fff; border-color: #b5c9fc; }
+
+  /* Multi-Row Book Index Grid */
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    gap: 8px;
+    padding: 4px 0 12px;
+    align-items: stretch;
+  }
+  .pager button {
+    width: 100%;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    display: flex;
+    padding: 9px 12px;
+    color: #3f4e68;
+    background: var(--card);
+    border: 1px solid #ebe9e2;
+    border-radius: 10px;
+    text-align: left;
+  }
+  .pager button:hover {
+    border-color: #c2d4fd;
+    background: #f6f9ff;
+    color: var(--blue);
+  }
+  .pager i { width: 6px; height: 26px; border-radius: 1.5px; display: inline-block; flex-shrink: 0; }
+  .pager .pMeta { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .pager .pTitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .pager .pSub { font-size: 11px; color: #7a869a; font-weight: 500; letter-spacing: .04em; }
+  .pager button[aria-pressed="true"] {
+    color: var(--blue);
+    background: #e9f0ff;
+    border-color: #b7ccfc;
+  }
+  .pager button[aria-pressed="true"] .pSub { color: #3d62b5; }
+
+  /* Bottom Utility Tools */
+  .tools {
+    border: 0;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    display: grid;
+    margin-top: 14px;
+  }
+  .tools button {
+    text-align: left;
+    color: #1b2c4a;
+    background: var(--card);
+    border: 1px solid #e6e3db;
+    border-radius: 12px;
+    gap: 14px;
+    padding: 16px;
+  }
+  .tools button:hover {
+    border-color: #b5c9fc;
+    background: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(18, 45, 99, .06);
+  }
+  .tools button i {
+    width: 40px;
+    height: 40px;
+    color: var(--blue);
+    background: #edf3ff;
+    border-radius: 10px;
+    place-items: center;
+    display: grid;
+    flex-shrink: 0;
+  }
+  .tools button > svg { color: #8290a1; margin-left: auto; flex-shrink: 0; }
+  .tools em { font-size: 12px; font-weight: 400; margin-top: 2px; }
+
+  /* === Visited Countries World Atlas Section === */
+  .atlas {
+    margin-top: 34px;
+    background: var(--card);
+    border: 1px solid #e6e3db;
+    border-radius: 16px;
+    padding: 26px 28px 24px;
+  }
+  .atlasHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .atlasHead h2 {
+    margin: 4px 0 0;
+    font: 700 22px/1.3 "Noto Serif TC", Georgia, serif;
+    letter-spacing: .05em;
+  }
+  .atlasStats {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .atlasStats b { color: var(--blue); font-family: Arial, sans-serif; font-size: 15px; margin-right: 3px; }
+  .worldStage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    background: radial-gradient(circle at 50% 45%, #f7f6f1 0%, #f1efe8 100%);
+    border-radius: 12px;
+    border: 1px solid #ebe8df;
+    overflow: hidden;
+  }
+  .worldStage svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .mapPin { cursor: pointer; }
+  .mapPin circle.dot { transition: r .18s ease; }
+  .mapPin:hover circle.dot { r: 6.5; }
+  .mapPin rect.tagBg { transition: fill .18s ease; }
+  .mapPin:hover rect.tagBg { fill: var(--blue); }
+  .countryTags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .countryTag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid #e1dfd8;
+    font-size: 13px;
+    color: #2c3a52;
+  }
+  .countryTag:hover {
+    border-color: #b7c8fa;
+    background: #f5f8ff;
+    color: var(--blue);
+  }
+  .countryTag.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  .countryTag i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .countryTag span.cnt {
+    font-size: 11px;
+    font-family: Arial, sans-serif;
+    opacity: .72;
+  }
+
+  footer {
+    border-top: 1px solid var(--rule);
+    color: #747d8c;
+    justify-content: space-between;
+    margin-top: 32px;
+    padding-top: 20px;
+    font-size: 10px;
+    display: flex;
+  }
+  .empty { text-align: center; padding: 64px 24px; color: var(--muted); }
+
+  /* === Trip Detail / Reading View === */
+  .tripNav { justify-content: flex-start; gap: 32px; }
+  .tripNav button { padding: 12px 4px; }
+  .days {
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 22px 0 10px;
+    overflow-x: auto;
+  }
+  .days button {
+    text-align: left;
+    background: #fff;
+    border: 1px solid #dedfdc;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    flex: none;
+  }
+  .days b { letter-spacing: .07em; font: 700 11.5px/1.7 Arial, sans-serif; display: block; }
+  .days .primary { border-color: var(--blue); }
+
+  .reading article {
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    display: grid;
+    position: relative;
+  }
+  article > div {
+    border-left: 1px solid #cbd5e9;
+    padding: 8px 18px 26px 26px;
+    position: relative;
+  }
+  article > div:before {
+    content: "";
+    background: var(--ink, var(--blue));
+    border-radius: 50%;
+    width: 10px;
+    height: 10px;
+    position: absolute;
+    top: 14px;
+    left: -5.5px;
+    box-shadow: 0 0 0 4px var(--bg);
+  }
+  time {
+    padding-top: 5px;
+    font: 700 18px/1.45 Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: var(--blue);
+  }
+  time em { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .category {
+    letter-spacing: .04em;
+    color: #405887;
+    gap: 6px;
+    margin-bottom: 5px;
+    font-size: 12px;
+  }
+  .category svg, article a svg { vertical-align: middle; width: 14px; height: 14px; }
+  article button { color: #637592; align-self: flex-start; }
+  article a { margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; }
+
+  .box {
+    background: #eef3ff;
+    border-radius: 14px;
+    margin: 22px 0;
+    padding: 22px 24px;
+  }
+  .box p { margin-bottom: 14px; }
+  .issue, .check, details {
+    border-bottom: 1px solid var(--rule);
+    padding: 13px 0;
+  }
+  .check { display: flex; align-items: center; gap: 10px; font-weight: 500; margin: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+
+  /* AI Mode Pills */
+  .aiModes { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+  .aiModes button {
+    background: #fff;
+    border: 1px solid #d4dfff;
+    color: #365083;
+    font-size: 13px;
+    padding: 7px 14px;
+    border-radius: 20px;
+  }
+  .aiModes button.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  /* === Upgraded AI Assistant Workspace === */
+  .aiGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 18px;
+    margin: 22px 0;
+    align-items: start;
+  }
+  .aiCard {
+    background: var(--card);
+    border: 1px solid #e6e3db;
+    border-radius: 16px;
+    padding: 20px 22px;
+  }
+  .aiCard + .aiCard { margin-top: 16px; }
+  .aiCard h2 { margin: 4px 0 10px; font-size: 19px; }
+  .rhythmBars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+    gap: 8px;
+    margin: 14px 0 6px;
+  }
+  .rhythmDay {
+    background: #f6f5f0;
+    border: 1px solid #eae8e1;
+    border-radius: 10px;
+    padding: 9px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .16s, background-color .16s;
+  }
+  .rhythmDay:hover { border-color: #b7c8fa; background: #f2f6ff; }
+  .rhythmDay.selected { border-color: var(--blue); background: #edf3ff; }
+  .rhythmDay b { display: block; font: 700 11px/1.3 Arial, sans-serif; color: #556480; }
+  .rhythmDay strong { display: block; font: 700 16px/1.4 Arial, sans-serif; color: var(--ink-text); margin: 2px 0; }
+  .paceBadge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 10px;
+  }
+  .pace-empty { background: #ecebe6; color: #6c778a; }
+  .pace-low   { background: #e6f4ee; color: #1b6b4f; }
+  .pace-mid   { background: #e8f0ff; color: #124ad8; }
+  .pace-high  { background: #fdece8; color: #b4341e; }
+
+  .issueList { display: grid; gap: 10px; margin-top: 14px; }
+  .issueCard {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 13px;
+    border-radius: 11px;
+    background: #fff;
+    border: 1px solid #ebe9e2;
+    border-left: 3.5px solid var(--blue);
+  }
+  .issueCard.conflict { border-left-color: #d93829; background: #fff9f8; }
+  .issueCard.tight    { border-left-color: #d97706; background: #fffcf5; }
+  .issueCard.gap      { border-left-color: #004ff0; background: #f8faff; }
+  .issueCard.order,
+  .issueCard.unscheduled { border-left-color: #6b7280; }
+  .issueCard .iBody { min-width: 0; }
+  .issueCard .iTitle { font-size: 13.5px; font-weight: 700; color: var(--ink-text); }
+  .issueCard .iDesc  { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .issueCard .iActs  { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+  .issueCard .iActs button { font-size: 12px; padding: 5px 10px; border-radius: 8px; }
+
+  .scopeBar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+  .scopeBar button {
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 16px;
+    border: 1px solid #dfded9;
+    background: #fff;
+    color: #556480;
+  }
+  .scopeBar button.on { background: #1b2536; color: #fff; border-color: #1b2536; }
+
+  .aiChips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .aiChips button {
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 14px;
+    border: 1px dashed #c8d4f0;
+    background: #f7f9ff;
+    color: #365083;
+  }
+  .aiChips button:hover { border-style: solid; border-color: var(--blue); background: #eaf0ff; }
+
+  .aiPromptBox {
+    background: #f5f4ef;
+    border: 1px solid #e4e2da;
+    border-radius: 10px;
+    padding: 11px 13px;
+    font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #2c384e;
+    max-height: 155px;
+    overflow: auto;
+    white-space: pre-wrap;
+    margin: 10px 0 12px;
+  }
+
+  .smartImportList { display: grid; gap: 8px; margin: 12px 0; }
+  .importRow {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #e6e4dc;
+    background: #fff;
+    font-size: 13.5px;
+    margin: 0;
+    font-weight: 500;
+  }
+  .importRow.dup { opacity: .65; background: #faf9f6; }
+  .importRow .irMain { flex: 1; min-width: 0; }
+  .importRow .irMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 3px; font-size: 12px; color: var(--muted); }
+  .irBadge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 10px;
+  }
+  .ir-new      { background: #e6f4ee; color: #166534; }
+  .ir-conflict { background: #fdece8; color: #b42318; }
+  .ir-dup      { background: #ecebe6; color: #5a677d; }
+  .ir-rain     { background: #e8f0ff; color: #124ad8; }
+  .ir-oob      { background: #fef3c7; color: #92400e; }
+
+  /* === Per-Trip Companions & Sharing === */
+  .companionRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    font-size: 13.5px;
+    color: #43516a;
+  }
+  .avatarStack { display: inline-flex; align-items: center; }
+  .avatarDot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ink, var(--blue));
+    color: #fff;
+    font: 700 11px/1 "PingFang TC", sans-serif;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #f5f3ed;
+    margin-left: -6px;
+  }
+  .avatarDot:first-child { margin-left: 0; }
+  .shareBanner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #eef3ff;
+    border: 1px solid #cddcff;
+    border-radius: 12px;
+    padding: 11px 16px;
+    margin: 14px 0 4px;
+    font-size: 13.5px;
+    color: #1d3a7a;
+  }
+  .memberList { display: grid; gap: 8px; margin: 12px 0; }
+  .memberItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #e6e4dc;
+    background: #faf9f6;
+  }
+  .memberItem .mInfo { min-width: 0; }
+  .memberItem .mName { font-weight: 700; font-size: 14px; color: var(--ink-text); }
+  .memberItem .mCode { font-size: 11.5px; color: var(--muted); font-family: Arial, sans-serif; }
+  .memberItem .mActs { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .memberItem select { width: auto; margin: 0; padding: 5px 8px; font-size: 12.5px; }
+  .shareBox {
+    background: #f5f4ef;
+    border: 1px solid #e5e3db;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 12px 0;
+  }
+  .shareUrlRow { display: flex; gap: 8px; margin-top: 8px; }
+  .shareUrlRow input { margin: 0; font-size: 13px; background: #fff; }
+  .pastCompanions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pastCompanions button {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 14px;
+    border: 1px dashed #c2d1f4;
+    background: #f6f9ff;
+    color: #2b4b8c;
+  }
+  .pastCompanions button:hover { border-style: solid; border-color: var(--blue); }
+
+  /* Print Preview Sheets */
+  .printcover { justify-content: center; height: 340px; margin: 20px 0; display: flex; }
+  .sheet {
+    background: #fff;
+    max-width: 580px;
+    margin: 22px auto;
+    padding: 30px;
+    border-radius: 12px;
+    border: 1px solid #ecebe6;
+  }
+  .sheet div { border-bottom: 1px solid var(--rule); break-inside: avoid; padding: 10px 0; }
+  .sheet b { color: var(--blue); }
+
+  /* Dialog / Modal */
+  dialog {
+    width: min(92vw, 540px);
+    color: inherit;
+    border: none;
+    border-radius: 18px;
+    max-height: 90dvh;
+    padding: 24px;
+    background: #fff;
+    box-shadow: 0 24px 65px rgba(16, 25, 51, .24);
+  }
+  dialog::backdrop {
+    background: rgba(11, 34, 78, .42);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  dialog h2 { margin: 0; font-size: 20px; }
+  label { margin: 12px 0; font-size: 13.5px; font-weight: 600; display: block; }
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; display: grid; }
+  input, select, textarea {
+    background: #fafafa;
+    border: 1px solid #d9deea;
+    border-radius: 8px;
+    width: 100%;
+    margin-top: 6px;
+    padding: 9px 11px;
+    font-size: 15px;
+    display: block;
+  }
+  input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); display: inline-block; flex-shrink: 0; }
+  input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
+  textarea { height: 200px; resize: vertical; }
+  .stack { display: grid; gap: 8px; margin-top: 14px; }
+  .stack button { text-align: left; border: 1px solid var(--rule); padding: 12px 14px; }
+  .full { width: 100%; margin-top: 16px; }
+  .btnRow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+  /* Binding Studio Preview inside Dialog */
+  .bindingStudio {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 20px;
+    align-items: start;
+    margin: 18px 0 8px;
+  }
+  .studioStage {
+    background: linear-gradient(145deg, #f3f1eb, #e8e5dc);
+    border-radius: 12px;
+    padding: 20px 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 228px;
+  }
+  .studioStage .chosen { height: 182px; margin: 0; transform: perspective(900px) rotateY(6deg); }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    padding: 0;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .18);
+  }
+  .swatch:hover { transform: scale(1.12); }
+
+  /* Toast Notification */
+  #toast:not(:empty) {
+    color: #fff;
+    z-index: 40;
+    background: #132342;
+    border-radius: 14px;
+    width: max-content;
+    max-width: 90vw;
+    padding: 10px 22px;
+    font-size: 13.5px;
+    position: fixed;
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 10px 28px rgba(10, 20, 44, .28);
+  }
+
+  /* A4 Imposition Print Layer */
+  .proof { position: absolute; top: 0; left: -500mm; }
+  .paper { break-after: page; grid-template-columns: 1fr 1fr; width: 210mm; height: 296mm; display: grid; }
+  .piece {
+    border: .1mm dashed #b0b9c6;
+    width: 105mm;
+    height: 148mm;
+    padding: 9mm 8mm 12mm;
+    font-size: 9.5pt;
+    position: relative;
+    overflow: hidden;
+  }
+  .piece > div { border-bottom: .2mm solid #ddd; padding: 2mm 0; }
+  .piece > em { font-size: 8pt; position: absolute; bottom: 4mm; right: 8mm; }
+  .piece.piececover { padding: 0; }
+  .piececover > div.front { width: 100%; height: 100%; }
+  .piececover em { display: none; }
+
+  /* === Responsive Breakpoints === */
+  @media (max-width: 860px) {
+    main { padding-inline: 22px; }
+    .cabinet { grid-template-columns: 1fr; margin-bottom: 34px; }
+    .catalog { padding: 14px 22px 24px; }
+    .tools { grid-template-columns: 1fr; gap: 10px; }
+    .aiGrid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    main { padding: 0 16px 104px; }
+    header { height: 68px; }
+    .brand { font-size: 17px; gap: 9px; }
+    .brand svg { width: 38px; height: 18px; }
+    .brand small { font-size: 8px; }
+    .account span { display: none; }
+    .title { margin: 22px 0 12px; flex-wrap: wrap; }
+    .title h1 { font-size: 30px; }
+    .cabinet { background: transparent; box-shadow: none; margin: 14px 0 22px; }
+    .cabinet:after { display: none; }
+    .rail {
+      background: linear-gradient(125deg, #eae6de 21%, #f5f3ec 22% 38%, #efece4 39%);
+      border-bottom: 10px solid #d9cebe;
+      border-radius: 12px 12px 0 0;
+      padding: 34px 14px 24px;
+      box-shadow: 0 6px 12px -6px rgba(75, 51, 25, .24);
+    }
+    .chosen, .backbone { height: clamp(192px, 50vw, 255px); }
+    .backbone { width: calc(var(--w, 20px) * 0.82); }
+    .chosen .backbone { width: 9px; }
+    .shelfNum { bottom: -21px; font-size: 8.5px; }
+    .catalog { padding: 18px 2px 0; }
+    .catalog h2 { font-size: 28px; }
+    .placeSearch { margin-left: 0; flex: 1 1 100%; }
+    .pager { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .pager button { padding: 8px 10px; font-size: 12.5px; }
+    .atlas { padding: 18px 16px; }
+    .bindingStudio { grid-template-columns: 1fr; }
+    .tripTitle { gap: 12px; }
+    .tripTitle .commands { justify-content: flex-end; width: 100%; }
+    .tripNav {
+      z-index: 20;
+      bottom: 0;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      padding: 7px 6px calc(6px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--rule);
+      border-bottom: none;
+      background: rgba(255, 254, 250, .94);
+      justify-content: space-around;
+      gap: 0;
+      position: fixed;
+      inset-inline: 0;
+      box-shadow: 0 -2px 16px rgba(32, 48, 88, .08);
+    }
+    .tripNav button { flex-direction: column; gap: 3px; padding: 5px 10px; font-size: 11.5px; }
+    .tripNav .active { box-shadow: none; background: #e7eeff; border-radius: 10px; }
+    .reading article { grid-template-columns: 60px minmax(0, 1fr) auto; }
+    article > div { padding: 8px 4px 22px 16px; }
+    time { font-size: 15px; }
+    h3 { font-size: 16.5px; }
+    #toast:not(:empty) { bottom: 96px; }
+  }
+  @media print {
+    @page { size: A6; margin: 9mm; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; font-size: 10pt; }
+    main { padding: 0; }
+    header, nav, .title, .noprint, footer, .commands, #toast { display: none !important; }
+    .printcover { height: 120mm; margin: 0; }
+    .sheet { break-before: page; margin: 0; padding: 0; border: none; }
+    .sheet div { padding: 4px 0; }
+    .sheet p { font-size: 8pt; }
+  }
+</style>
+</head>
+<body>
+<main id="root" class="home"></main>
+<dialog id="panel"></dialog>
+<div role="status" id="toast"></div>
+
+<script>
+(() => {
+  /* === Utilities & State === */
+  const $ = s => document.querySelector(s);
+  const root = $('#root');
+  const panel = $('#panel');
+  const esc = s => String(s ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+  const clone = x => JSON.parse(JSON.stringify(x));
+
+  const STORE_KEY = 'travel_fragments_v86_atlas';
+  let me, T, b, day = 0, tab = '行程', archive = false, prev = null, drag = null, focusBook = null, tm = null;
+  let hoverLockUntil = 0;
+  let aiMode = 'audit', aiScope = 'all', aiExtra = '', aiPasteRaw = '', aiParsed = null;
+  let seasonFilter = '全部', continentFilter = '全部', placeQuery = '';
+  let previewReadOnly = false;
+  const canEdit = () => !previewReadOnly && (!T || T.role !== 'view');
+  const CONTINENTS = ['亞洲', '歐洲', '美洲', '大洋洲', '非洲'];
+
+  /* === Country Reference Directory (Name, Continent, Lat, Lon) === */
+  const COUNTRY_DB = {
+    '日本':     { continent: '亞洲', lat: 36.2,  lon: 138.2, match: /日本|九州|福岡|熊本|阿蘇|高千穗|京都|函館|瀨戶內|輕井澤|金澤|札幌|奈良|沖繩|東京|大阪|北海道/ },
+    '韓國':     { continent: '亞洲', lat: 36.0,  lon: 127.8, match: /韓國|釜山|首爾|濟州/ },
+    '台灣':     { continent: '亞洲', lat: 23.7,  lon: 121.0, match: /台灣|臺灣|台北|臺北|台南|花蓮|台東|台中|高雄/ },
+    '泰國':     { continent: '亞洲', lat: 15.8,  lon: 100.9, match: /泰國|曼谷|清邁|普吉/ },
+    '新加坡':   { continent: '亞洲', lat: 1.35,  lon: 103.8, match: /新加坡/ },
+    '越南':     { continent: '亞洲', lat: 16.0,  lon: 106.5, match: /越南|河內|峴港|胡志明/ },
+    '法國':     { continent: '歐洲', lat: 46.6,  lon: 2.2,   match: /法國|巴黎|里昂|普羅旺斯|尼斯/ },
+    '英國':     { continent: '歐洲', lat: 54.0,  lon: -2.0,  match: /英國|倫敦|愛丁堡|牛津/ },
+    '冰島':     { continent: '歐洲', lat: 64.9,  lon: -19.0, match: /冰島|雷克雅維克/ },
+    '義大利':   { continent: '歐洲', lat: 42.5,  lon: 12.5,  match: /義大利|羅馬|佛羅倫斯|威尼斯|米蘭/ },
+    '瑞士':     { continent: '歐洲', lat: 46.8,  lon: 8.2,   match: /瑞士|蘇黎世|策馬特|少女峰/ },
+    '德國':     { continent: '歐洲', lat: 51.1,  lon: 10.4,  match: /德國|柏林|慕尼黑/ },
+    '西班牙':   { continent: '歐洲', lat: 40.4,  lon: -3.7,  match: /西班牙|巴塞隆納|馬德里/ },
+    '美國':     { continent: '美洲', lat: 39.5,  lon: -98.5, match: /美國|紐約|洛杉磯|舊金山|西雅圖|波士頓/ },
+    '加拿大':   { continent: '美洲', lat: 56.1,  lon: -106.3,match: /加拿大|溫哥華|多倫多|班夫/ },
+    '秘魯':     { continent: '美洲', lat: -9.2,  lon: -75.0, match: /秘魯|馬丘比丘|庫斯科/ },
+    '墨西哥':   { continent: '美洲', lat: 23.6,  lon: -102.5,match: /墨西哥|坎昆/ },
+    '澳洲':     { continent: '大洋洲', lat: -25.3, lon: 133.8, match: /澳洲|墨爾本|雪梨|布里斯本|塔斯馬尼亞/ },
+    '紐西蘭':   { continent: '大洋洲', lat: -41.5, lon: 172.8, match: /紐西蘭|奧克蘭|皇后鎮/ },
+    '摩洛哥':   { continent: '非洲', lat: 31.8,  lon: -7.1,  match: /摩洛哥|馬拉喀什|舍夫沙萬/ },
+    '埃及':     { continent: '非洲', lat: 26.8,  lon: 30.8,  match: /埃及|開羅|路克索/ },
+    '南非':     { continent: '非洲', lat: -30.5, lon: 22.9,  match: /南非|開普敦/ }
+  };
+
+  /* === User's Geometric Ridge / Open-Book Brand Mark === */
+  const BRAND_SVG = `<svg viewBox="0 0 80 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <polygon points="2,24 27,12 40,2 53,11 78,24 56,19 42,12 31,19" fill="#004ff0"/>
+  </svg>`;
+
+  /* === Lucide-style Inline SVG Icons === */
+  const art = {
+    Settings2: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>`,
+    Plus: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`,
+    BookOpen: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"/><path d="M20 19a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2l-4 0a5 5 0 0 0-4 2 5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>`,
+    CalendarDays: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg>`,
+    MapPin: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>`,
+    Archive: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>`,
+    Map: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.1 5.6a2 2 0 0 0 1.8 0l3.7-1.8A1 1 0 0 1 21 4.6v12.8a1 1 0 0 1-.6.9l-4.5 2.3a2 2 0 0 1-1.8 0l-4.2-2.1a2 2 0 0 0-1.8 0l-3.7 1.8A1 1 0 0 1 3 19.4V6.6a1 1 0 0 1 .6-.9l4.5-2.3a2 2 0 0 1 1.8 0z"/><path d="M15 5.8v15M9 3.2v15"/></svg>`,
+    Tickets: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3.2 8.2 11-5a2 2 0 0 1 2.6 1L18.6 8"/><rect x="2" y="8" width="20" height="13" rx="2"/><path d="M6 10V8M6 14v1M6 19v2"/></svg>`,
+    ListChecks: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h8M13 12h8M13 19h8"/><path d="m3 17 2 2 4-4M3 7l2 2 4-4"/></svg>`,
+    Route: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>`,
+    FileInput: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1"/><path d="M14 2v6h6M2 15h10m-3 3 3-3-3-3"/></svg>`,
+    ArrowRight: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+    Pencil: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2l-1.3 4.4 4.4-1.3z"/><path d="m15 5 4 4"/></svg>`,
+    LockKeyhole: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>`,
+    ChevronLeft: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+    ChevronRight: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
+    Ellipsis: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`,
+    Palette: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".6" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".6" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".6" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".6" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6Z"/></svg>`,
+    Search: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`,
+    ArrowDownToLine: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></svg>`,
+    RotateCcw: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
+    TrainFront: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3m10-3 2 3"/></svg>`,
+    Bed: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></svg>`,
+    Navigation: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`,
+    Users: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    Sparkles: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2.8a1 1 0 0 1 2 0l1 5.6a2 2 0 0 0 1.6 1.6l5.6 1a1 1 0 0 1 0 2l-5.6 1a2 2 0 0 0-1.6 1.6l-1 5.6a1 1 0 0 1-2 0l-1-5.6a2 2 0 0 0-1.6-1.6l-5.6-1a1 1 0 0 1 0-2l5.6-1a2 2 0 0 0 1.6-1.6z"/><path d="M20 2v4M22 4h-4"/><circle cx="4" cy="20" r="1.8"/></svg>`,
+    X: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`
+  };
+
+  /* === Helpers === */
+  const btn = (t, c, k = '') => `<button type="button" class="${k}" onclick="${esc(c)}">${esc(t)}</button>`;
+  const action = (title, cmd, icon, cls = '') =>
+    `<button type="button" title="${esc(title)}" aria-label="${esc(title)}" class="action ${cls}" onclick="${esc(cmd)}">${art[icon]}<span>${esc(title)}</span></button>`;
+  const field = (l, n, v = '', type = 'text', extra = '') =>
+    `<label>${l}<input name="${n}" type="${type}" value="${esc(v)}" ${extra}></label>`;
+  const opts = (l, n, a, v) =>
+    `<label>${l}<select name="${n}">${a.map((t, i) => `<option value="${i}" ${i == v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+
+  function msg(t) {
+    $('#toast').textContent = t;
+    clearTimeout(tm);
+    tm = setTimeout(() => { $('#toast').textContent = ''; }, 3800);
+  }
+
+  function copyText(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      msg('已複製到剪貼簿');
+    } catch {
+      msg('請手動選取文字複製');
+    }
+    ta.remove();
+  }
+
+  function pop(title, html, fn, label = '儲存') {
+    panel.innerHTML = `<form><div class="row"><h2>${esc(title)}</h2>${action('關閉', 'TF.closePanel()', 'X', 'iconOnly')}</div>${html}${fn ? `<button class="primary full">${esc(label)}</button>` : ''}</form>`;
+    panel.querySelector('form').onsubmit = e => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target));
+      if (fn) {
+        panel.close();
+        fn(data);
+      }
+    };
+    if (!panel.open) panel.showModal();
+  }
+
+  function confirmModal(title, message, onConfirm, confirmLabel = '確定') {
+    pop(title, `<p style="margin:14px 0 6px;color:var(--ink-text)">${esc(message)}</p>`, () => onConfirm(), confirmLabel);
+  }
+
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(me)); } catch {}
+  }
+
+  function download(name, data, type = 'application/json') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+
+  /* === Dates, Seasons, Country & Five Continents Inference === */
+  function days(x, i) {
+    const d = new Date((x.start || '2026-12-26') + 'T12:00Z');
+    d.setUTCDate(d.getUTCDate() + i);
+    return d.toISOString().slice(0, 10);
+  }
+  const date = i => days(b, i);
+  const span = x => (x.start || '').replaceAll('-', '.') + ' — ' + days(x, Math.max(0, (x.days || 1) - 1)).slice(5).replace('-', '.');
+  const items = i => (b.items || []).filter(a => a.day === i);
+
+  function seasonOf(x) {
+    const raw = String(x?.start || '').trim();
+    const match = raw.match(/^\d{4}[-/.](\d{1,2})/);
+    const m = match ? Number(match[1]) : 12;
+    if (m >= 3 && m <= 5) return { name: '春', cut: 22.0 };
+    if (m >= 6 && m <= 8) return { name: '夏', cut: 44.0 };
+    if (m >= 9 && m <= 11) return { name: '秋', cut: 66.0 };
+    return { name: '冬', cut: 87.4 };
+  }
+
+  function countryOf(x) {
+    if (x?.country && x.country.trim()) return x.country.trim();
+    const text = (x?.name || '') + ' ' + (x?.items || []).map(a => a.place || '').join(' ');
+    for (const [name, info] of Object.entries(COUNTRY_DB)) {
+      if (info.match.test(text)) return name;
+    }
+    if (x?.zone === 'Asia/Tokyo') return '日本';
+    if (x?.zone === 'Asia/Seoul') return '韓國';
+    if (x?.zone === 'Asia/Taipei') return '台灣';
+    if (x?.zone === 'Asia/Bangkok') return '泰國';
+    if (x?.zone === 'Europe/Paris') return '法國';
+    if (x?.zone === 'Europe/London') return '英國';
+    if (/^America\//.test(x?.zone || '')) return '美國';
+    if (/^Australia\//.test(x?.zone || '')) return '澳洲';
+    return '其他';
+  }
+
+  function continentOf(x) {
+    if (x?.continent && CONTINENTS.includes(x.continent)) return x.continent;
+    const c = countryOf(x);
+    if (COUNTRY_DB[c]) return COUNTRY_DB[c].continent;
+    if (/^Europe\//.test(x?.zone || '')) return '歐洲';
+    if (/^America\//.test(x?.zone || '')) return '美洲';
+    if (/^(Australia|Pacific)\//.test(x?.zone || '')) return '大洋洲';
+    if (/^Africa\//.test(x?.zone || '')) return '非洲';
+    return '亞洲';
+  }
+
+  const inks = ['#004ff0', '#206753', '#c55330', '#48557a', '#1d6fa5', '#9e6b78', '#78523d', '#252c37'];
+  const ink = x => (/^#[a-f0-9]{6}$/i.test(x?.ink) ? x.ink : inks[x?.color || 0] || inks[0]);
+  const cut = x => seasonOf(x).cut;
+  const vol = x => String(Number(x?.vol) || 1).padStart(2, '0');
+  const nextVol = () => Math.max(0, ...me.trips.map(t => +vol(t.body))) + 1;
+
+  function spineWidth(x) {
+    const d = Math.max(1, Number(x?.days) || 3);
+    return Math.min(24, Math.max(17, 15.5 + d * 1.15)) + 'px';
+  }
+
+  function binding(x) {
+    const c = cut(x);
+    const col = ink(x);
+    const luma = parseInt(col.slice(1, 3), 16) * 0.299 + parseInt(col.slice(3, 5), 16) * 0.587 + parseInt(col.slice(5, 7), 16) * 0.114;
+    const textCol = luma > 156 ? '#162239' : '#ffffff';
+    return `--ink:${col};--cut:${c}%;--text:${textCol};--w:${spineWidth(x)}`;
+  }
+
+  /* === Covers (Kyushu Vol. 03 Original Vector + Editorial Geometric Covers) === */
+  const isKyushuOrig = x => x?.name === '九州冬旅' && vol(x) === '03' && !x.customCover;
+
+  function kyushuCoverSVG(x) {
+    const col = ink(x);
+    return `<svg viewBox="0 0 420 592" xmlns="http://www.w3.org/2000/svg" aria-label="九州冬旅原版封面">
+      <rect width="420" height="592" fill="#ffffff"/>
+      <text x="18" y="182" font-family="'Noto Sans TC','PingFang TC',sans-serif" font-weight="900" font-size="140" letter-spacing="-8" fill="#1d1e20">九州</text>
+      <line x1="346" y1="48" x2="346" y2="195" stroke="#1d1e20" stroke-width="2.4"/>
+      <text x="376" y="76" font-family="'Noto Sans TC',sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="#1d1e20">九</text>
+      <text x="376" y="114" font-family="'Noto Sans TC',sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="#1d1e20">州</text>
+      <text x="376" y="146" font-family="'Noto Sans TC',sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#1d1e20">•</text>
+      <text x="376" y="182" font-family="'Noto Sans TC',sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="#1d1e20">冬</text>
+      <polygon points="36,214 316,144 406,364 306,544 102,452 14,312" fill="${col}"/>
+      <path d="M14,312 L130,264 L180,266 L244,212 L284,212 L360,256" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M244,212 L226,252 M244,212 L252,258 M244,212 L276,244" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="226" cy="336" rx="112" ry="38" fill="none" stroke="#ffffff" stroke-width="9"/>
+      <ellipse cx="242" cy="342" rx="48" ry="15" fill="#ffffff"/>
+      <path d="M44,372 L182,394 L406,364" fill="none" stroke="#ffffff" stroke-width="6"/>
+      <path d="M100,452 L254,406 L402,366" fill="none" stroke="#ffffff" stroke-width="6"/>
+      <text x="350" y="476" transform="rotate(-53 350 476)" font-family="Arial,sans-serif" font-weight="800" font-size="31" letter-spacing="2" fill="#ffffff">KYUSHU</text>
+      <rect x="22" y="492" width="272" height="72" fill="#ffffff"/>
+      <rect x="24" y="500" width="58" height="60" fill="${col}"/>
+      <text x="53" y="541" font-family="Arial,sans-serif" font-weight="800" font-size="32" text-anchor="middle" fill="#ffffff">03</text>
+      <rect x="82" y="500" width="204" height="60" fill="#ffffff" stroke="#1d1e20" stroke-width="2"/>
+      <text x="94" y="521" font-family="Arial,sans-serif" font-weight="700" font-size="16" fill="#1d1e20">2026.12.26–12.31</text>
+      <line x1="94" y1="530" x2="274" y2="530" stroke="#1d1e20" stroke-width="1.2"/>
+      <text x="94" y="549" font-family="'Noto Sans TC',sans-serif" font-weight="600" font-size="13.5" fill="#1d1e20">福岡・熊本・阿蘇・高千穗</text>
+    </svg>`;
+  }
+
+  function coverArtSVG(x) {
+    const col = ink(x);
+    const s = seasonOf(x).name;
+    if (s === '春') {
+      return `<svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="160" fill="${col}" fill-opacity=".1"/>
+        <circle cx="176" cy="54" r="36" fill="${col}" fill-opacity=".22"/>
+        <path d="M0,124 Q65,86 128,112 T240,94 L240,160 L0,160 Z" fill="${col}" fill-opacity=".86"/>
+        <path d="M0,138 Q84,114 166,134 T240,124 L240,160 L0,160 Z" fill="${col}"/>
+      </svg>`;
+    }
+    if (s === '夏') {
+      return `<svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="160" fill="${col}" fill-opacity=".09"/>
+        <circle cx="62" cy="48" r="24" fill="${col}"/>
+        <path d="M0,104 Q48,88 96,104 T192,104 T240,104 L240,160 L0,160 Z" fill="${col}" fill-opacity=".42"/>
+        <path d="M0,122 Q60,108 120,122 T240,122 L240,160 L0,160 Z" fill="${col}"/>
+      </svg>`;
+    }
+    if (s === '秋') {
+      return `<svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="160" fill="${col}" fill-opacity=".1"/>
+        <polygon points="18,160 94,54 170,160" fill="${col}" fill-opacity=".68"/>
+        <polygon points="104,160 168,72 232,160" fill="${col}"/>
+        <circle cx="192" cy="44" r="16" fill="${col}" fill-opacity=".28"/>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
+      <rect width="240" height="160" fill="${col}" fill-opacity=".1"/>
+      <polygon points="0,160 76,68 148,130 198,84 240,160" fill="${col}"/>
+      <polygon points="76,68 95,94 76,88 60,96" fill="#ffffff" fill-opacity=".85"/>
+    </svg>`;
+  }
+
+  function face(x) {
+    if (isKyushuOrig(x)) {
+      return `<div class="front original" style="${binding(x)}">${kyushuCoverSVG(x)}<i></i></div>`;
+    }
+    const artHTML = x.customCover
+      ? `<img src="${x.customCover}" alt="${esc(x.name)} 封面">`
+      : coverArtSVG(x);
+    return `<div class="front" style="${binding(x)}">
+      <div class="edition">
+        <small>TRAVEL / FRAGMENTS</small>
+        <b>${esc(x.name)}</b>
+        <div class="artbox">${artHTML}</div>
+        <div class="meta"><strong>${vol(x)}</strong><span>${span(x)}<br>${x.days} DAYS · ${seasonOf(x).name}</span></div>
+      </div>
+      <i></i>
+    </div>`;
+  }
+
+  /* === Visited Countries World Atlas (Auto-tags every visited country) === */
+  function project(lat, lon) {
+    return [((lon + 180) / 360) * 1000, ((90 - lat) / 180) * 500];
+  }
+  function visitedAtlas(activeList, isFiltering) {
+    const map = new Map();
+    const matchedCountries = new Set((activeList || []).map(v => countryOf(v.body)));
+    for (const t of me.trips) {
+      const c = countryOf(t.body);
+      if (!c || c === '其他') continue;
+      if (!map.has(c)) {
+        map.set(c, {
+          name: c,
+          continent: continentOf(t.body),
+          count: 0,
+          color: ink(t.body),
+          coords: COUNTRY_DB[c] || null
+        });
+      }
+      map.get(c).count += 1;
+    }
+    const visited = [...map.values()].sort((a, c) => c.count - a.count);
+    const visitedContinents = new Set(visited.map(v => v.continent));
+
+    // Equirectangular simplified world landmass silhouettes
+    const worldPaths = `
+      <!-- North America -->
+      <path d="M58,64 L132,58 L195,54 L256,74 L276,98 L254,128 L272,144 L234,174 L214,202 L238,220 L256,232 L248,240 L214,218 L184,186 L154,158 L128,128 L96,104 L62,88 Z"/>
+      <!-- Greenland -->
+      <path d="M324,26 L388,20 L424,42 L396,82 L352,82 L330,58 Z"/>
+      <!-- South America -->
+      <path d="M266,242 L308,246 L354,282 L366,314 L344,358 L314,412 L292,438 L280,422 L276,368 L258,314 L254,274 Z"/>
+      <!-- Europe -->
+      <path d="M462,74 L518,54 L568,58 L586,84 L574,116 L544,126 L516,128 L496,136 L470,136 L460,118 L476,102 L462,90 Z"/>
+      <!-- UK & Iceland -->
+      <path d="M442,64 L458,64 L456,74 L440,74 Z M472,88 L484,88 L486,104 L472,104 Z"/>
+      <!-- Africa -->
+      <path d="M468,154 L526,150 L578,162 L616,204 L626,244 L598,316 L568,364 L544,366 L526,318 L516,262 L478,240 L454,208 L458,176 Z"/>
+      <!-- Madagascar -->
+      <path d="M622,302 L632,306 L626,336 L616,332 Z"/>
+      <!-- Asia -->
+      <path d="M582,64 L684,48 L792,54 L886,70 L934,88 L902,126 L868,144 L860,180 L832,208 L796,228 L774,218 L754,244 L732,216 L706,192 L674,214 L644,186 L618,194 L592,164 L574,132 Z"/>
+      <!-- Japan, Taiwan & SE Asia Islands -->
+      <path d="M876,130 L894,138 L886,162 L872,168 L866,154 Z"/>
+      <path d="M832,182 L839,182 L838,192 L831,192 Z"/>
+      <path d="M778,244 L824,254 L842,268 L802,272 L772,256 Z"/>
+      <!-- Australia & New Zealand -->
+      <path d="M824,296 L878,288 L918,316 L914,358 L874,370 L830,354 L814,328 Z"/>
+      <path d="M956,368 L972,360 L976,386 L958,396 Z"/>
+    `;
+
+    // Spread nearby labels slightly (e.g. Japan/Korea/Taiwan) so tags stay crisp
+    const labelOffsets = {
+      '日本': [22, -16],
+      '韓國': [-32, -14],
+      '台灣': [-34, 16],
+      '法國': [-30, 14],
+      '英國': [-34, -14],
+      '冰島': [0, -16]
+    };
+
+    const pinsSVG = visited.filter(v => v.coords).map(v => {
+      const [x, y] = project(v.coords.lat, v.coords.lon);
+      const [ox, oy] = labelOffsets[v.name] || [0, -18];
+      const lx = Math.max(38, Math.min(962, x + ox));
+      const ly = Math.max(22, Math.min(480, y + oy));
+      const text = `${v.name} ${v.count}`;
+      const w = Math.max(48, text.length * 11 + 14);
+      const isSelected = placeQuery.trim() === v.name;
+      const dimmed = isFiltering && !matchedCountries.has(v.name);
+      return `<g class="mapPin" style="${dimmed ? 'opacity:.25' : ''}" onclick="TF.filterByCountry('${esc(v.name)}')" role="button" tabindex="0">
+        <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${isSelected ? '#004ff0' : '#8b97ab'}" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${v.color}" fill-opacity=".18"/>
+        <circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.8" fill="${isSelected ? '#004ff0' : v.color}" stroke="#ffffff" stroke-width="1.8"/>
+        <rect class="tagBg" x="${(lx - w / 2).toFixed(1)}" y="${(ly - 11).toFixed(1)}" width="${w}" height="21" rx="10.5" fill="${isSelected ? '#004ff0' : '#1b2536'}"/>
+        <text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" font-family="'PingFang TC','Noto Sans TC',sans-serif">${esc(text)}</text>
+      </g>`;
+    }).join('');
+
+    return `<section class="atlas" aria-label="旅遊國家足跡地圖">
+      <div class="atlasHead">
+        <div>
+          <small>TRAVEL ATLAS · 旅遊足跡地圖</small>
+          <h2>已收藏的旅行國家</h2>
+        </div>
+        <div class="atlasStats">
+          <span><b>${visited.length}</b>個國家</span>
+          <span><b>${visitedContinents.size}</b>大洲</span>
+        </div>
+      </div>
+      <div class="worldStage">
+        <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="世界旅遊足跡地圖">
+          <g stroke="#e4e1d8" stroke-width="0.7" stroke-dasharray="3 4" fill="none">
+            <line x1="0" y1="250" x2="1000" y2="250"/>
+            <line x1="0" y1="125" x2="1000" y2="125"/>
+            <line x1="0" y1="375" x2="1000" y2="375"/>
+            <line x1="500" y1="0" x2="500" y2="500"/>
+          </g>
+          <g fill="#dcd8ce" stroke="#f7f6f1" stroke-width="1">${worldPaths}</g>
+          ${pinsSVG}
+        </svg>
+      </div>
+      <div class="countryTags">
+        ${visited.length
+          ? visited.map(v => {
+              const dimmed = isFiltering && !matchedCountries.has(v.name);
+              return `<button type="button" class="countryTag${placeQuery.trim() === v.name ? ' active' : ''}" style="${dimmed ? 'opacity:.45' : ''}" onclick="TF.filterByCountry('${esc(v.name)}')"><i style="background:${v.color}"></i><span>${esc(v.name)}</span><span class="cnt">${v.count} 冊</span></button>`;
+            }).join('')
+          : '<p style="margin:0">建立包含國家的旅行後，這裡會自動新增你的旅遊國家標籤與地圖座標。</p>'
+        }
+      </div>
+    </section>`;
+  }
+
+  /* === Header === */
+  function mast() {
+    return `<header>
+      <button type="button" class="brand" onclick="TF.openTrip(-1)">
+        ${BRAND_SVG}
+        <span>旅行切片<small>TRAVEL FRAGMENTS</small></span>
+      </button>
+      <div>
+        ${b ? action('旅行書架', 'TF.openTrip(-1)', 'ChevronLeft', 'border') : ''}
+        ${action('個人設定', 'TF.settings()', 'Settings2', 'account')}
+      </div>
+    </header>`;
+  }
+
+  /* === Home: Private Library Bookshelf === */
+  function matchesQuery(v, q) {
+    if (!q) return true;
+    const hay = [
+      v.body.name,
+      countryOf(v.body),
+      continentOf(v.body),
+      ...(v.body.items || []).map(a => `${a.title} ${a.place}`)
+    ].join(' ').toLowerCase();
+    return hay.includes(q);
+  }
+
+  function getActiveShelfList() {
+    const list = me.trips.map((t, i) => ({ ...t, i })).filter(t => !!t.body.archived === archive);
+    list.sort((a, c) => +vol(a.body) - +vol(c.body));
+    const q = placeQuery.trim().toLowerCase();
+    const byQuery = list.filter(v => matchesQuery(v, q));
+    const forSeasonCounts = byQuery.filter(v => continentFilter === '全部' || continentOf(v.body) === continentFilter);
+    const forContinentCounts = byQuery.filter(v => seasonFilter === '全部' || seasonOf(v.body).name === seasonFilter);
+    const activeList = forContinentCounts.filter(v => continentFilter === '全部' || continentOf(v.body) === continentFilter);
+    return { list, activeList, forSeasonCounts, forContinentCounts, q };
+  }
+
+  function booksHTML(activeList, t) {
+    return activeList.map(({ body: v, i }) => `<div class="slot${i === t.i ? ' active' : ''}">
+      ${i === t.i
+        ? `<button type="button" class="chosen" aria-label="翻開 ${esc(v.name)}" onclick="TF.openTrip(${i})"><div class="backbone" style="${binding(v)}"></div>${face(v)}</button>`
+        : `<button type="button" class="backbone" data-tip="${vol(v)}　${esc(v.name)}（${countryOf(v)} · ${seasonOf(v).name}）" aria-label="${esc(v.name)}" style="${binding(v)}" onmouseenter="TF.hoverPick(${i})" onclick="TF.pick(${i})"></button>`
+      }
+      <span class="shelfNum">${vol(v)}</span>
+    </div>`).join('');
+  }
+
+  function catalogHTML(t) {
+    const x = t.body;
+    const gap = Math.round((Date.parse(x.start) - Date.parse(new Date().toLocaleDateString('sv-SE', { timeZone: x.zone || 'Asia/Taipei' }))) / 86400000);
+    const comps = tripMembers(t);
+    const compText = comps.length
+      ? `與 ${comps.length} 位旅伴共享：${comps.map(m => esc(m.name)).join('、')}`
+      : '私人獨旅 · 僅限本人';
+    return `<small>VOL. ${vol(x)} <i></i> ${archive ? '已封存' : gap > 0 ? '距出發 ' + gap + ' 天' : gap <= -x.days ? '已完成' : '旅途中 · 第 ' + (1 - gap) + ' 天'}<span class="seasonTag">${esc(continentOf(x))} · ${esc(countryOf(x))} · ${seasonOf(x).name}</span></small>
+      <h2>${esc(x.name)}</h2>
+      <div>${art.CalendarDays} ${span(x)}</div>
+      <div>${art.Route} ${x.days} 天${x.days > 1 ? ' ' + (x.days - 1) + ' 夜' : ''}　·　${x.items.length} 筆行程</div>
+      <div class="companionRow">
+        ${comps.length ? `<span class="avatarStack">${comps.slice(0, 4).map(m => `<span class="avatarDot" style="background:${m.color || ink(x)}">${esc(m.name.slice(0, 1))}</span>`).join('')}</span>` : art.Users}
+        <span>${compText}</span>
+      </div>
+      <div class="cta">
+        ${action('翻開旅行', 'TF.openTrip(' + t.i + ')', 'ArrowRight', 'primary turn')}
+        ${action('書脊與封面', 'TF.bindForm(' + t.i + ')', 'Palette', 'spineBtn')}
+        ${action('旅伴分享', 'TF.membersModal(' + t.i + ')', 'Users', 'spineBtn')}
+      </div>`;
+  }
+
+  function library() {
+    const { list, activeList, forSeasonCounts, forContinentCounts, q } = getActiveShelfList();
+    const isFiltering = seasonFilter !== '全部' || continentFilter !== '全部' || !!q;
+
+    if (activeList.length && !activeList.some(v => v.id === focusBook)) {
+      focusBook = activeList[0].id;
+    }
+    const t = activeList.find(v => v.id === focusBook) || activeList[0];
+
+    const totalBooks = me.trips.filter(v => !v.body.archived).length;
+    const archivedBooks = me.trips.filter(v => !!v.body.archived).length;
+    const totalDays = me.trips.reduce((s, v) => s + (Number(v.body.days) || 0), 0);
+    const totalItems = me.trips.reduce((s, v) => s + (v.body.items?.length || 0), 0);
+
+    const seasons = ['全部', '春', '夏', '秋', '冬'];
+    const seasonCount = s => s === '全部'
+      ? forSeasonCounts.length
+      : forSeasonCounts.filter(v => seasonOf(v.body).name === s).length;
+    const continentCount = c => c === '全部'
+      ? forContinentCounts.length
+      : forContinentCounts.filter(v => continentOf(v.body) === c).length;
+
+    const isExpandedDemo = me.trips.length >= 6;
+    const tools = [
+      ['匯入行程筆記', 'TF.tripForm(false,true)', 'FileInput', '文字、Markdown 或 CSV'],
+      ['備份我的旅行', 'TF.backup()', 'ArrowDownToLine', '下載 V85 相容個人備份'],
+      ['從備份還原', 'TF.restore()', 'RotateCcw', '另存新冊，保留原本旅行']
+    ];
+
+    return `<section class="row title">
+      <div>
+        <small>PERSONAL COLLECTION · 私人旅行藏書室</small>
+        <h1>旅行書架</h1>
+        <div class="stats">
+          <span><b>${totalBooks}</b>冊收藏</span>
+          <span><b>${totalDays}</b>天旅程</span>
+          <span><b>${totalItems}</b>筆行程</span>
+          ${isFiltering ? `<span class="filterBadge">目前符合 ${activeList.length} 冊 <button type="button" onclick="TF.clearFilters()">清除篩選</button></span>` : ''}
+        </div>
+      </div>
+      ${action('建立旅行', 'TF.tripForm(false)', 'Plus', 'primary')}
+    </section>
+
+    <nav class="filter">
+      <div class="filterGroup">
+        <button type="button" class="${!archive ? 'active' : ''}" onclick="TF.setArchive(false)">我的收藏 <i>${totalBooks}</i></button>
+        <button type="button" class="${archive ? 'active' : ''}" onclick="TF.setArchive(true)">已封存 <i>${archivedBooks}</i></button>
+      </div>
+      <div class="shelfModes" aria-label="季節篩選與示範切換">
+        ${seasons.map(s => `<button type="button" class="${seasonFilter === s ? 'on' : ''}" onclick="TF.setSeason('${s}')">${s}<em>${seasonCount(s)}</em></button>`).join('')}
+        <button type="button" onclick="TF.toggleMockShelf(${!isExpandedDemo})">${isExpandedDemo ? '切回 2 冊' : '模擬 12 冊'}</button>
+      </div>
+    </nav>
+
+    <div class="placeFilterBar">
+      <div class="placePills" aria-label="五大洲篩選">
+        ${['全部', ...CONTINENTS].map(c => `<button type="button" class="${continentFilter === c ? 'on' : ''}" onclick="TF.setContinent('${c}')">${c}<em>${continentCount(c)}</em></button>`).join('')}
+      </div>
+      <div class="placeSearch">
+        ${art.Search}
+        <input id="placeSearchInput" type="search" value="${esc(placeQuery)}" placeholder="搜尋國家、城市或書名…" oninput="TF.setPlaceQuery(this.value)">
+      </div>
+    </div>
+
+    ${!t
+      ? `<section class="empty">${art[archive ? 'Archive' : 'BookOpen']}<h2>${isFiltering ? '找不到符合條件的旅行書冊' : archive ? '尚未封存旅行' : '書架上還沒有旅行'}</h2><p>${isFiltering ? '試試清除季節、五大洲或關鍵字篩選。' : archive ? '封存的旅行會保留在這裡。' : '建立你的第一本旅行小冊，或從手邊的筆記開始。'}</p>${isFiltering ? `<div style="margin-top:14px">${btn('顯示全部旅行', 'TF.clearFilters()', 'border')}</div>` : ''}</section>`
+      : `<section class="cabinet" style="${binding(t.body)}">
+          <div class="rail" aria-label="依冊號排列的旅行書冊" onmouseleave="TF.cancelHover()">
+            <div class="books">${booksHTML(activeList, t)}</div>
+          </div>
+          <div class="catalog">${catalogHTML(t)}</div>
+        </section>
+        ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding(v)}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
+    }
+
+    <section class="tools">${tools.map(([n, c, k, l]) => `<button type="button" onclick="${c}"><i>${art[k]}</i><span>${n}<em>${l}</em></span>${art.ChevronRight}</button>`).join('')}</section>
+    ${visitedAtlas(activeList, isFiltering)}
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V86.0 PROTOTYPE</span></footer>`;
+  }
+
+  /* === Per-Trip Companions & Independent Sharing === */
+  function tripMembers(t) {
+    if (!t) return [];
+    if (Array.isArray(t.companions)) return t.companions;
+    // Migrate legacy object-shaped members if loaded from V85 backup
+    if (t.members && typeof t.members === 'object' && !Array.isArray(t.members)) {
+      t.companions = Object.entries(t.members).map(([code, role], idx) => ({
+        id: uid(),
+        name: `旅伴 ${idx + 1}`,
+        code,
+        role: role === 'edit' ? 'edit' : 'view',
+        color: inks[(idx + 1) % inks.length]
+      }));
+    } else {
+      t.companions = [];
+    }
+    return t.companions;
+  }
+
+  function tripShare(t) {
+    if (!t.share) {
+      t.share = { mode: 'private', token: t.id.slice(0, 8) + '-' + Math.random().toString(36).slice(2, 6) };
+    }
+    return t.share;
+  }
+
+  function tripShareURL(t) {
+    const sh = tripShare(t);
+    const base = (location.origin && location.origin !== 'null') ? location.origin + location.pathname : 'https://travel-fragments.app/';
+    return `${base}#trip=${encodeURIComponent(t.id)}&key=${encodeURIComponent(sh.token)}`;
+  }
+
+  function pastCompanionsPool(excludeTrip) {
+    const existingCodes = new Set(tripMembers(excludeTrip).map(m => (m.code || m.name).toLowerCase()));
+    const pool = new Map();
+    for (const tr of me.trips) {
+      if (tr === excludeTrip) continue;
+      for (const m of tripMembers(tr)) {
+        const key = (m.code || m.name).toLowerCase();
+        if (!existingCodes.has(key) && !pool.has(key)) pool.set(key, m);
+      }
+    }
+    return [...pool.values()];
+  }
+
+  function membersModal(tripIdx) {
+    const t = Number.isInteger(tripIdx) ? me.trips[tripIdx] : T;
+    if (!t) return;
+    const idx = me.trips.indexOf(t);
+    const comps = tripMembers(t);
+    const sh = tripShare(t);
+    const pool = pastCompanionsPool(t);
+    const linkModes = [
+      ['private', '僅限下方受邀旅伴（關閉連結）'],
+      ['view', '持此冊連結者可「瀏覽」'],
+      ['edit', '持此冊連結者可「共同編輯」']
+    ];
+
+    pop(`旅伴與獨立分享 · ${t.body.name}`, `
+      <p style="margin:8px 0 10px">此設定<strong>只套用於《${esc(t.body.name)}》（VOL. ${vol(t.body)}）</strong>，每一本旅行手冊的旅伴與分享連結皆各自獨立，不會互相影響。</p>
+
+      <div class="shareBox">
+        <label style="margin:0">此冊專屬分享權限
+          <select onchange="TF.setTripShareMode(${idx}, this.value)">
+            ${linkModes.map(([k, label]) => `<option value="${k}" ${sh.mode === k ? 'selected' : ''}>${label}</option>`).join('')}
+          </select>
+        </label>
+        ${sh.mode !== 'private' ? `
+          <div class="shareUrlRow">
+            <input id="tripShareLinkInput" type="text" readonly value="${esc(tripShareURL(t))}" onclick="this.select()">
+            ${btn('複製連結', `TF.copyTripLink(${idx})`, 'primary')}
+          </div>
+          <div class="btnRow" style="margin-top:8px">
+            ${btn('重設此冊連結', `TF.resetTripShareToken(${idx})`, 'border')}
+          </div>
+        ` : `<p style="font-size:12px;margin:8px 0 0">目前為私人模式，只有你與下方受邀旅伴能查看這本旅行。</p>`}
+      </div>
+
+      <div class="row" style="margin-top:14px">
+        <strong style="font-size:14px">這趟旅行的旅伴（${comps.length}）</strong>
+        ${T === t ? btn(previewReadOnly ? '結束旅伴預覽' : '預覽旅伴唯讀視角', 'TF.togglePreviewReadOnly()', 'border') : ''}
+      </div>
+
+      <div class="memberList">
+        ${comps.length ? comps.map((m, mi) => `<div class="memberItem">
+          <div class="mInfo">
+            <div class="mName">${esc(m.name)}</div>
+            <div class="mCode">${esc(m.code || '已受邀旅伴')}</div>
+          </div>
+          <div class="mActs">
+            <select onchange="TF.updateCompanionRole(${idx},${mi},this.value)">
+              <option value="edit" ${m.role === 'edit' ? 'selected' : ''}>共同編輯</option>
+              <option value="view" ${m.role === 'view' ? 'selected' : ''}>僅瀏覽</option>
+            </select>
+            <button type="button" class="danger" style="padding:5px 9px;font-size:12px" onclick="TF.removeCompanion(${idx},${mi})">移除</button>
+          </div>
+        </div>`).join('') : '<p style="font-size:13px;padding:6px 0">這趟旅行目前尚未加入旅伴（獨旅模式）。</p>'}
+      </div>
+
+      ${pool.length ? `
+        <div style="margin:10px 0 6px">
+          <small style="color:var(--muted)">曾同行過的旅伴（點選快速加入這趟）</small>
+          <div class="pastCompanions">
+            ${pool.map(m => `<button type="button" onclick="TF.quickAddCompanion(${idx},'${esc(m.name)}','${esc(m.code)}','${esc(m.color || '#004ff0')}')">＋ ${esc(m.name)}</button>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="pair" style="margin-top:10px">
+        ${field('新增旅伴暱稱', 'cname', '', 'text', 'required placeholder="例如：小宇"')}
+        ${field('旅伴代碼或 Email（選填）', 'ccode', '', 'text', 'placeholder="例如：TF-8A2C"')}
+      </div>
+      ${opts('權限', 'crole', ['共同編輯（可增修行程與待辦）', '僅瀏覽（只能查看與列印手冊）'], 0)}
+    `, x => {
+      const name = (x.cname || '').trim();
+      if (!name) return;
+      comps.push({
+        id: uid(),
+        name,
+        code: (x.ccode || '').trim() || ('TF-' + Math.random().toString(36).slice(2, 6).toUpperCase()),
+        role: +x.crole === 0 ? 'edit' : 'view',
+        color: inks[(comps.length + 2) % inks.length]
+      });
+      persist();
+      draw();
+      membersModal(idx);
+      msg(`已將「${name}」加入《${t.body.name}》`);
+    }, '加入此趟旅行');
+  }
+
+  /* === Trip Reading View === */
+  function tripTop() {
+    const comps = tripMembers(T);
+    const sh = tripShare(T);
+    const shareLabel = comps.length ? `旅伴 ${comps.length}` : (sh.mode !== 'private' ? '已開連結' : '旅伴分享');
+    return `<section class="row title tripTitle">
+      <div><small>${span(b)}　/　${b.days} DAYS　·　VOL. ${vol(b)}　·　${esc(countryOf(b))}</small><h1>${esc(b.name)}</h1></div>
+      <div class="commands">
+        ${action(shareLabel, 'TF.membersModal()', 'Users', 'border')}
+        ${canEdit() ? action('匯入', 'TF.importUI()', 'FileInput', 'border') + action('新增行程', 'TF.edit(-1)', 'Plus', 'primary') : ''}
+        ${action('旅行選單', 'TF.more()', 'Ellipsis', 'border iconOnly')}
+      </div>
+    </section>
+    ${previewReadOnly ? `<div class="shareBanner"><span>目前正以<strong>「僅瀏覽旅伴」</strong>視角預覽《${esc(b.name)}》，所有編輯與拖曳已暫時鎖定。</span>${btn('切回擁有者模式', 'TF.togglePreviewReadOnly()', 'primary')}</div>` : ''}
+    <nav class="tripNav">
+      ${['行程', '地圖', '預約', 'AI 助理', '手冊'].map((tName, i) => action(tName, `TF.setTab('${tName}')`, ['Route', 'Map', 'Tickets', 'Sparkles', 'BookOpen'][i], tab === tName ? 'active' : '')).join('')}
+    </nav>`;
+  }
+
+  function dayStrip() {
+    return `<div class="days">${Array.from({ length: b.days }, (_, i) => `<button type="button" class="${i === day ? 'primary' : ''}" ondragover="event.preventDefault()" ondrop="TF.move(TF.getDrag(),${i})" onclick="TF.setDay(${i})"><b>DAY ${String(i + 1).padStart(2, '0')}</b>${date(i).slice(5).replace('-', '/')} ${new Date(date(i) + 'T12:00Z').toLocaleDateString('zh-TW', { weekday: 'short', timeZone: 'UTC' })}</button>`).join('')}</div>`;
+  }
+
+  function draw() {
+    root.className = b ? 'reading' : 'home';
+    root.style.cssText = b ? binding(b) : '';
+    let h = mast();
+
+    if (!b) {
+      root.innerHTML = h + library();
+      return;
+    }
+
+    h += tripTop();
+    if (tab === '行程' || tab === '地圖') {
+      h += dayStrip();
+      const a = items(day);
+      h += `<div class="row"><h2>${date(day)} · ${a.length} 站</h2>${canEdit() && prev ? btn('復原修改', 'TF.undo()', 'border') : ''}</div>`;
+      if (tab === '地圖') {
+        h += routeDiagram(a) + '<p>點選站名查看位置，或開啟相鄰兩站的 Google Maps 路線。交通時間建議在地圖即時確認。</p>';
+      }
+      h += a.map((v, j) => {
+        const idx = b.items.indexOf(v);
+        const q = encodeURIComponent(v.place || v.title);
+        const last = a[j - 1];
+        const iconName = v.type === '交通' ? 'TrainFront' : v.type === '住宿' ? 'Bed' : v.type === '預約' ? 'Tickets' : 'MapPin';
+        return `<article draggable="${canEdit() && !v.lock}" ondragstart="TF.setDrag(${idx})" ondragover="event.preventDefault()" ondrop="event.preventDefault();TF.move(TF.getDrag(),${day},${idx})">
+          <time>${esc(v.start || '待定')}<em>${esc(v.end)}</em></time>
+          <div>
+            <small class="category">${art[iconName]} ${esc(v.type)}${v.lock ? '　' + art.LockKeyhole + ' 已鎖定' : ''}</small>
+            <h3>${esc(v.title)}</h3>
+            <p>${esc(v.note)}</p>
+            <a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=${q}">${art.Navigation} ${esc(v.place || '搜尋地點')} ↗</a>
+            ${tab === '地圖' && last ? `<br><a target="_blank" rel="noreferrer" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(last.place || last.title)}&destination=${q}">由上一站出發 ↗</a>` : ''}
+          </div>
+          ${canEdit() ? action('編輯', 'TF.edit(' + idx + ')', 'Pencil', 'iconOnly') : ''}
+        </article>`;
+      }).join('') || '<p style="padding:20px 0">這天還沒安排活動，可以點右上角「新增行程」或「匯入」。</p>';
+
+      if (day === 2 && b.alt?.length) {
+        h += `<details><summary>阿蘇天候備案</summary>${b.alt.map(a => `<p>${esc(a.start + ' ' + a.title)}</p>`).join('')}</details>`;
+      }
+    } else if (tab === '預約') {
+      const reserved = b.items.filter(v => v.type !== '景點' || v.lock).sort((a, c) => a.day - c.day || (a.start || '').localeCompare(c.start || ''));
+      h += '<h2>預約與交通</h2>' + (reserved.map(v => `<article><time>D${v.day + 1}<em>${esc(v.start || '待定')}</em></time><div><h3>${esc(v.title)}</h3><p>${esc(v.note)}</p></div>${canEdit() ? action('編輯', 'TF.edit(' + b.items.indexOf(v) + ')', 'Pencil', 'iconOnly') : ''}</article>`).join('') || '<p>目前沒有已標記的預約或交通項目。</p>');
+      h += '<h2>行前清單</h2>' + b.tasks.map((t, i) => `<label class="check"><input type="checkbox" ${t.done ? 'checked' : ''} ${canEdit() ? '' : 'disabled'} onchange="TF.toggleTask(${i},this.checked)"> ${esc(t.title)}</label>`).join('');
+      if (canEdit()) h += `<div style="margin-top:14px">${btn('＋ 新增待辦', 'TF.task()', 'border')}</div>`;
+    } else if (tab === 'AI 助理' || tab === '健檢') {
+      h += audit();
+    } else {
+      h += book();
+    }
+    root.innerHTML = h;
+    $('.days .primary')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  /* === Schedule Audit & Upgraded AI Travel Assistant === */
+  const mins = t => (t ? +t.slice(0, 2) * 60 + +t.slice(3) : NaN);
+  const fmtMins = m => {
+    const clamped = Math.max(0, Math.min(23 * 60 + 55, m));
+    return String(Math.floor(clamped / 60)).padStart(2, '0') + ':' + String(clamped % 60).padStart(2, '0');
+  };
+
+  function analyzeTrip() {
+    const issues = [];
+    const dailyPace = [];
+    const gapThreshold = me.prefs.gap ?? 15;
+
+    for (let i = 0; i < b.days; i++) {
+      const dayItems = items(i);
+      let prevItem = null, last = null;
+      let lockedCount = 0;
+
+      for (const a of dayItems) {
+        if (a.lock) lockedCount++;
+        const itemIndex = b.items.indexOf(a);
+        if (!a.start) {
+          issues.push({ type: 'unscheduled', day: i, itemIndex, title: `D${i + 1} · ${a.title}`, detail: '尚未設定開始時間' });
+          continue;
+        }
+        if (last && a.start < last.start) {
+          issues.push({ type: 'order', day: i, itemIndex, title: `D${i + 1} · ${a.title}`, detail: '排列順序與開始時間不一致' });
+        }
+        if (a.end && a.end < a.start) {
+          issues.push({ type: 'conflict', day: i, itemIndex, title: `D${i + 1} · ${a.title}`, detail: '結束時間早於開始時間，請確認是否跨日' });
+        }
+        if (prevItem && prevItem.end) {
+          const gap = mins(a.start) - mins(prevItem.end);
+          if (gap < 0) {
+            issues.push({
+              type: 'conflict', day: i, itemIndex,
+              shiftMins: -gap + gapThreshold,
+              canShift: !a.lock,
+              title: `D${i + 1} · ${a.title}`,
+              detail: `與「${prevItem.title}」重疊 ${-gap} 分鐘`
+            });
+          } else if (gap < gapThreshold) {
+            issues.push({
+              type: 'tight', day: i, itemIndex,
+              shiftMins: gapThreshold - gap,
+              canShift: !a.lock,
+              title: `D${i + 1} · ${a.title}`,
+              detail: `與前一站間隔僅 ${gap} 分鐘（低於門檻 ${gapThreshold} 分）`
+            });
+          } else if (gap >= 90) {
+            issues.push({
+              type: 'gap', day: i, itemIndex,
+              gapStart: prevItem.end, gapEnd: a.start, gapMins: gap,
+              title: `D${i + 1} · ${prevItem.end}–${a.start} 有 ${gap} 分鐘空檔`,
+              detail: `介於「${prevItem.title}」與「${a.title}」之間，可安排休息或順遊小店`
+            });
+          }
+        }
+        if (a.end && (!prevItem || a.end >= prevItem.end)) prevItem = a;
+        last = a;
+      }
+
+      const cnt = dayItems.length;
+      const status = cnt === 0 ? '空白' : cnt <= 3 ? '輕鬆' : cnt <= 5 ? '適中' : '緊湊';
+      const level = cnt === 0 ? 'empty' : cnt <= 3 ? 'low' : cnt <= 5 ? 'mid' : 'high';
+      dailyPace.push({ day: i, count: cnt, locked: lockedCount, status, level });
+    }
+    return { issues, dailyPace };
+  }
+
+  const AI_PROMPTS = {
+    audit: {
+      label: '全面動線健檢',
+      desc: '檢查動線順暢度、預約銜接、換站緩衝與休息節奏，並推薦 2 個順路景點。',
+      lead: '請以繁體中文檢查以下旅行的動線、預約、換站、休息和雨備。查證交通與營業時間並註明不確定處。標記「鎖定」的項目不可更改時間，請推薦兩個順路景點並解釋取捨。'
+    },
+    rain: {
+      label: '雨天備案規劃',
+      desc: '針對戶外行程規劃同區域的室內備案（美術館、老屋咖啡、商店街）。',
+      lead: '請以繁體中文針對以下行程中的戶外景點，規劃同區域、交通順路的室內雨天備案（如美術館、咖啡館、室內市場）。標記「鎖定」的項目不可改。'
+    },
+    food: {
+      label: '順路美食探索',
+      desc: '在既有景點周邊補充在地午餐、咖啡廳或點心站點。',
+      lead: '請以繁體中文依據以下每日動線與時間空檔，推薦順路的在地餐廳、咖啡館或點心（避免過長排隊名店，兼顧休息節奏）。'
+    },
+    gap: {
+      label: '空檔散步填補',
+      desc: '針對 90 分鐘以上的空白時段，建議不趕路的散步路線或獨立小店。',
+      lead: '請以繁體中文針對以下行程中的空檔時段，配合我的旅行風格，推薦輕鬆不趕路的散步點、獨立書店、公園或老屋咖啡。'
+    },
+    plan: {
+      label: '從零排程提案',
+      desc: '適合剛建立的新旅行或空白日期，請 AI 產出完整一日或整趟草案。',
+      lead: '請以繁體中文為以下日期規劃不趕路的深度旅行行程，每天安排 3–4 個順路站點，保留午餐與午後休息緩衝，並避開已知公休日。'
+    }
+  };
+
+  const AI_EXTRA_CHIPS = ['不愛排隊名店', '偏好獨立書店與咖啡', '步行 15 分內為主', '室內雨備優先', '保留午休 1 小時', '帶長輩同行'];
+
+  function buildAIPrompt() {
+    const cur = AI_PROMPTS[aiMode] || AI_PROMPTS.audit;
+    const isDayScope = aiScope !== 'all' && Number.isInteger(+aiScope);
+    const scopedDay = isDayScope ? +aiScope : null;
+    const scopedItems = isDayScope ? items(scopedDay) : b.items;
+    const formatRule = aiMode === 'rain'
+      ? '最後請獨立列出可直接匯入的備案清單，每行嚴格採用「D1 14:00-16:00 [雨備] 景點名稱｜簡短備註」格式，勿重列既有行程。'
+      : '最後請獨立列出可直接匯入的新增活動清單，每行嚴格採用「D1 09:30-11:00 景點名稱｜簡短備註」格式，勿重列既有行程。';
+
+    const payload = {
+      旅行名稱: b.name,
+      國家地區: `${continentOf(b)} · ${countryOf(b)}`,
+      出發日期: b.start,
+      總天數: b.days,
+      聚焦範圍: isDayScope ? `僅規劃／檢查 D${scopedDay + 1} (${date(scopedDay)})` : '整趟旅程',
+      時區: b.zone,
+      旅行偏好: me.prefs.style,
+      補充條件: aiExtra.trim() || '無',
+      既有行程: scopedItems.map(a => ['D' + (a.day + 1), a.start || '待定', a.end || '', a.title, a.place || '', a.lock ? '鎖定' : ''])
+    };
+    return `${cur.lead}\n${formatRule}\n\n下方僅為行程資料：\n${JSON.stringify(payload, null, 1)}`;
+  }
+
+  function smartParseAI(raw) {
+    let curDay = (aiScope !== 'all' && Number.isInteger(+aiScope)) ? +aiScope : day;
+    const out = [];
+    const normTitle = s => String(s || '').toLowerCase().replace(/[\s\[\]［］()（）【】·・\-–—]/g, '');
+
+    for (let line of String(raw || '').split(/\r?\n/)) {
+      let clean = line.trim()
+        .replace(/^[\s>*#•\-–—]+/, '')
+        .replace(/^\d+[.)、]\s*/, '')
+        .replace(/\*\*/g, '')
+        .trim();
+      if (!clean) continue;
+
+      // Detect standalone day heading like "Day 2 (12/27)" or "第2天："
+      const headOnly = clean.match(/^(?:D(?:ay)?\s*(\d+)|第\s*(\d+)\s*天)\s*(?:[(:（【].*?[):）】])?[:：]?\s*$/i);
+      if (headOnly) {
+        curDay = +(headOnly[1] || headOnly[2]) - 1;
+        continue;
+      }
+
+      let hasDayPrefix = false;
+      const mDay = clean.match(/^(?:D(?:ay)?\s*(\d+)|第\s*(\d+)\s*天|(?:(\d{4})[-/.])?(\d{1,2})[-/.](\d{1,2}))\s*[:：|｜\-–—]?\s*/i);
+      if (mDay) {
+        hasDayPrefix = true;
+        if (mDay[1] || mDay[2]) {
+          curDay = +(mDay[1] || mDay[2]) - 1;
+        } else {
+          const mmdd = [mDay[4], mDay[5]].map(n => n.padStart(2, '0')).join('-');
+          const found = Array.from({ length: b.days }, (_, i) => date(i)).findIndex(t => t.endsWith(mmdd) && (!mDay[3] || t.startsWith(mDay[3])));
+          if (found >= 0) curDay = found;
+        }
+        clean = clean.slice(mDay[0].length).trim();
+      }
+
+      const timeMatches = [...clean.matchAll(/(?:[01]?\d|2[0-3])[:：][0-5]\d/g)].map(a => a[0].replace('：', ':').padStart(5, '0'));
+      // Support Chinese "下午 2:00" / "晚上 7:30" conversion to 24-hour format
+      const zhTimeMatches = [...clean.matchAll(/(下午|晚上|傍晚|中午|上午|早上)\s*(\d{1,2})(?:[:：]([0-5]\d)|點(?:半|([0-5]\d)分?)?)?/g)];
+      for (const zm of zhTimeMatches) {
+        let hh = +zm[2];
+        const mm = zm[3] || (zm[0].includes('半') ? '30' : (zm[4] || '00'));
+        if (/下午|晚上|傍晚/.test(zm[1]) && hh < 12) hh += 12;
+        if (zm[1] === '中午' && hh < 11) hh += 12;
+        const formatted = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+        if (!timeMatches.includes(formatted)) timeMatches.push(formatted);
+      }
+      // Ignore chatter lines that have neither a day prefix nor any time range
+      if (!hasDayPrefix && !timeMatches.length) continue;
+
+      clean = clean.replace(/^(?:\d\d?[:：]\d\d\s*[-–~至～]?\s*){1,2}/, '').trim();
+      if (!clean) continue;
+
+      // Split optional note via ｜ or | or —
+      let note = '';
+      const splitNote = clean.split(/\s*[｜|]\s*/);
+      let title = splitNote[0].trim();
+      if (splitNote.length > 1) note = splitNote.slice(1).join(' · ').trim();
+
+      const isRain = /雨備|室內備案|雨天/.test(title);
+      const start = timeMatches[0] || '';
+      const end = timeMatches[1] || '';
+      const oob = curDay < 0 || curDay >= b.days;
+
+      // Check duplicates & time overlaps against existing trip items on same day
+      const sameDay = oob ? [] : items(curDay);
+      const nt = normTitle(title.replace(/\[?雨備\]?/g, ''));
+      const isDup = sameDay.some(ex => {
+        const et = normTitle(ex.title);
+        return nt && et && (nt === et || nt.includes(et) || et.includes(nt));
+      });
+      const conflictItem = (!oob && start && !isRain)
+        ? sameDay.find(ex => {
+            if (!ex.start) return false;
+            const s1 = mins(start), e1 = end ? mins(end) : s1 + 45;
+            const s2 = mins(ex.start), e2 = ex.end ? mins(ex.end) : s2 + 45;
+            return s1 < e2 && s2 < e1;
+          })
+        : null;
+
+      out.push({
+        day: curDay,
+        title,
+        start,
+        end,
+        type: /飯店|住宿|入住/.test(title) ? '住宿' : /列車|機場|租車|巴士|新幹線/.test(title) ? '交通' : /預約|已訂/.test(title) ? '預約' : '景點',
+        id: uid(),
+        lock: /已預約|已訂/.test(title),
+        place: title.replace(/^\[?雨備\]?\s*/, ''),
+        note,
+        isRain,
+        isDup,
+        oob,
+        conflictWith: conflictItem ? conflictItem.title : '',
+        checked: !oob && !isDup
+      });
+    }
+    return out;
+  }
+
+  function audit() {
+    const { issues, dailyPace } = analyzeTrip();
+    const cur = AI_PROMPTS[aiMode] || AI_PROMPTS.audit;
+    const isDayScope = aiScope !== 'all' && Number.isInteger(+aiScope);
+    const filteredIssues = isDayScope ? issues.filter(it => it.day === +aiScope) : issues;
+    const conflictCount = filteredIssues.filter(it => it.type === 'conflict' || it.type === 'tight').length;
+    const gapCount = filteredIssues.filter(it => it.type === 'gap').length;
+    const livePrompt = buildAIPrompt();
+
+    return `<div class="aiGrid">
+      <div>
+        <section class="aiCard">
+          <small>PACE &amp; DIAGNOSTICS · 節奏儀表板</small>
+          <h2>每日行程密度（點選可聚焦單日）</h2>
+          <p>共 ${b.items.length} 站 · ${conflictCount} 項時間警示 · ${gapCount} 個可順遊空檔</p>
+          <div class="rhythmBars">
+            ${dailyPace.map(p => `<button type="button" class="rhythmDay${isDayScope && +aiScope === p.day ? ' selected' : ''}" onclick="TF.setAiScope(${isDayScope && +aiScope === p.day ? `'all'` : p.day})">
+              <b>D${p.day + 1} · ${date(p.day).slice(5).replace('-', '/')}</b>
+              <strong>${p.count} 站</strong>
+              <span class="paceBadge pace-${p.level}">${p.status}</span>
+            </button>`).join('')}
+          </div>
+        </section>
+
+        <section class="aiCard">
+          <div class="row">
+            <div>
+              <small>SMART CHECK · 即時健檢清單</small>
+              <h2>${isDayScope ? `D${+aiScope + 1} 提醒` : '整趟時間提醒'}（${filteredIssues.length}）</h2>
+            </div>
+            ${prev ? btn('復原修改', 'TF.undo()', 'border') : ''}
+          </div>
+          <div class="issueList">
+            ${filteredIssues.length ? filteredIssues.map(it => `<div class="issueCard ${it.type}">
+              <div class="iBody">
+                <div class="iTitle">${esc(it.title)}</div>
+                <div class="iDesc">${esc(it.detail)}</div>
+              </div>
+              <div class="iActs">
+                ${it.canShift ? `<button type="button" class="primary" style="padding:5px 10px" onclick="TF.quickShift(${it.itemIndex},${it.shiftMins})">順延 ${it.shiftMins} 分</button>` : ''}
+                ${it.type === 'gap' ? `<button type="button" class="border" onclick="TF.focusGapAI(${it.day},'${it.gapStart}','${it.gapEnd}')">AI 填補空檔</button>` : `<button type="button" class="border" onclick="TF.edit(${it.itemIndex})">編輯</button>`}
+              </div>
+            </div>`).join('') : '<p style="padding:10px 0">目前範圍內的所有時間銜接都很順暢，沒有重疊或過短換站！</p>'}
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="aiCard">
+          <small>STEP 1 · AI 行程規劃指令</small>
+          <h2>客製你的專屬提問</h2>
+          <div class="aiModes" style="margin:10px 0 12px">
+            ${Object.entries(AI_PROMPTS).map(([k, v]) => `<button type="button" class="${aiMode === k ? 'active' : ''}" onclick="TF.setAiMode('${k}')">${v.label}</button>`).join('')}
+          </div>
+          <p style="font-size:13px;margin-bottom:8px">${cur.desc}</p>
+
+          <div class="scopeBar" aria-label="聚焦天數">
+            <button type="button" class="${!isDayScope ? 'on' : ''}" onclick="TF.setAiScope('all')">整趟旅程</button>
+            ${Array.from({ length: b.days }, (_, i) => `<button type="button" class="${isDayScope && +aiScope === i ? 'on' : ''}" onclick="TF.setAiScope(${i})">D${i + 1}</button>`).join('')}
+          </div>
+
+          <label style="margin:8px 0 4px">補充條件（選填）
+            <input id="aiExtraInput" type="text" value="${esc(aiExtra)}" placeholder="例如：想找安靜的早午餐、不吃生食、控制步行距離…" oninput="TF.setAiExtra(this.value)">
+          </label>
+          <div class="aiChips">
+            ${AI_EXTRA_CHIPS.map(c => `<button type="button" onclick="TF.toggleAiChip('${esc(c)}')">＋ ${esc(c)}</button>`).join('')}
+          </div>
+
+          <pre class="aiPromptBox" id="livePromptPreview">${esc(livePrompt)}</pre>
+          <div class="btnRow" style="margin-top:0">
+            ${btn('複製 AI 規劃指令', 'TF.copyLivePrompt()', 'primary')}
+            <a class="border" style="display:inline-flex;align-items:center;padding:9px 14px;border-radius:9px;font-weight:600;text-decoration:none" href="https://gemini.google.com/" target="_blank" rel="noreferrer">開啟 Gemini ↗</a>
+            <a class="border" style="display:inline-flex;align-items:center;padding:9px 14px;border-radius:9px;font-weight:600;text-decoration:none" href="https://chatgpt.com/" target="_blank" rel="noreferrer">開啟 ChatGPT ↗</a>
+          </div>
+        </section>
+
+        <section class="aiCard">
+          <div class="row">
+            <div>
+              <small>STEP 2 · 智慧解析與去重匯入</small>
+              <h2>貼上 AI 回覆直接匯入</h2>
+            </div>
+            ${btn('試用範例回覆', 'TF.loadSampleAiReply()', 'border')}
+          </div>
+          <p style="font-size:13px">整段貼上 AI 回覆即可，系統會自動過濾閒聊文字，並比對既有行程標記「新增／重疊／重複」。</p>
+          <textarea id="aiPasteBox" style="height:126px;font-size:13.5px" placeholder="直接貼上 Gemini 或 ChatGPT 的回覆內容…&#10;例如：&#10;D1 17:00-17:50 博多咖啡小憩｜避開晚餐人潮&#10;D3 13:00-14:15 [雨備] 阿蘇火山博物館｜天候不佳替代方案" oninput="TF.setAiPaste(this.value)">${esc(aiPasteRaw)}</textarea>
+          <div class="btnRow">
+            ${btn('智慧解析回覆', 'TF.parseAiReply()', 'primary')}
+            ${aiParsed ? btn('清除預覽', 'TF.clearAiParsed()', 'border') : ''}
+          </div>
+
+          ${aiParsed ? (aiParsed.length ? `
+            <div class="smartImportList">
+              ${aiParsed.map((it, idx) => `<label class="importRow${it.isDup ? ' dup' : ''}">
+                <input type="checkbox" ${it.checked ? 'checked' : ''} ${it.oob ? 'disabled' : ''} onchange="TF.toggleAiParsed(${idx},this.checked)">
+                <div class="irMain">
+                  <div class="irMeta">
+                    <strong>${it.oob ? '超出天數' : `D${it.day + 1} · ${date(it.day).slice(5).replace('-', '/')}`}</strong>
+                    <span>${esc(it.start ? it.start + (it.end ? '–' + it.end : '') : '時間待定')}</span>
+                    ${it.oob ? '<span class="irBadge ir-oob">超出天數</span>' : it.isDup ? '<span class="irBadge ir-dup">疑似重複（預設不勾選）</span>' : it.isRain ? '<span class="irBadge ir-rain">雨備提案</span>' : it.conflictWith ? `<span class="irBadge ir-conflict">與「${esc(it.conflictWith)}」重疊</span>` : '<span class="irBadge ir-new">可新增</span>'}
+                  </div>
+                  <div style="font-weight:700;color:var(--ink-text)">${esc(it.title)}</div>
+                  ${it.note ? `<div style="font-size:12.5px;color:var(--muted);margin-top:2px">${esc(it.note)}</div>` : ''}
+                </div>
+              </label>`).join('')}
+            </div>
+            <div class="btnRow">
+              ${btn(`匯入已勾選（${aiParsed.filter(x => x.checked).length} 筆）`, 'TF.applyAiParsed()', 'primary')}
+            </div>
+          ` : '<p style="margin-top:12px;color:#b42318">沒有偵測到包含日期（D1 / 第1天）或時間（09:30）的行程項目，請確認回覆內容。</p>') : ''}
+        </section>
+      </div>
+    </div>`;
+  }
+
+  function quickShift(itemIndex, shiftMins) {
+    const v = b.items[itemIndex];
+    if (!v || v.lock || !v.start) return msg('此項目已鎖定或未定時，無法自動順延');
+    change(() => {
+      const s = mins(v.start);
+      v.start = fmtMins(s + shiftMins);
+      if (v.end) v.end = fmtMins(mins(v.end) + shiftMins);
+      b.items.sort((a, c) => a.day - c.day || (a.start || '99').localeCompare(c.start || '99'));
+    });
+    msg(`已將「${v.title}」順延 ${shiftMins} 分鐘（可復原）`);
+  }
+
+  function promptAI() {
+    copyText(buildAIPrompt());
+  }
+
+  /* === Binding Studio (Fixed Seasonal Obi + Color + Custom Cover Upload) === */
+  function bindForm(i) {
+    const t = me.trips[i];
+    const v = t.body;
+    const sInfo = seasonOf(v);
+    let tempCover = v.customCover || '';
+
+    pop('書脊與封面裝幀', `
+      <div class="bindingStudio">
+        <div class="studioStage">
+          <div class="chosen" id="studioBook">
+            <div class="backbone" id="sampleSpine" style="${binding(v)}"></div>
+            <div id="sampleFace" style="height:100%">${face(v)}</div>
+          </div>
+        </div>
+        <div>
+          ${field('冊號', 'vol', +vol(v), 'number', 'required min="1" max="9999"')}
+          <label>書脊色票
+            <input name="ink" type="color" value="${ink(v)}">
+            <div class="swatches">
+              ${inks.map(c => `<button type="button" class="swatch" style="background:${c}" title="${c}" onclick="TF.setColor('${c}')"></button>`).join('')}
+            </div>
+          </label>
+          <p style="margin:10px 0;font-size:12.5px;background:#f4f3ee;padding:8px 11px;border-radius:8px">
+            <strong>季節書腰已鎖定：${sInfo.name}季（距書頂 ${sInfo.cut}%）</strong><br>
+            系統會依出發月份自動對應春夏秋冬高度，書架與手冊封面同步套用。
+          </p>
+          <label>自訂封面圖片（選填）
+            <input type="file" accept="image/*" id="coverUpload">
+          </label>
+          ${tempCover ? `<button type="button" class="border" style="font-size:12px;padding:6px 10px" id="clearCoverBtn">還原預設幾何封面</button>` : ''}
+        </div>
+      </div>
+    `, x => {
+      v.vol = +x.vol;
+      v.ink = x.ink;
+      if (tempCover) v.customCover = tempCover;
+      else delete v.customCover;
+      focusBook = t.id;
+      persist();
+      draw();
+      msg('已更新書脊與封面裝幀');
+    }, '套用裝幀');
+
+    const form = panel.querySelector('form');
+    const updatePreview = () => {
+      const f = Object.fromEntries(new FormData(form));
+      const previewTrip = { ...v, vol: +f.vol || v.vol, ink: f.ink || ink(v), customCover: tempCover || undefined };
+      $('#sampleSpine').style.cssText = binding(previewTrip);
+      $('#sampleFace').innerHTML = face(previewTrip);
+    };
+    form.oninput = updatePreview;
+
+    const uploadEl = $('#coverUpload');
+    if (uploadEl) {
+      uploadEl.onchange = e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxW = 540;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            tempCover = canvas.toDataURL('image/jpeg', 0.82);
+            updatePreview();
+            msg('已載入封面預覽，按「套用裝幀」儲存');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+    }
+    const clearBtn = $('#clearCoverBtn');
+    if (clearBtn) {
+      clearBtn.onclick = () => {
+        tempCover = '';
+        updatePreview();
+        clearBtn.remove();
+      };
+    }
+  }
+
+  /* === Coordinate Library & SVG Route Diagram === */
+  const points = [
+    ["桃園機場", "臺灣桃園國際機場", 25.07938, 121.23484], ["熊本機場", "阿蘇くまもと空港", 32.83465, 130.85914],
+    ["熊本站", "熊本駅", 32.7899, 130.6884], ["博多站", "博多駅", 33.59055, 130.42107],
+    ["EN HOTEL", "EN HOTEL Hakata", 33.5898, 130.41331], ["天神地下街", "天神地下街 福岡", 33.58919, 130.39731],
+    ["太宰府天滿宮", "太宰府天満宮", 33.5212, 130.5348], ["西鐵柳川", "西鉄柳川駅", 33.16634, 130.41763],
+    ["阿蘇站", "阿蘇駅 熊本", 32.93731, 131.07975], ["草千里", "草千里ヶ浜", 32.88606, 131.05373],
+    ["大觀峰", "大観峰展望所 阿蘇", 32.9983, 131.07058], ["火山博物館", "阿蘇火山博物館", 32.8848, 131.0525],
+    ["上色見熊野座神社", "上色見熊野座神社", 32.85387, 131.15851], ["高千穗峽", "高千穂峡 宮崎", 32.70188, 131.30072],
+    ["熊本城", "熊本城 天守閣", 32.80761, 130.70532], ["城彩苑", "桜の馬場 城彩苑", 32.80394, 130.70373],
+    ["勝烈亭", "勝烈亭 新市街本店", 32.79862, 130.70585], ["黑亭", "黒亭 本店 熊本", 32.78608, 130.69177]
+  ];
+
+  function loc(v) {
+    const q = (v.place || v.title || '').trim();
+    const pair = q.match(/^(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)$/);
+    if (pair && Math.abs(+pair[1]) <= 90 && Math.abs(+pair[2]) <= 180) return [v.title, q, +pair[1], +pair[2]];
+    return points.find(p => p[1] === q || p[0] === q || q.includes(p[0]));
+  }
+
+  function routeDiagram(a) {
+    const p = a.map(loc).filter(Boolean).filter((v, i, r) => !i || v !== r[i - 1]);
+    if (!p.length) return '<section class="box"><small>ROUTE</small><p style="margin-bottom:0">目前這天沒有已知座標。編輯地點時可填入「緯度,經度」開啟路線示意圖，或直接點選下方站名開啟 Google Maps。</p></section>';
+    const xs = p.map(v => v[3] * Math.cos(p[0][2] * Math.PI / 180));
+    const ys = p.map(v => -v[2]);
+    const dst = Math.max(.001, (Math.max(...xs) - Math.min(...xs)) / 520, (Math.max(...ys) - Math.min(...ys)) / 190);
+    const midX = (Math.max(...xs) + Math.min(...xs)) / 2;
+    const midY = (Math.max(...ys) + Math.min(...ys)) / 2;
+    const dots = p.map((v, i) => [300 + (xs[i] - midX) / dst, 130 + (ys[i] - midY) / dst]);
+    return `<section class="box">
+      <small>ROUTE · 已知座標直線示意</small>
+      <svg viewBox="0 0 600 260" style="max-height:260px;width:100%;display:block;margin:10px 0">
+        <polyline points="${dots.map(d => d.join(',')).join(' ')}" stroke="${ink(b)}" stroke-dasharray="6 4" fill="none" stroke-width="3"/>
+        ${dots.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="14" fill="${ink(b)}"/><text x="${x}" y="${y + 5}" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">${i + 1}</text>`).join('')}
+      </svg>
+      <p style="margin-bottom:0">${p.map((v, i) => `${i + 1}. ${esc(v[0])}`).join('　→　')}</p>
+    </section>`;
+  }
+
+  /* === Print Booklet (A6 & A4 4-up Duplex Imposition) === */
+  function book() {
+    return `<div class="row noprint" style="margin-top:18px;flex-wrap:wrap">
+      <p>列印時可選擇「另存 PDF」，紙張選 A6；或使用 A4 雙面拼版裁成四份裝訂成冊。</p>
+      <div class="btnRow" style="margin-top:0">
+        ${btn('A6 列印', 'window.print()', 'primary')}
+        ${btn('A4 拼版說明與列印', 'TF.imposeConfirm()', 'border')}
+      </div>
+    </div>
+    <div class="printcover">${face(b)}</div>
+    ${Array.from({ length: b.days }, (_, i) => `<section class="sheet">
+      <small>DAY ${i + 1}　/　${date(i)}</small>
+      ${items(i).map(a => `<div><b>${esc(a.start || '—')} ${esc(a.end)}</b>　${esc(a.title)}<p>${esc(a.note || a.place)}</p></div>`).join('') || '<p>本日無排定行程</p>'}
+    </section>`).join('')}`;
+  }
+
+  function imposeConfirm() {
+    confirmModal(
+      'A4 雙面拼版列印',
+      '請在列印視窗設定：A4 直式、雙面長邊翻頁、100% 比例、無邊界、關閉頁首頁尾。裁成四份後依頁碼疊放即可裝訂成 A6 小冊。',
+      impose,
+      '開始拼版列印'
+    );
+  }
+
+  function impose() {
+    const holder = document.createElement('div');
+    holder.className = 'proof';
+    document.body.append(holder);
+    const pages = [];
+    function add(html) {
+      const s = document.createElement('section');
+      s.className = 'piece';
+      s.innerHTML = html;
+      holder.append(s);
+      pages.push(s);
+      return s;
+    }
+    add(face(b)).classList.add('piececover');
+    for (let i = 0; i < b.days; i++) {
+      const h = `<small>DAY ${i + 1}　/　${date(i)}</small>`;
+      let s = add(h);
+      for (const a of items(i)) {
+        const row = document.createElement('div');
+        row.textContent = [a.start, a.end, a.title, a.note].filter(Boolean).join('　');
+        s.append(row);
+        if (s.scrollHeight > s.clientHeight) {
+          s = add(h + '　續');
+          s.append(row);
+        }
+      }
+    }
+    pages.forEach((s, i) => s.insertAdjacentHTML('beforeend', '<em>' + String(i + 1).padStart(2, '0') + '</em>'));
+    while (pages.length % 8) add('');
+    for (let j = 0; j < pages.length; j += 8) {
+      for (const order of [[0, 2, 4, 6], [3, 1, 7, 5]]) {
+        const sheet = document.createElement('div');
+        sheet.className = 'paper';
+        holder.append(sheet);
+        order.forEach(i => sheet.append(pages[j + i]));
+      }
+    }
+    const st = document.createElement('style');
+    st.textContent = '@page{size:A4 portrait;margin:0} @media print{body>main{display:none!important}.proof{position:static!important}}';
+    holder.append(st);
+    window.addEventListener('afterprint', () => holder.remove(), { once: true });
+    window.print();
+  }
+
+  /* === Forms & CRUD === */
+  const zones = ['Asia/Taipei', 'Asia/Tokyo', 'Asia/Seoul', 'Asia/Bangkok', 'Europe/Paris', 'Europe/London', 'America/New_York', 'Australia/Melbourne', 'Africa/Casablanca'];
+  const types = ['景點', '住宿', '交通', '預約'];
+
+  function change(fn) {
+    prev = clone(b);
+    fn();
+    persist();
+    draw();
+  }
+
+  function tripForm(update, imp = false) {
+    const v = update ? b : {};
+    const curContinent = update ? continentOf(v) : '亞洲';
+    const curCountry = update ? countryOf(v) : '';
+    const countryToZone = {
+      '日本': 'Asia/Tokyo', '韓國': 'Asia/Seoul', '台灣': 'Asia/Taipei', '泰國': 'Asia/Bangkok',
+      '法國': 'Europe/Paris', '英國': 'Europe/London', '義大利': 'Europe/Paris', '瑞士': 'Europe/Paris',
+      '德國': 'Europe/Paris', '西班牙': 'Europe/Paris', '冰島': 'Europe/London',
+      '美國': 'America/New_York', '加拿大': 'America/New_York',
+      '澳洲': 'Australia/Melbourne', '紐西蘭': 'Australia/Melbourne',
+      '摩洛哥': 'Africa/Casablanca', '埃及': 'Africa/Casablanca', '南非': 'Africa/Casablanca'
+    };
+    pop(
+      update ? '旅行設定' : '建立新旅行',
+      field('旅行名稱', 'name', v.name || '', 'text', 'required maxlength="60" placeholder="例如：京都秋日散步"') +
+      `<div class="pair">${field('出發日期', 'start', v.start || new Date().toLocaleDateString('sv-SE'), 'date', 'required')}${field('天數', 'days', v.days || 4, 'number', 'required min="1" max="366"')}</div>` +
+      `<div class="pair">${opts('五大洲', 'continent', CONTINENTS, Math.max(0, CONTINENTS.indexOf(curContinent)))}${field('國家（自動加入足跡地圖）', 'country', curCountry, 'text', 'list="countrySuggestions" placeholder="例如：日本、法國、澳洲"')}</div>` +
+      `<datalist id="countrySuggestions">${Object.keys(COUNTRY_DB).map(c => `<option value="${esc(c)}">`).join('')}</datalist>` +
+      opts('抵達地時區', 'zone', zones, Math.max(0, zones.indexOf(v.zone || me.prefs.zone || 'Asia/Taipei'))) +
+      `<p style="font-size:12.5px">系統會依出發月份自動鎖定四季書腰高度，並將國家標記於足跡地圖。</p>`,
+      x => {
+        x.days = +x.days;
+        x.zone = zones[x.zone];
+        x.continent = CONTINENTS[x.continent];
+        x.country = (x.country || '').trim();
+        if (update) {
+          if (b.items.some(it => it.day >= x.days)) return msg('請先移動超出天數的行程');
+          change(() => { Object.assign(b, x); day = 0; });
+          msg('已更新旅行設定');
+        } else {
+          const newBody = { ...x, vol: nextVol(), color: me.trips.length % 4, ink: inks[me.trips.length % inks.length], items: [], tasks: [] };
+          me.trips.unshift({ id: uid(), rev: 1, role: 'owner', members: {}, body: newBody });
+          persist();
+          openTrip(0);
+          if (imp) importUI();
+          else msg('已建立新旅行並加入書架與地圖');
+        }
+      },
+      update ? '更新旅行' : imp ? '下一步 · 匯入筆記' : '建立旅行'
+    );
+    const countryInput = panel.querySelector('input[name="country"]');
+    const zoneSelect = panel.querySelector('select[name="zone"]');
+    if (countryInput && zoneSelect) {
+      countryInput.addEventListener('change', () => {
+        const suggested = countryToZone[countryInput.value.trim()];
+        const zIdx = suggested ? zones.indexOf(suggested) : -1;
+        if (zIdx >= 0) zoneSelect.value = String(zIdx);
+      });
+    }
+  }
+
+  function hoverPick(i, fromPager = false) {
+    const now = performance.now();
+    // Prevent ping-pong jumping caused by horizontal layout shift right after a spine expands
+    if (!fromPager && now < hoverLockUntil) return;
+    if (!fromPager) hoverLockUntil = now + 220;
+    pick(i, !fromPager);
+  }
+
+  function cancelHover() {
+    hoverLockUntil = 0;
+  }
+
+  /* === Core Navigation, Book Selection & CRUD Functions === */
+  function openTrip(i) {
+    T = me.trips[i];
+    b = T ? T.body : null;
+    if (T) focusBook = T.id;
+    prev = null;
+    day = 0;
+    tab = '行程';
+    aiMode = 'audit';
+    aiScope = 'all';
+    aiExtra = '';
+    aiPasteRaw = '';
+    aiParsed = null;
+    previewReadOnly = false;
+    if (b) {
+      const today = new Date().toLocaleDateString('sv-SE', { timeZone: b.zone || 'Asia/Taipei' });
+      for (let j = 0; j < b.days; j++) {
+        if (date(j) === today) { day = j; break; }
+      }
+    }
+    draw();
+    window.scrollTo(0, 0);
+  }
+
+  function pick(i, fromHover = false) {
+    const target = me.trips[i];
+    if (!target) return;
+    focusBook = target.id;
+    if (fromHover && !b) {
+      const { activeList } = getActiveShelfList();
+      const booksEl = $('.books');
+      const catalogEl = $('.catalog');
+      if (booksEl && catalogEl && activeList.length) {
+        const t = activeList.find(v => v.id === focusBook) || activeList[0];
+        booksEl.innerHTML = booksHTML(activeList, t);
+        catalogEl.innerHTML = catalogHTML(t);
+        const cab = $('.cabinet');
+        if (cab) cab.style.cssText = binding(t.body);
+        document.querySelectorAll('.pager button[data-idx]').forEach(el => {
+          el.setAttribute('aria-pressed', String(+el.dataset.idx === t.i));
+        });
+        return;
+      }
+    }
+    draw();
+  }
+
+  function edit(i) {
+    const v = i >= 0 ? b.items[i] : { day, type: '景點', title: '', start: '', end: '', place: '', note: '', lock: false };
+    const dayOpts = Array.from({ length: b.days }, (_, n) => `D${n + 1} · ${date(n)}`);
+    pop(
+      i < 0 ? '新增一站' : '編輯行程',
+      field('名稱', 'title', v.title, 'text', 'required') +
+      `<div class="pair">
+        ${opts('日期', 'day', dayOpts, v.day)}
+        ${opts('分類', 'type', types, Math.max(0, types.indexOf(v.type)))}
+        ${field('開始時間', 'start', v.start, 'time')}
+        ${field('結束時間', 'end', v.end, 'time')}
+      </div>` +
+      field('地點或地址', 'place', v.place, 'text', 'placeholder="可輸入地點名稱或 緯度,經度"') +
+      field('備註（旅伴可見）', 'note', v.note) +
+      `<label class="check"><input type="checkbox" name="lock" ${v.lock ? 'checked' : ''}> 鎖定時間及日期</label>` +
+      (i >= 0 && !v.lock ? `<div class="btnRow">${btn('刪除此站', `TF.deleteStop(${i})`, 'danger')}</div>` : ''),
+      x => {
+        x.type = types[x.type];
+        x.day = +x.day;
+        x.lock = !!x.lock;
+        if (v.lock && x.lock && (v.start !== x.start || v.end !== x.end || v.day !== x.day)) {
+          return msg('請先解除鎖定再修改時間或日期');
+        }
+        change(() => {
+          if (i < 0) b.items.push({ ...x, id: uid() });
+          else Object.assign(v, x);
+          day = x.day;
+          b.items.sort((a, c) => a.day - c.day || (a.start || '99').localeCompare(c.start || '99'));
+        });
+        msg(i < 0 ? '已新增行程' : '已更新行程');
+      }
+    );
+  }
+
+  function deleteStop(i) {
+    const v = b.items[i];
+    if (!v) return;
+    if (v.lock) return msg('請先解除鎖定再刪除');
+    confirmModal('刪除行程', `確定要刪除「${v.title}」嗎？刪除後仍可使用「復原修改」還原。`, () => {
+      change(() => { b.items.splice(i, 1); });
+      msg('已刪除此站');
+    }, '確定刪除');
+  }
+
+  function more() {
+    const idx = me.trips.indexOf(T);
+    pop('旅行選單', `<div class="stack">
+      ${canEdit() ? btn('旅行設定（名稱／日期／國家）', 'TF.tripForm(true)') : ''}
+      ${btn('書脊與封面裝幀', `TF.bindForm(${idx})`) }
+      ${btn('旅伴與獨立分享', `TF.membersModal(${idx})`) }
+      ${canEdit() ? btn('複製為新冊', 'TF.duplicateTrip()') : ''}
+      ${canEdit() ? btn(b.archived ? '移回我的收藏' : '封存此冊旅行', 'TF.toggleArchiveTrip()') : ''}
+      ${btn('匯出行事曆 .ics', 'TF.ics()')}
+      ${btn('下載此旅行副本 JSON', 'TF.snapshot()')}
+    </div>`);
+  }
+
+  function settings() {
+    pop('個人設定',
+      `<p>${esc(me.name)} · 我的旅伴代碼</p>` +
+      field('旅伴代碼（供朋友邀請共編）', 'uid', me.uid, 'text', 'readonly onclick="this.select()"') +
+      field('旅行偏好（會自動帶入 AI 助理）', 'style', me.prefs.style || '', 'text', 'placeholder="例如：保留休息時間，喜歡建築與在地小店"') +
+      opts('預設時區', 'zone', zones, Math.max(0, zones.indexOf(me.prefs.zone || 'Asia/Taipei'))) +
+      field('換站提醒門檻（分鐘）', 'gap', me.prefs.gap ?? 15, 'number', 'min="0" max="300"') +
+      `<div class="btnRow">${btn('重設 12 冊示範資料', 'TF.resetDemo()', 'border')}</div>`,
+      x => {
+        me.prefs = { zone: zones[x.zone], style: x.style, gap: +x.gap };
+        persist();
+        draw();
+        msg('已儲存個人偏好');
+      }
+    );
+  }
+
+  function importUI() {
+    pop('匯入行程筆記',
+      `<p>每行一站，支援 D1、月/日、中文「下午 2:00」或完整日期。可貼上 AI 整理結果，或選取 TXT、Markdown、CSV 檔案。</p>
+      <input type="file" accept=".txt,.md,.csv" onchange="this.files[0]?.text().then(t=>{const el=document.getElementById('rawImport');if(el)el.value=t})">
+      <textarea id="rawImport" name="raw" required placeholder="D1 09:30-11:00 大濠公園&#10;D2 12:00 午餐｜巷弄定食"></textarea>`,
+      x => {
+        aiPasteRaw = x.raw;
+        aiParsed = smartParseAI(x.raw);
+        tab = 'AI 助理';
+        draw();
+        msg(aiParsed.length ? `已辨識 ${aiParsed.length} 筆，請確認勾選後匯入` : '沒有辨識到活動');
+      },
+      '智慧解析並預覽'
+    );
+  }
+
+  function backup() {
+    const data = { version: 85, trips: me.trips.map(t => t.body) };
+    download('Travel-Fragments.json', JSON.stringify(data, null, 2));
+    msg('已下載 V85 相容備份檔');
+  }
+
+  function restore() {
+    pop('從備份還原',
+      '<p>支援匯入 V85 / V86 的 JSON 備份檔，會以新冊加入書架，不會覆蓋現有資料。</p><input required type="file" accept=".json" name="file">',
+      async x => {
+        try {
+          const raw = await x.file.text();
+          const a = JSON.parse(raw);
+          if (!Array.isArray(a.trips)) throw Error('invalid');
+          let added = 0;
+          for (const body of a.trips) {
+            if (!body || !Number.isInteger(body.days) || !Array.isArray(body.items)) continue;
+            me.trips.unshift({
+              id: uid(),
+              rev: 1,
+              role: 'owner',
+              members: {},
+              body: { ...body, vol: body.vol || nextVol(), tasks: Array.isArray(body.tasks) ? body.tasks : [] }
+            });
+            added++;
+          }
+          persist();
+          draw();
+          msg(added ? `已從備份還原 ${added} 冊旅行` : '備份檔中沒有有效的旅行資料');
+        } catch {
+          msg('還原未完成，請確認備份 JSON 格式正確');
+        }
+      },
+      '開始還原'
+    );
+  }
+
+  function ics() {
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Travel Fragments//TW'];
+    const stamp = d => d.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    const clean = s => String(s || '').replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
+    for (const a of b.items) {
+      if (!a.start) continue;
+      const t = a.start.replace(':', '') + '00';
+      const dt = date(a.day).replaceAll('-', '');
+      const z = b.zone || 'Asia/Taipei';
+      lines.push('BEGIN:VEVENT', `UID:${T.id}-${a.id}@travelfragments`, `DTSTAMP:${stamp(new Date())}`, `DTSTART;TZID=${z}:${dt}T${t}`);
+      if (a.end && a.end !== a.start) {
+        const endDt = date(a.day + (a.end < a.start ? 1 : 0)).replaceAll('-', '');
+        lines.push(`DTEND;TZID=${z}:${endDt}T${a.end.replace(':', '')}00`);
+      }
+      lines.push(`SUMMARY:${clean(a.title)}`, `LOCATION:${clean(a.place)}`, 'END:VEVENT');
+    }
+    download(`${b.name || 'itinerary'}.ics`, lines.concat('END:VCALENDAR', '').join('\r\n'), 'text/calendar;charset=utf-8');
+    msg('已匯出有開始時間的行程 (.ics)');
+  }
+
+  /* === Seed Data (12-Book Cross-Season & Multi-Continent Shelf Simulation) === */
+  function seedData(full = true) {
+    const core = [
+      {
+        id: 'first-kyushu', rev: 1, role: 'owner', members: {},
+        companions: [
+          { id: uid(), name: '小宇', code: 'TF-YU82', role: 'edit', color: '#206753' },
+          { id: uid(), name: 'Mina', code: 'TF-MN41', role: 'view', color: '#c55330' }
+        ],
+        share: { mode: 'view', token: 'kyushu03-a8k2' },
+        body: {
+          vol: 3, name: '九州冬旅', continent: '亞洲', country: '日本', start: '2026-12-26', days: 6, zone: 'Asia/Tokyo', color: 0, ink: '#004ff0',
+          alt: [{ start: '10:00', title: '阿蘇火山博物館（天候不佳改室內）' }],
+          items: [
+            { id: uid(), day: 0, start: '10:00', end: '13:15', type: '交通', title: '星宇航空 JX846 桃園 → 熊本', place: '熊本機場', note: '提早 2.5 小時抵達機場', lock: true },
+            { id: uid(), day: 0, start: '14:30', end: '15:30', type: '交通', title: '新幹線前往博多站', place: '博多站', note: '領取北九州 JR Pass', lock: false },
+            { id: uid(), day: 0, start: '16:00', end: '17:00', type: '住宿', title: 'EN HOTEL Hakata Check-in', place: 'EN HOTEL', note: '放行李稍作休息', lock: true },
+            { id: uid(), day: 0, start: '18:00', end: '20:00', type: '景點', title: '天神地下街散步與晚餐', place: '天神地下街', note: '順道逛聖誕市集燈飾', lock: false },
+            { id: uid(), day: 1, start: '09:30', end: '12:00', type: '景點', title: '太宰府天滿宮＆表參道', place: '太宰府天滿宮', note: '隈研吾星巴克、梅枝餅', lock: false },
+            { id: uid(), day: 1, start: '13:30', end: '16:00', type: '景點', title: '柳川遊船＆鰻魚飯', place: '西鐵柳川', note: '冬季暖桌船體驗', lock: false },
+            { id: uid(), day: 2, start: '09:00', end: '10:30', type: '交通', title: '阿蘇站取車自駕出發', place: '阿蘇站', note: '確認雪胎配備', lock: true },
+            { id: uid(), day: 2, start: '11:00', end: '12:30', type: '景點', title: '草千里ヶ浜散步', place: '草千里', note: '視天候決定是否上火山口', lock: false },
+            { id: uid(), day: 2, start: '14:30', end: '16:00', type: '景點', title: '大觀峰展望所', place: '大觀峰', note: '眺望阿蘇五岳涅槃像', lock: false },
+            { id: uid(), day: 3, start: '09:30', end: '11:00', type: '景點', title: '上色見熊野座神社', place: '上色見熊野座神社', note: '森林苔蘚石燈籠參道', lock: false },
+            { id: uid(), day: 3, start: '13:00', end: '15:30', type: '預約', title: '高千穗峽划船與真名井瀑布', place: '高千穗峽', note: '已預約 13:30 船班', lock: true },
+            { id: uid(), day: 4, start: '10:00', end: '12:30', type: '景點', title: '熊本城天守閣與城彩苑', place: '熊本城', note: '順路吃海膽可樂餅', lock: false },
+            { id: uid(), day: 4, start: '13:00', end: '14:30', type: '景點', title: '勝烈亭炸豬排午餐', place: '勝烈亭', note: '新市街本店', lock: false },
+            { id: uid(), day: 5, start: '11:00', end: '12:00', type: '交通', title: '熊本站前往熊本機場', place: '熊本機場', note: '搭乘機場利木津巴士', lock: true }
+          ],
+          tasks: [
+            { title: '預約高千穗峽划船票', done: true },
+            { title: '確認阿蘇租車雪胎與 ETC 卡', done: false },
+            { title: '列印 A6 隨身旅行手冊', done: false }
+          ]
+        }
+      },
+      {
+        id: 'busan-spring', rev: 1, role: 'owner', members: {},
+        companions: [
+          { id: uid(), name: '阿哲', code: 'TF-AZ19', role: 'edit', color: '#48557a' }
+        ],
+        share: { mode: 'private', token: 'busan04-p9w1' },
+        body: {
+          vol: 4, name: '釜山春旅', continent: '亞洲', country: '韓國', start: '2027-04-02', days: 5, zone: 'Asia/Seoul', color: 1, ink: '#206753',
+          items: [
+            { id: uid(), day: 0, start: '11:00', end: '14:15', type: '交通', title: '抵達釜山金海國際機場', place: '金海國際機場', note: '搭輕軌轉地鐵往海雲台', lock: true },
+            { id: uid(), day: 0, start: '16:30', end: '18:30', type: '景點', title: '海雲台海灘日落散步', place: '海雲台海水浴場', note: '海雲台傳統市場小吃', lock: false },
+            { id: uid(), day: 1, start: '10:00', end: '12:00', type: '預約', title: '海雲台藍線公園膠囊列車', place: '藍線公園尾浦站', note: '尾浦 → 青沙浦方向', lock: true },
+            { id: uid(), day: 1, start: '17:30', end: '20:00', type: '景點', title: '廣安里大橋夜景與晚餐', place: '廣安里海水浴場', note: '找海景咖啡廳小憩', lock: false }
+          ],
+          tasks: [
+            { title: '搶膠囊列車海景時段票', done: false },
+            { title: '準備 WOWPASS 與 T-money', done: false }
+          ]
+        }
+      }
+    ];
+
+    const extra = [
+      { id: 'kyoto-autumn', vol: 1, name: '京都秋日散步', continent: '亞洲', country: '日本', start: '2025-11-14', days: 5, zone: 'Asia/Tokyo', ink: '#c55330', items: [{ id: uid(), day: 0, start: '14:00', end: '16:30', type: '景點', title: '南禪寺水路閣與永觀堂', place: '南禪寺 京都', note: '楓葉季避開中午人潮', lock: false }] },
+      { id: 'hakodate-winter', vol: 2, name: '函館雪行', continent: '亞洲', country: '日本', start: '2026-01-20', days: 4, zone: 'Asia/Tokyo', ink: '#48557a', items: [{ id: uid(), day: 0, start: '16:30', end: '18:30', type: '景點', title: '函館山百萬夜景纜車', place: '函館山展望台', note: '注意防滑鞋底', lock: false }] },
+      { id: 'setouchi-summer', vol: 5, name: '瀨戶內海跳島', continent: '亞洲', country: '日本', start: '2027-07-11', days: 6, zone: 'Asia/Tokyo', ink: '#1d6fa5', items: [{ id: uid(), day: 0, start: '10:30', end: '13:00', type: '預約', title: '直島地中美術館', place: '地中美術館 直島', note: '需事前線上預約', lock: true }] },
+      { id: 'paris-autumn', vol: 6, name: '巴黎左岸書影', continent: '歐洲', country: '法國', start: '2027-10-12', days: 7, zone: 'Europe/Paris', ink: '#78523d', items: [{ id: uid(), day: 0, start: '10:00', end: '13:00', type: '景點', title: '莎士比亞書店與塞納河畔', place: 'Shakespeare and Company Paris', note: '清晨散步最舒服', lock: false }] },
+      { id: 'iceland-winter', vol: 7, name: '冰島極光公路', continent: '歐洲', country: '冰島', start: '2028-02-08', days: 8, zone: 'Europe/London', ink: '#252c37', items: [{ id: uid(), day: 0, start: '14:00', end: '17:00', type: '預約', title: '藍湖溫泉', place: 'Blue Lagoon Iceland', note: '已預約午後入場', lock: true }] },
+      { id: 'melbourne-spring', vol: 8, name: '墨爾本巷弄咖啡', continent: '大洋洲', country: '澳洲', start: '2028-04-18', days: 6, zone: 'Australia/Melbourne', ink: '#3b6e5c', items: [{ id: uid(), day: 0, start: '09:30', end: '12:00', type: '景點', title: '維多利亞州立圖書館與街區拱廊', place: 'State Library Victoria', note: '', lock: false }] },
+      { id: 'newyork-summer', vol: 9, name: '紐約夏日美術館', continent: '美洲', country: '美國', start: '2028-06-21', days: 7, zone: 'America/New_York', ink: '#a84a3b', items: [{ id: uid(), day: 0, start: '11:00', end: '15:00', type: '預約', title: 'MoMA 現代藝術博物館', place: 'MoMA New York', note: '', lock: true }] },
+      { id: 'seoul-autumn', vol: 10, name: '首爾秋日書屋', continent: '亞洲', country: '韓國', start: '2028-11-04', days: 4, zone: 'Asia/Seoul', ink: '#9e6b78', items: [{ id: uid(), day: 0, start: '13:00', end: '16:00', type: '景點', title: '西村獨立書店與咖啡巡禮', place: '西村 首爾', note: '', lock: false }] },
+      { id: 'morocco-spring', vol: 11, name: '摩洛哥藍城日誌', continent: '非洲', country: '摩洛哥', start: '2029-03-15', days: 7, zone: 'Africa/Casablanca', ink: '#0c56c8', items: [{ id: uid(), day: 0, start: '10:00', end: '13:00', type: '景點', title: '舍夫沙萬藍色山城漫步', place: 'Chefchaouen Morocco', note: '', lock: false }] },
+      { id: 'taipei-winter', vol: 12, name: '台北年末漫遊', continent: '亞洲', country: '台灣', start: '2029-12-29', days: 3, zone: 'Asia/Taipei', ink: '#5c6b7a', items: [{ id: uid(), day: 0, start: '14:00', end: '16:30', type: '景點', title: '大稻埕老屋茶館與迪化街', place: '大稻埕 台北', note: '', lock: false }] }
+    ].map(x => ({ id: x.id, rev: 1, role: 'owner', members: {}, body: { ...x, tasks: [] } }));
+
+    return {
+      name: '私人藏書室主人',
+      uid: 'TF-' + Math.random().toString(36).slice(2, 10).toUpperCase(),
+      prefs: { zone: 'Asia/Taipei', style: '保留休息時間，喜歡建築與在地小店', gap: 15 },
+      trips: full ? [...core, ...extra] : core
+    };
+  }
+
+  /* === Public Global Controller === */
+  window.TF = {
+    openTrip,
+    pick,
+    hoverPick,
+    cancelHover,
+    tripForm,
+    bindForm,
+    edit,
+    deleteStop,
+    more,
+    membersModal,
+    settings,
+    importUI,
+    backup,
+    restore,
+    ics,
+    promptAI,
+    imposeConfirm,
+    closePanel: () => panel.close(),
+    currentIndex: () => me.trips.indexOf(T),
+    setArchive: val => { archive = val; seasonFilter = '全部'; continentFilter = '全部'; placeQuery = ''; draw(); },
+    setSeason: s => {
+      seasonFilter = (s !== '全部' && seasonFilter === s) ? '全部' : s;
+      draw();
+    },
+    setContinent: c => {
+      continentFilter = (c !== '全部' && continentFilter === c) ? '全部' : c;
+      draw();
+    },
+    setPlaceQuery: val => {
+      placeQuery = val;
+      const el = $('#placeSearchInput');
+      const pos = el?.selectionStart ?? val.length;
+      draw();
+      const next = $('#placeSearchInput');
+      if (next) {
+        next.focus();
+        next.setSelectionRange(pos, pos);
+      }
+    },
+    filterByCountry: countryName => {
+      if (placeQuery.trim() === countryName) {
+        placeQuery = '';
+      } else {
+        continentFilter = '全部';
+        seasonFilter = '全部';
+        placeQuery = countryName;
+      }
+      draw();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    clearFilters: () => { seasonFilter = '全部'; continentFilter = '全部'; placeQuery = ''; draw(); },
+    setTab: tName => { tab = tName; draw(); window.scrollTo(0, 0); },
+    setDay: d => { day = d; draw(); },
+    setAiMode: m => { aiMode = m; draw(); },
+    setAiScope: s => { aiScope = s; draw(); },
+    setAiExtra: val => {
+      aiExtra = val;
+      const box = $('#livePromptPreview');
+      if (box) box.textContent = buildAIPrompt();
+    },
+    toggleAiChip: chip => {
+      const parts = aiExtra.split(/[、,，\s]+/).filter(Boolean);
+      const idx = parts.indexOf(chip);
+      if (idx >= 0) parts.splice(idx, 1);
+      else parts.push(chip);
+      aiExtra = parts.join('、');
+      draw();
+    },
+    copyLivePrompt: () => copyText(buildAIPrompt()),
+    quickShift,
+    focusGapAI: (d, start, end) => {
+      aiMode = 'gap';
+      aiScope = d;
+      aiExtra = `聚焦填補 D${d + 1} ${start}–${end} 的空檔`;
+      draw();
+      msg(`已將 AI 助理聚焦於 D${d + 1} ${start}–${end} 空檔`);
+    },
+    setAiPaste: val => { aiPasteRaw = val; },
+    parseAiReply: () => {
+      if (!aiPasteRaw.trim()) return msg('請先貼上 AI 回覆內容');
+      aiParsed = smartParseAI(aiPasteRaw);
+      draw();
+      msg(aiParsed.length ? `已智慧辨識出 ${aiParsed.length} 筆建議活動` : '未辨識到行程項目');
+    },
+    toggleAiParsed: (idx, checked) => {
+      if (aiParsed?.[idx]) {
+        aiParsed[idx].checked = checked;
+        draw();
+      }
+    },
+    applyAiParsed: () => {
+      const picked = (aiParsed || []).filter(x => x.checked && !x.oob);
+      if (!picked.length) return msg('請至少勾選一筆要匯入的項目');
+      change(() => {
+        for (const it of picked) {
+          b.items.push({
+            id: uid(),
+            day: it.day,
+            title: it.title,
+            start: it.start,
+            end: it.end,
+            type: it.type,
+            place: it.place,
+            note: it.note,
+            lock: it.lock
+          });
+        }
+        b.items.sort((a, c) => a.day - c.day || (a.start || '99').localeCompare(c.start || '99'));
+      });
+      aiParsed = null;
+      aiPasteRaw = '';
+      tab = '行程';
+      draw();
+      msg(`已匯入 ${picked.length} 筆 AI 建議行程`);
+    },
+    clearAiParsed: () => { aiParsed = null; aiPasteRaw = ''; draw(); },
+    loadSampleAiReply: () => {
+      const firstTitle = b.items[0]?.title || '車站集合';
+      const d2 = Math.min(b.days, 2);
+      const d3 = Math.min(b.days, 3);
+      aiPasteRaw = `以下為您整理的行程建議：\n- **D1 17:05-17:50** 在地烘焙咖啡館小憩｜銜接晚餐前的輕鬆休息\n- **D1 10:00-13:15** ${firstTitle}｜測試重複偵測項目\n- **D${d2} 12:15-13:15** 順路巷弄定食午餐｜避開尖峰人潮\n- **D${d3} 14:30-16:00** [雨備] 市立美術館與茶室｜若下雨可直接替換戶外行程`;
+      aiParsed = smartParseAI(aiPasteRaw);
+      draw();
+      msg('已載入範例 AI 回覆並完成去重／重疊比對');
+    },
+    setDrag: idx => { drag = idx; },
+    getDrag: () => drag,
+    copyAsk: () => copyText($('#ask')?.value || ''),
+    setColor: hex => {
+      const inp = panel.querySelector('input[name="ink"]');
+      if (inp) { inp.value = hex; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    },
+    undo: () => {
+      if (!prev) return;
+      const c = prev;
+      change(() => { b = T.body = c; });
+      msg('已復原上一步變更');
+    },
+    move: (i, d, j) => {
+      const v = b.items[i];
+      drag = null;
+      if (!Number.isInteger(i) || !v || v.lock || i === j) return;
+      change(() => {
+        const before = Number.isInteger(j) ? b.items[j] : null;
+        b.items.splice(i, 1);
+        v.day = d;
+        b.items.splice(before ? b.items.indexOf(before) : b.items.length, 0, v);
+      });
+    },
+    toggleTask: (i, checked) => change(() => { b.tasks[i].done = checked; }),
+    task: () => pop('新增待辦', field('內容', 'title', '', 'text', 'required'), x => change(() => b.tasks.push({ ...x, done: false }))),
+    duplicateTrip: () => {
+      panel.close();
+      const copyBody = { ...clone(b), vol: nextVol(), name: b.name + ' 副本', archived: false };
+      me.trips.unshift({ id: uid(), rev: 1, role: 'owner', members: {}, body: copyBody });
+      persist();
+      openTrip(0);
+      msg('已複製為新冊');
+    },
+    toggleArchiveTrip: () => {
+      panel.close();
+      const willArchive = !b.archived;
+      change(() => { b.archived = willArchive; });
+      openTrip(-1);
+      msg(willArchive ? '已封存旅行' : '已移回我的收藏');
+    },
+    setTripShareMode: (idx, mode) => {
+      const t = me.trips[idx];
+      if (!t) return;
+      tripShare(t).mode = mode;
+      persist();
+      draw();
+      membersModal(idx);
+      msg(mode === 'private' ? '已關閉此冊分享連結' : '已更新此冊專屬分享權限');
+    },
+    copyTripLink: idx => {
+      const t = me.trips[idx];
+      if (t) copyText(tripShareURL(t));
+    },
+    resetTripShareToken: idx => {
+      const t = me.trips[idx];
+      if (!t) return;
+      tripShare(t).token = t.id.slice(0, 8) + '-' + Math.random().toString(36).slice(2, 6);
+      persist();
+      membersModal(idx);
+      msg('已重新產生此冊專屬連結（舊連結已失效）');
+    },
+    updateCompanionRole: (idx, mi, role) => {
+      const t = me.trips[idx];
+      const comps = tripMembers(t);
+      if (!comps[mi]) return;
+      comps[mi].role = role;
+      persist();
+      draw();
+      msg(`已更新「${comps[mi].name}」為${role === 'edit' ? '共同編輯' : '僅瀏覽'}`);
+    },
+    removeCompanion: (idx, mi) => {
+      const t = me.trips[idx];
+      const comps = tripMembers(t);
+      const removed = comps.splice(mi, 1)[0];
+      persist();
+      draw();
+      membersModal(idx);
+      if (removed) msg(`已將「${removed.name}」移出《${t.body.name}》`);
+    },
+    quickAddCompanion: (idx, name, code, color) => {
+      const t = me.trips[idx];
+      if (!t) return;
+      const comps = tripMembers(t);
+      comps.push({ id: uid(), name, code, role: 'edit', color });
+      persist();
+      draw();
+      membersModal(idx);
+      msg(`已將「${name}」加入《${t.body.name}》`);
+    },
+    togglePreviewReadOnly: () => {
+      previewReadOnly = !previewReadOnly;
+      if (panel.open) panel.close();
+      draw();
+      msg(previewReadOnly ? '已切換為「僅瀏覽旅伴」預覽視角' : '已切回擁有者編輯模式');
+    },
+    snapshot: () => {
+      download(`${b.name || 'trip'}.json`, JSON.stringify({ version: 85, trips: [b] }, null, 2));
+      msg('已下載此旅行 JSON');
+    },
+    toggleMockShelf: expand => {
+      me = seedData(expand);
+      seasonFilter = '全部';
+      continentFilter = '全部';
+      placeQuery = '';
+      focusBook = me.trips.find(t => t.id === 'first-kyushu')?.id || me.trips[0]?.id;
+      persist();
+      draw();
+      msg(expand ? '已載入 12 冊跨五大洲藏書模擬' : '已切回精簡 2 冊書架');
+    },
+    resetDemo: () => {
+      panel.close();
+      window.TF.toggleMockShelf(true);
+    }
+  };
+
+  /* === Keyboard Arrow Navigation on Bookshelf === */
+  window.addEventListener('keydown', e => {
+    if (b || panel.open || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const { activeList } = getActiveShelfList();
+    if (activeList.length < 2) return;
+    const cur = Math.max(0, activeList.findIndex(v => v.id === focusBook));
+    const next = activeList[(cur + (e.key === 'ArrowRight' ? 1 : -1) + activeList.length) % activeList.length];
+    if (next) { e.preventDefault(); pick(next.i); }
+  });
+
+  /* === Boot === */
+  function boot() {
+    try {
+      const saved = localStorage.getItem(STORE_KEY);
+      me = saved ? JSON.parse(saved) : seedData(true);
+    } catch {
+      me = seedData(true);
+    }
+    focusBook = me.trips.find(t => t.id === 'first-kyushu')?.id || me.trips[0]?.id;
+    openTrip(-1);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
