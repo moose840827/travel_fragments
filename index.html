@@ -390,6 +390,16 @@ try {
   }
   .slot .chosen:hover { transform: none; }
   .slot:not(.active) .chosen { filter: brightness(.965); }
+  /* Spine grows as a book leaves the centre: stacking, not floating covers */
+  .slot .chosen .backbone { width: calc(11px + var(--spine, 0) * 13px); transition: none; }
+  .slot .chosen { position: relative; }
+  .slot .chosen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(20, 16, 8, calc(var(--shade, 0) * .34)), transparent 42%, rgba(20, 16, 8, calc(var(--shade, 0) * .16)));
+  }
   @media (prefers-reduced-motion: reduce) {
     .slot .chosen { -webkit-box-reflect: none; }
   }
@@ -1880,7 +1890,7 @@ try {
   }
 
   /* === Cover Flow Engine === */
-  const coverGap = stageW => Math.max(52, Math.min(118, stageW * 0.165));
+  const coverGap = stageW => Math.max(44, Math.min(94, stageW * 0.128));
   function layoutCover() {
     const rail = $('.rail'), booksEl = $('.books');
     if (!rail || !booksEl) return;
@@ -1893,10 +1903,13 @@ try {
     booksEl.querySelectorAll('.slot').forEach(slot => {
       const off = +slot.dataset.pos - coverPos;
       const abs = Math.abs(off);
-      const ry = Math.max(-58, Math.min(58, -off * 54));
-      const z = -Math.min(abs, 4) * 96;
-      const scale = 1 - Math.min(abs, 3) * 0.04;
-      slot.style.transform = `translateX(-50%) translateX(${off * gap}px) translateZ(${z}px) rotateY(${ry}deg) scale(${scale})`;
+      const ry = Math.max(-66, Math.min(66, -off * 62));
+      const z = -Math.min(abs, 4) * 68;
+      const scale = 1 - Math.min(abs, 3) * 0.035;
+      const squash = 1 - Math.max(0, Math.min(1, (abs - 1.6) / 1.4)) * 0.42;
+      slot.style.setProperty('--spine', String(Math.min(abs, 1)));
+      slot.style.setProperty('--shade', String(Math.min(abs, 1.6) / 1.6));
+      slot.style.transform = `translateX(-50%) translateX(${off * gap}px) translateZ(${z}px) rotateY(${ry}deg) scale(${scale}) scaleX(${squash})`;
       slot.style.zIndex = String(100 - Math.round(abs * 10));
       slot.style.opacity = abs > 4.6 ? '0' : String(1 - Math.max(0, abs - 3.4) * 0.45);
       slot.style.pointerEvents = abs > 4.6 ? 'none' : 'auto';
