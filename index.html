@@ -1348,6 +1348,8 @@
     const url = webEditionOf(trip);
     return url ? `<a class="action webBtn ${cls}" href="${esc(url)}" title="${esc(label)}" aria-label="${esc(label)}">${art.ExternalLink}<span>${esc(label)}</span></a>` : '';
   };
+  const DEMO_TRIP_IDS = new Set(['kyoto-autumn', 'hakodate-winter', 'setouchi-summer', 'paris-autumn', 'iceland-winter', 'melbourne-spring', 'newyork-summer', 'seoul-autumn', 'morocco-spring', 'taipei-winter']);
+  const isDemoTrip = trip => !!(trip && trip.body && trip.body.demo) || DEMO_TRIP_IDS.has(trip && trip.id);
   const field = (l, n, v = '', type = 'text', extra = '') =>
     `<label>${l}<input name="${n}" type="${type}" value="${esc(v)}" ${extra}></label>`;
   const opts = (l, n, a, v) =>
@@ -1392,8 +1394,22 @@
     pop(title, `<p style="margin:14px 0 6px;color:var(--ink-text)">${esc(message)}</p>`, () => onConfirm(), confirmLabel);
   }
 
+  let persistWarned = false;
   function persist() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(me)); } catch {}
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(me)); }
+    catch {
+      if (!persistWarned) { persistWarned = true; msg('瀏覽器儲存空間不足，最新修改可能沒有存下來，請先下載備份'); }
+    }
+  }
+
+  const BACKUP_KEY = 'travel_fragments_last_backup';
+  function lastBackupAt() { try { return localStorage.getItem(BACKUP_KEY) || ''; } catch { return ''; } }
+  function backupNoticeHTML() {
+    const at = lastBackupAt();
+    const ageDays = at ? (Date.now() - Date.parse(at)) / 86400000 : Infinity;
+    if (ageDays < 14) return '';
+    const when = at ? `上次備份 ${at.slice(0, 10)}，已超過兩週。` : '尚未備份過。';
+    return `<div class="shareBanner" role="note"><span><strong>編輯資料只存在這台瀏覽器。</strong>${when}清快取或換裝置會遺失，請下載完整備份保存。</span>${btn('立即備份', 'TF.backup()', 'primary')}</div>`;
   }
 
   function download(name, data, type = 'application/json') {
@@ -1720,9 +1736,9 @@
     const gap = Math.round((Date.parse(x.start) - Date.parse(new Date().toLocaleDateString('sv-SE', { timeZone: x.zone || 'Asia/Taipei' }))) / 86400000);
     const comps = tripMembers(t);
     const compText = comps.length
-      ? `與 ${comps.length} 位旅伴共享：${comps.map(m => esc(m.name)).join('、')}`
+      ? `旅伴名單 ${comps.length} 位（分享原型）：${comps.map(m => esc(m.name)).join('、')}`
       : '私人獨旅 · 僅限本人';
-    return `<small>VOL. ${vol(x)} <i></i> ${archive ? '已封存' : gap > 0 ? '距出發 ' + gap + ' 天' : gap <= -x.days ? '已完成' : '旅途中 · 第 ' + (1 - gap) + ' 天'}<span class="seasonTag">${esc(continentOf(x))} · ${esc(countryOf(x))} · ${seasonOf(x).name}</span></small>
+    return `<small>VOL. ${vol(x)} <i></i> ${archive ? '已封存' : gap > 0 ? '距出發 ' + gap + ' 天' : gap <= -x.days ? '已完成' : '旅途中 · 第 ' + (1 - gap) + ' 天'}<span class="seasonTag">${esc(continentOf(x))} · ${esc(countryOf(x))} · ${seasonOf(x).name}</span>${isDemoTrip(t) ? '<span class="seasonTag">示範資料</span>' : ''}</small>
       <h2>${esc(x.name)}</h2>
       <div>${art.CalendarDays} ${span(x)}</div>
       <div>${art.Route} ${x.days} 天${x.days > 1 ? ' ' + (x.days - 1) + ' 夜' : ''}　·　${x.items.length} 筆行程</div>
@@ -1763,7 +1779,7 @@
     const isExpandedDemo = me.trips.length >= 6;
     const tools = [
       ['匯入行程筆記', 'TF.tripForm(false,true)', 'FileInput', '文字、Markdown 或 CSV'],
-      ['備份我的旅行', 'TF.backup()', 'ArrowDownToLine', '下載 V85 相容個人備份'],
+      ['備份我的旅行', 'TF.backup()', 'ArrowDownToLine', '下載完整備份（全部書冊與旅伴設定）'],
       ['從備份還原', 'TF.restore()', 'RotateCcw', '另存新冊，保留原本旅行']
     ];
 
@@ -1775,11 +1791,13 @@
           <span><b>${totalBooks}</b>冊收藏</span>
           <span><b>${totalDays}</b>天旅程</span>
           <span><b>${totalItems}</b>筆行程</span>
+          ${me.trips.some(isDemoTrip) ? `<span><b>${me.trips.filter(isDemoTrip).length}</b>冊示範資料</span>` : ''}
           ${isFiltering ? `<span class="filterBadge">目前符合 ${activeList.length} 冊 <button type="button" onclick="TF.clearFilters()">清除篩選</button></span>` : ''}
         </div>
       </div>
       ${action('建立旅行', 'TF.tripForm(false)', 'Plus', 'primary')}
     </section>
+    ${backupNoticeHTML()}
 
     <nav class="filter">
       <div class="filterGroup">
@@ -1871,13 +1889,14 @@
     const sh = tripShare(t);
     const pool = pastCompanionsPool(t);
     const linkModes = [
-      ['private', '僅限下方受邀旅伴（關閉連結）'],
-      ['view', '持此冊連結者可「瀏覽」'],
-      ['edit', '持此冊連結者可「共同編輯」']
+      ['private', '私人（關閉連結）'],
+      ['view', '持此冊連結者可「瀏覽」（原型，尚未生效）'],
+      ['edit', '持此冊連結者可「共同編輯」（原型，尚未生效）']
     ];
 
-    pop(`旅伴與獨立分享 · ${t.body.name}`, `
+    pop(`旅伴與分享（原型） · ${t.body.name}`, `
       <p style="margin:8px 0 10px">此設定<strong>只套用於《${esc(t.body.name)}》（VOL. ${vol(t.body)}）</strong>，每一本旅行手冊的旅伴與分享連結皆各自獨立，不會互相影響。</p>
+      <div class="shareBanner" role="note"><span><strong>分享功能開發中（原型）。</strong>旅伴與連結目前只存在這台瀏覽器，對方打開連結不會看到這本書，也無法共同編輯。真正要分享時，請用「開啟網頁版」網址，或下載 JSON 備份給對方匯入。</span></div>
 
       <div class="shareBox">
         <label style="margin:0">此冊專屬分享權限
@@ -1893,7 +1912,7 @@
           <div class="btnRow" style="margin-top:8px">
             ${btn('重設此冊連結', `TF.resetTripShareToken(${idx})`, 'border')}
           </div>
-        ` : `<p style="font-size:12px;margin:8px 0 0">目前為私人模式，只有你與下方受邀旅伴能查看這本旅行。</p>`}
+        ` : `<p style="font-size:12px;margin:8px 0 0">目前為私人模式。分享功能尚未上線，旅伴名單只是先記錄在這台瀏覽器。</p>`}
       </div>
 
       <div class="row" style="margin-top:14px">
@@ -2754,7 +2773,7 @@
   function settings() {
     pop('個人設定',
       `<p>${esc(me.name)} · 我的旅伴代碼</p>` +
-      field('旅伴代碼（供朋友邀請共編）', 'uid', me.uid, 'text', 'readonly onclick="this.select()"') +
+      field('旅伴代碼（分享功能原型，尚未啟用）', 'uid', me.uid, 'text', 'readonly onclick="this.select()"') +
       field('旅行偏好（會自動帶入 AI 助理）', 'style', me.prefs.style || '', 'text', 'placeholder="例如：保留休息時間，喜歡建築與在地小店"') +
       opts('預設時區', 'zone', zones, Math.max(0, zones.indexOf(me.prefs.zone || 'Asia/Taipei'))) +
       field('換站提醒門檻（分鐘）', 'gap', me.prefs.gap ?? 15, 'number', 'min="0" max="300"') +
@@ -2785,27 +2804,40 @@
   }
 
   function backup() {
-    const data = { version: 85, trips: me.trips.map(t => t.body) };
-    download('Travel-Fragments.json', JSON.stringify(data, null, 2));
-    msg('已下載 V85 相容備份檔');
+    const now = new Date();
+    const data = {
+      version: 86,
+      app: 'travel-fragments',
+      exportedAt: now.toISOString(),
+      profile: { name: me.name, uid: me.uid, prefs: me.prefs },
+      trips: me.trips
+    };
+    download(`Travel-Fragments-backup-${now.toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2));
+    try { localStorage.setItem(BACKUP_KEY, now.toISOString()); } catch {}
+    draw();
+    msg('已下載完整備份（全部書冊、旅伴與分享設定）');
   }
 
   function restore() {
     pop('從備份還原',
-      '<p>支援匯入 V85 / V86 的 JSON 備份檔，會以新冊加入書架，不會覆蓋現有資料。</p><input required type="file" accept=".json" name="file">',
+      '<p>支援匯入完整備份（V86）與舊版 V85 JSON，會以新冊加入書架，不會覆蓋現有資料；旅伴與分享設定會一併還原，分享連結會重新產生。</p><input required type="file" accept=".json" name="file">',
       async x => {
         try {
           const raw = await x.file.text();
           const a = JSON.parse(raw);
           if (!Array.isArray(a.trips)) throw Error('invalid');
           let added = 0;
-          for (const body of a.trips) {
+          for (const entry of a.trips) {
+            const body = entry && entry.body ? entry.body : entry;
             if (!body || !Number.isInteger(body.days) || !Array.isArray(body.items)) continue;
+            const newId = uid();
             me.trips.unshift({
-              id: uid(),
+              id: newId,
               rev: 1,
               role: 'owner',
               members: {},
+              companions: entry && Array.isArray(entry.companions) ? clone(entry.companions) : [],
+              share: entry && entry.share ? { mode: entry.share.mode || 'private', token: newId.slice(0, 8) + '-' + Math.random().toString(36).slice(2, 6) } : undefined,
               body: { ...body, vol: body.vol || nextVol(), tasks: Array.isArray(body.tasks) ? body.tasks : [] }
             });
             added++;
@@ -2910,7 +2942,7 @@
       { id: 'seoul-autumn', vol: 10, name: '首爾秋日書屋', continent: '亞洲', country: '韓國', start: '2028-11-04', days: 4, zone: 'Asia/Seoul', ink: '#9e6b78', items: [{ id: uid(), day: 0, start: '13:00', end: '16:00', type: '景點', title: '西村獨立書店與咖啡巡禮', place: '西村 首爾', note: '', lock: false }] },
       { id: 'morocco-spring', vol: 11, name: '摩洛哥藍城日誌', continent: '非洲', country: '摩洛哥', start: '2029-03-15', days: 7, zone: 'Africa/Casablanca', ink: '#0c56c8', items: [{ id: uid(), day: 0, start: '10:00', end: '13:00', type: '景點', title: '舍夫沙萬藍色山城漫步', place: 'Chefchaouen Morocco', note: '', lock: false }] },
       { id: 'taipei-winter', vol: 12, name: '台北年末漫遊', continent: '亞洲', country: '台灣', start: '2029-12-29', days: 3, zone: 'Asia/Taipei', ink: '#5c6b7a', items: [{ id: uid(), day: 0, start: '14:00', end: '16:30', type: '景點', title: '大稻埕老屋茶館與迪化街', place: '大稻埕 台北', note: '', lock: false }] }
-    ].map(x => ({ id: x.id, rev: 1, role: 'owner', members: {}, body: { ...x, tasks: [] } }));
+    ].map(x => ({ id: x.id, rev: 1, role: 'owner', members: {}, body: { ...x, demo: true, tasks: [] } }));
 
     return {
       name: '私人藏書室主人',
@@ -3095,7 +3127,7 @@
       persist();
       draw();
       membersModal(idx);
-      msg(mode === 'private' ? '已關閉此冊分享連結' : '已更新此冊專屬分享權限');
+      msg(mode === 'private' ? '已關閉此冊分享連結（原型）' : '已更新分享設定（原型，尚未生效）');
     },
     copyTripLink: idx => {
       const t = me.trips[idx];
@@ -3107,7 +3139,7 @@
       tripShare(t).token = t.id.slice(0, 8) + '-' + Math.random().toString(36).slice(2, 6);
       persist();
       membersModal(idx);
-      msg('已重新產生此冊專屬連結（舊連結已失效）');
+      msg('已重新產生原型連結（目前連結尚不具存取控制效果）');
     },
     updateCompanionRole: (idx, mi, role) => {
       const t = me.trips[idx];
@@ -3144,18 +3176,26 @@
       msg(previewReadOnly ? '已切換為「僅瀏覽旅伴」預覽視角' : '已切回擁有者編輯模式');
     },
     snapshot: () => {
-      download(`${b.name || 'trip'}.json`, JSON.stringify({ version: 85, trips: [b] }, null, 2));
-      msg('已下載此旅行 JSON');
+      download(`${b.name || 'trip'}.json`, JSON.stringify({ version: 86, app: 'travel-fragments', exportedAt: new Date().toISOString(), trips: [T] }, null, 2));
+      msg('已下載此旅行完整副本 JSON');
     },
     toggleMockShelf: expand => {
-      me = seedData(expand);
-      seasonFilter = '全部';
-      continentFilter = '全部';
-      placeQuery = '';
-      focusBook = me.trips.find(t => t.id === 'first-kyushu')?.id || me.trips[0]?.id;
-      persist();
-      draw();
-      msg(expand ? '已載入 12 冊跨五大洲藏書模擬' : '已切回精簡 2 冊書架');
+      confirmModal(
+        '切換示範書架',
+        '這會先下載一份完整備份，然後以示範資料取代目前書架。你的編輯內容不會保留在畫面上，需要時可用剛下載的備份還原。',
+        () => {
+          backup();
+          me = seedData(expand);
+          seasonFilter = '全部';
+          continentFilter = '全部';
+          placeQuery = '';
+          focusBook = me.trips.find(t => t.id === 'first-kyushu')?.id || me.trips[0]?.id;
+          persist();
+          draw();
+          msg(expand ? '已備份並載入 12 冊示範書架' : '已備份並切回精簡 2 冊書架');
+        },
+        '備份並切換'
+      );
     },
     resetDemo: () => {
       panel.close();
