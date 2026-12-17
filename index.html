@@ -356,6 +356,50 @@ try {
     font-weight: 700;
   }
 
+  /* === Smooth Spine Shelf: pre-rendered spine + cover, transform-only motion === */
+  .slot {
+    width: var(--w, 20px);
+    height: clamp(248px, 23.5vw, 312px);
+    flex: 0 0 auto;
+    transition: width .44s cubic-bezier(.22, 1, .36, 1);
+  }
+  .slot.active { width: calc(clamp(248px, 23.5vw, 312px) * .709 + 23px); }
+  .slot > .backbone {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity .22s ease, transform .22s cubic-bezier(.22, 1, .36, 1);
+  }
+  .slot.active > .backbone { opacity: 0; pointer-events: none; }
+  .slot .chosen {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: left center;
+    transform: perspective(1200px) rotateY(15deg) translateX(-8px);
+    transition: opacity .30s ease, transform .44s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease;
+    animation: none;
+    will-change: transform, opacity;
+  }
+  .slot.active .chosen {
+    opacity: 1;
+    pointer-events: auto;
+    transform: perspective(1200px) rotateY(4deg) translateX(0);
+  }
+  .slot.active .chosen:hover { transform: perspective(1200px) rotateY(1deg) translateY(-5px); }
+  @media (max-width: 680px) {
+    .slot { height: clamp(192px, 50vw, 255px); }
+    .slot.active { width: calc(clamp(192px, 50vw, 255px) * .709 + 21px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slot, .slot .chosen, .slot > .backbone { transition: none; }
+  }
+
   /* A6 Bunko Book Proportions */
   .chosen, .backbone {
     height: clamp(248px, 23.5vw, 312px);
@@ -1869,12 +1913,9 @@ try {
       const chosenTag = webUrl
         ? `<a class="chosen" aria-label="開啟 ${esc(v.name)} 隨行手冊" href="${esc(webUrl)}"><div class="backbone" style="${binding(v)}"></div>${face(v)}</a>`
         : `<button type="button" class="chosen" aria-label="翻開 ${esc(v.name)}" onclick="TF.openTrip(${i})"><div class="backbone" style="${binding(v)}"></div>${face(v)}</button>`;
-      return `<div class="slot${i === t.i ? ' active' : ''}">
-        ${i === t.i
-          ? chosenTag
-          : `<button type="button" class="backbone" data-tip="${vol(v)}　${esc(v.name)}（${countryOf(v)} · ${seasonOf(v).name}）" aria-label="${esc(v.name)}" style="${binding(v)}" onmouseenter="TF.hoverPick(${i})" onclick="TF.pick(${i})"></button>`
-        }
-        <span class="shelfNum">${vol(v)}</span>
+      return `<div class="slot${i === t.i ? ' active' : ''}" data-idx="${i}" style="${binding(v)}">
+        <button type="button" class="backbone" data-tip="${vol(v)}　${esc(v.name)}（${countryOf(v)} · ${seasonOf(v).name}）" aria-label="${esc(v.name)}" style="${binding(v)}" onmouseenter="TF.hoverPick(${i})" onclick="TF.pick(${i})"></button>
+        ${chosenTag}
       </div>`;
     }).join('');
   }
@@ -2859,8 +2900,8 @@ try {
     const now = performance.now();
     // Prevent ping-pong jumping caused by horizontal layout shift right after a spine expands
     if (!fromPager && now < hoverLockUntil) return;
-    if (!fromPager) hoverLockUntil = now + 220;
-    pick(i, !fromPager);
+    if (!fromPager) hoverLockUntil = now + 260;
+    pick(i);
   }
 
   function cancelHover() {
@@ -2891,27 +2932,27 @@ try {
     window.scrollTo(0, 0);
   }
 
-  function pick(i, fromHover = false) {
+  function pick(i) {
     const target = me.trips[i];
-    if (!target) return;
+    if (!target || target.id === focusBook && $('.books .slot.active')) return;
     focusBook = target.id;
-    if (fromHover && !b) {
-      const { activeList } = getActiveShelfList();
-      const booksEl = $('.books');
-      const catalogEl = $('.catalog');
-      if (booksEl && catalogEl && activeList.length) {
-        const t = activeList.find(v => v.id === focusBook) || activeList[0];
-        booksEl.innerHTML = booksHTML(activeList, t);
-        catalogEl.innerHTML = catalogHTML(t);
-        const cab = $('.cabinet');
-        if (cab) cab.style.cssText = binding(t.body);
-        document.querySelectorAll('.pager button[data-idx]').forEach(el => {
-          el.setAttribute('aria-pressed', String(+el.dataset.idx === t.i));
-        });
-        return;
-      }
+    const { activeList } = getActiveShelfList();
+    const t = activeList.find(v => v.id === focusBook);
+    const booksEl = $('.books'), catalogEl = $('.catalog');
+    if (!t || !booksEl || !catalogEl || b) { draw(); return; }
+    booksEl.querySelectorAll('.slot').forEach(s => s.classList.toggle('active', +s.dataset.idx === t.i));
+    catalogEl.innerHTML = catalogHTML(t);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && catalogEl.animate) {
+      catalogEl.animate(
+        [{ opacity: .35, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' }
+      );
     }
-    draw();
+    const cab = $('.cabinet');
+    if (cab) cab.style.cssText = binding(t.body);
+    document.querySelectorAll('.pager button[data-idx]').forEach(el => {
+      el.setAttribute('aria-pressed', String(+el.dataset.idx === t.i));
+    });
   }
 
   function edit(i) {
