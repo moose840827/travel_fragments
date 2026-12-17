@@ -2059,6 +2059,63 @@ try {
     return [...pool.values()];
   }
 
+
+  /* === Backendless share link: snapshot JSON gzip -> base64url in #share= === */
+  function shareSnapshot(t) {
+    const body = JSON.parse(JSON.stringify(t.body));
+    delete body.expenses; delete body.expCfg; delete body.tasks;
+    body.items = (body.items || []).map(x => ({ ...x }));
+    return { v: 1, sharedAt: new Date().toISOString(), body };
+  }
+  const b64url = buf => {
+    let s = '';
+    const bytes = new Uint8Array(buf);
+    for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const unb64url = str => {
+    const s = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+    const bytes = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+    return bytes;
+  };
+  async function encodeShare(t) {
+    const json = JSON.stringify(shareSnapshot(t));
+    if (window.CompressionStream) {
+      const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'));
+      return 'g.' + b64url(await new Response(stream).arrayBuffer());
+    }
+    return 'r.' + b64url(new TextEncoder().encode(json));
+  }
+  async function decodeShare(payload) {
+    const [kind, data] = [payload.slice(0, 1), payload.slice(2)];
+    const bytes = unb64url(data);
+    if (kind === 'g') {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return JSON.parse(await new Response(stream).text());
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  let sharedTrip = null;
+  async function openSharedFromHash() {
+    if (!location.hash.startsWith('#share=')) return false;
+    try {
+      const snap = await decodeShare(location.hash.slice(7));
+      if (!snap || !snap.body || !snap.body.name) throw new Error('bad share');
+      sharedTrip = { id: 'shared-' + uid(), rev: 1, role: 'view', members: {}, companions: [], share: { mode: 'private', token: '' }, body: { ...snap.body, tasks: [], expenses: [] } };
+      me.trips.unshift(sharedTrip);
+      openTrip(0);
+      previewReadOnly = true;
+      draw();
+      pop('旅伴分享', `<p style="margin:10px 0">這是別人分享給你的《${esc(snap.body.name)}》（唯讀）。連結內容不含記帳與待辦。要把這本書加入你的書架嗎？</p>`,
+        () => TF.importShared(), '匯入我的書架');
+      return true;
+    } catch {
+      msg('分享連結無法讀取，可能已損壞');
+      return false;
+    }
+  }
+
   function membersModal(tripIdx) {
     const t = Number.isInteger(tripIdx) ? me.trips[tripIdx] : T;
     if (!t) return;
@@ -2074,7 +2131,8 @@ try {
 
     pop(`旅伴與分享（原型） · ${t.body.name}`, `
       <p style="margin:8px 0 10px">此設定<strong>只套用於《${esc(t.body.name)}》（VOL. ${vol(t.body)}）</strong>，每一本旅行手冊的旅伴與分享連結皆各自獨立，不會互相影響。</p>
-      <div class="shareBanner" role="note"><span><strong>分享功能開發中（原型）。</strong>旅伴與連結目前只存在這台瀏覽器，對方打開連結不會看到這本書，也無法共同編輯。真正要分享時，請用「開啟網頁版」網址，或下載 JSON 備份給對方匯入。</span></div>
+      <div class="shareBanner" role="note"><span><strong>免後端分享連結（可用）。</strong>按下產生連結，整本書的行程會壓縮編碼進網址，對方點開就能唯讀瀏覽並匯入自己的書架，不需要帳號。連結不含記帳與待辦；但持有連結的人都能看，請只傳給旅伴。共同編輯仍為原型。</span>
+      <div class="btnRow" style="margin-top:10px">${btn('產生分享連結並複製', `TF.makeShareLink(${idx})`, 'primary')}</div></div>
 
       <div class="shareBox">
         <label style="margin:0">此冊專屬分享權限
@@ -3267,6 +3325,27 @@ try {
       draw();
       msg('已新增一筆旅途花費');
     },
+    makeShareLink: async idx => {
+      const t = me.trips[idx];
+      if (!t) return;
+      try {
+        const payload = await encodeShare(t);
+        const base = (location.origin && location.origin !== 'null') ? location.origin + location.pathname : 'https://moose840827.github.io/travel_fragments/';
+        copyText(`${base}#share=${payload}`);
+        msg('分享連結已複製');
+      } catch { msg('產生分享連結失敗'); }
+    },
+    importShared: () => {
+      if (!sharedTrip) return;
+      sharedTrip.role = 'owner';
+      sharedTrip.id = 'trip-' + uid();
+      sharedTrip = null;
+      previewReadOnly = false;
+      history.replaceState(null, '', location.pathname);
+      persist();
+      draw();
+      msg('已匯入你的書架');
+    },
     copySettlement: () => {
       ensureExpenses();
       if (!b.expenses.length) { msg('尚無花費紀錄'); return; }
@@ -3533,6 +3612,7 @@ try {
     migrateKyushu();
     focusBook = me.trips.find(t => t.id === 'first-kyushu')?.id || me.trips[0]?.id;
     openTrip(-1);
+    openSharedFromHash();
   }
   boot();
 })();
