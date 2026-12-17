@@ -3097,48 +3097,37 @@ try {
   }
 
   /* === Seed Data (12-Book Cross-Season & Multi-Continent Shelf Simulation) === */
+  /* Kyushu canonical itinerary: synced from kyushu_winter V79 (62 stops, 6 days) */
+  const KYUSHU_ITEMS = [{"day": 0, "start": "07:30", "end": "10:35", "type": "交通", "title": "星宇 JX846 台北 → 熊本", "place": "桃園機場", "note": "已預約", "lock": true}, {"day": 0, "start": "10:35", "end": "12:20", "type": "交通", "title": "入境、領取行李、機場巴士", "place": "熊本機場", "note": "前往 JR 熊本站", "lock": false}, {"day": 0, "start": "12:20", "end": "13:15", "type": "交通", "title": "九州新幹線：熊本 → 博多", "place": "熊本站", "note": "視實際抵達時間搭車", "lock": false}, {"day": 0, "start": "13:20", "end": "14:00", "type": "住宿", "title": "EN HOTEL Hakata", "place": "EN HOTEL", "note": "寄放行李／Check-in", "lock": false}, {"day": 0, "start": "14:00", "end": "17:00", "type": "景點", "title": "天神地下街、大名商圈", "place": "天神地下街", "note": "選品店、潮流品牌", "lock": false}, {"day": 0, "start": "17:00", "end": "17:35", "type": "景點", "title": "天神聖誕市集", "place": "天神市集區", "note": "選配，視當日活動公告", "lock": false}, {"day": 0, "start": "17:35", "end": "18:25", "type": "餐飲", "title": "晚餐", "place": "天神", "note": "天神、大名、赤坂附近", "lock": false}, {"day": 0, "start": "18:25", "end": "18:45", "type": "交通", "title": "前往舞鶴公園", "place": "舞鶴公園", "note": "提早抵達會場", "lock": false}, {"day": 0, "start": "19:00", "end": "20:30", "type": "預約", "title": "teamLab 福岡城跡光之祭", "place": "福岡城跡", "note": "已預約", "lock": true}, {"day": 0, "start": "20:30", "end": "21:00", "type": "交通", "title": "地下鐵返回博多站", "place": "赤坂站", "note": "赤坂／大濠公園站", "lock": false}, {"day": 0, "start": "21:00", "end": "21:40", "type": "景點", "title": "博多站冬季燈飾", "place": "博多站前廣場", "note": "夜景拍照", "lock": false}, {"day": 0, "start": "21:40", "end": "", "type": "交通", "title": "宵夜／返回飯店", "place": "中洲", "note": "以後；中洲自由選配", "lock": false}, {"day": 1, "start": "07:45", "end": "08:15", "type": "住宿", "title": "早餐、退房", "place": "EN HOTEL", "note": "處理大行李", "lock": false}, {"day": 1, "start": "08:15", "end": "09:00", "type": "交通", "title": "博多 → 太宰府", "place": "博多巴士總站", "note": "優先搭太宰府 Liner「旅人」", "lock": false}, {"day": 1, "start": "09:00", "end": "10:45", "type": "景點", "title": "太宰府天滿宮、表參道", "place": "天滿宮", "note": "梅枝餅、隈研吾星巴克", "lock": false}, {"day": 1, "start": "10:45", "end": "11:45", "type": "交通", "title": "太宰府 → 西鐵柳川", "place": "西鐵二日市", "note": "西鐵二日市轉乘", "lock": false}, {"day": 1, "start": "11:45", "end": "12:10", "type": "住宿", "title": "行李寄放、前往乘船處", "place": "西鐵柳川", "note": "松月乘船場", "lock": false}, {"day": 1, "start": "12:10", "end": "13:10", "type": "景點", "title": "柳川冬季暖爐舟", "place": "松月乘船場", "note": "約 60 分鐘", "lock": false}, {"day": 1, "start": "13:15", "end": "14:45", "type": "餐飲", "title": "柳川蒸籠鰻魚飯", "place": "元祖本吉屋", "note": "預留排隊時間", "lock": false}, {"day": 1, "start": "14:45", "end": "15:20", "type": "交通", "title": "免費接駁返回柳川站", "place": "西鐵柳川", "note": "視實際接駁班次", "lock": false}, {"day": 1, "start": "15:20", "end": "18:00", "type": "交通", "title": "柳川 → 大牟田 → 熊本", "place": "大牟田站", "note": "西鐵轉 JR 鹿兒島本線", "lock": false}, {"day": 1, "start": "18:00", "end": "", "type": "住宿", "title": "THE BLOSSOM KUMAMOTO", "place": "THE BLOSSOM", "note": "左右；Check-in", "lock": false}, {"day": 1, "start": "18:30", "end": "", "type": "景點", "title": "AMU Plaza 熊本", "place": "AMU PLAZA", "note": "以後；晚餐、零食採買", "lock": false}, {"day": 2, "start": "09:10", "end": "09:30", "type": "住宿", "title": "飯店退房、寄放大行李", "place": "THE BLOSSOM", "note": "只帶一晚過夜包", "lock": false}, {"day": 2, "start": "09:57", "end": "11:22", "type": "交通", "title": "ASO BOY! 熊本 → 阿蘇", "place": "熊本站", "note": "已預約，抵達時間依車票", "lock": true}, {"day": 2, "start": "11:30", "end": "12:20", "type": "交通", "title": "Toyota 取車（預約 12:00）", "place": "Toyota 租車", "note": "冬季胎、車況確認", "lock": false}, {"day": 2, "start": "12:20", "end": "13:00", "type": "交通", "title": "前往阿蘇 Farm Land", "place": "Farm Land", "note": "簡單午餐", "lock": false}, {"day": 2, "start": "13:00", "end": "14:00", "type": "預約", "title": "ARIAir 直升機", "place": "直升機場", "note": "暫定，依實際預約時段", "lock": false}, {"day": 2, "start": "14:00", "end": "14:30", "type": "交通", "title": "前往草千里", "place": "草千里", "note": "山區道路", "lock": false}, {"day": 2, "start": "14:30", "end": "15:30", "type": "景點", "title": "草千里散策", "place": "草千里", "note": "火山草原、拍照", "lock": false}, {"day": 2, "start": "15:30", "end": "16:20", "type": "交通", "title": "前往南阿蘇度假村", "place": "南阿蘇度假村", "note": "日落前下山", "lock": false}, {"day": 2, "start": "16:20", "end": "", "type": "住宿", "title": "Check-in、溫泉、晚餐", "place": "南阿蘇度假村", "note": "以後；享受飯店設施", "lock": false}, {"day": 3, "start": "07:00", "end": "07:45", "type": "住宿", "title": "早餐、退房", "place": "南阿蘇度假村", "note": "早餐時間須先與飯店確認", "lock": false}, {"day": 3, "start": "07:50", "end": "08:20", "type": "交通", "title": "前往上色見熊野座神社", "place": "上色見熊野座神社", "note": "約 30 分鐘", "lock": false}, {"day": 3, "start": "08:20", "end": "09:05", "type": "景點", "title": "上色見熊野座神社", "place": "上色見熊野座神社", "note": "杉木參道、神社、穿戶岩", "lock": false}, {"day": 3, "start": "09:05", "end": "10:10", "type": "交通", "title": "前往高千穗峽", "place": "高千穗峽", "note": "冬季道路緩衝", "lock": false}, {"day": 3, "start": "10:10", "end": "11:00", "type": "預約", "title": "停車、步行、划船報到", "place": "划船報到處", "note": "不等待最近停車場空位", "lock": false}, {"day": 3, "start": "11:00", "end": "11:30", "type": "預約", "title": "高千穗峽划船", "place": "划船報到處", "note": "暫定預約時段", "lock": false}, {"day": 3, "start": "11:30", "end": "12:10", "type": "景點", "title": "高千穗峽步道", "place": "高千穗峽", "note": "真名井瀑布、峽谷景觀", "lock": false}, {"day": 3, "start": "12:10", "end": "13:00", "type": "餐飲", "title": "午餐", "place": "千穗之家", "note": "流水麵／宮崎牛", "lock": false}, {"day": 3, "start": "13:00", "end": "15:00", "type": "交通", "title": "高千穗 → 阿蘇", "place": "阿蘇站", "note": "保留冬季行車緩衝", "lock": false}, {"day": 3, "start": "15:00", "end": "15:15", "type": "交通", "title": "阿蘇市區加油", "place": "加油站", "note": "Regular 汽油", "lock": false}, {"day": 3, "start": "15:15", "end": "15:30", "type": "交通", "title": "Toyota 還車", "place": "Toyota 租車", "note": "車況檢查、結帳", "lock": false}, {"day": 3, "start": "15:30", "end": "16:45", "type": "景點", "title": "道之驛阿蘇", "place": "道之驛阿蘇", "note": "休息、伴手禮", "lock": false}, {"day": 3, "start": "16:45", "end": "", "type": "交通", "title": "抵達阿蘇站候車", "place": "阿蘇站", "note": "提早準備搭乘", "lock": false}, {"day": 3, "start": "17:02", "end": "18:27", "type": "交通", "title": "KAWASEMI YAMASEMI", "place": "阿蘇站", "note": "已成功預約", "lock": true}, {"day": 3, "start": "18:30", "end": "19:00", "type": "住宿", "title": "THE BLOSSOM KUMAMOTO", "place": "THE BLOSSOM", "note": "領取大行李、入住", "lock": false}, {"day": 3, "start": "19:00", "end": "", "type": "餐飲", "title": "熊本晚餐", "place": "菅乃屋", "note": "以後；自由安排", "lock": false}, {"day": 4, "start": "09:00", "end": "09:30", "type": "交通", "title": "熊本站 → 熊本城", "place": "熊本站", "note": "熊本市電", "lock": false}, {"day": 4, "start": "09:30", "end": "11:45", "type": "景點", "title": "熊本城", "place": "熊本城", "note": "天守閣、特別見學通路", "lock": false}, {"day": 4, "start": "11:45", "end": "13:15", "type": "景點", "title": "櫻之馬場城彩苑", "place": "城彩苑", "note": "午餐、小吃", "lock": false}, {"day": 4, "start": "13:15", "end": "14:00", "type": "景點", "title": "SAKURA MACHI Kumamoto", "place": "SAKURA MACHI", "note": "自由選配", "lock": false}, {"day": 4, "start": "14:00", "end": "17:30", "type": "景點", "title": "上通、下通、鶴屋百貨", "place": "上通", "note": "藥妝、服飾、熊本熊周邊", "lock": false}, {"day": 4, "start": "17:30", "end": "19:00", "type": "餐飲", "title": "勝烈亭炸豬排", "place": "勝烈亭", "note": "提早用餐，避開尖峰", "lock": false}, {"day": 4, "start": "19:30", "end": "", "type": "景點", "title": "AMU Plaza 熊本", "place": "AMU PLAZA", "note": "以後；最後採買、整理行李", "lock": false}, {"day": 5, "start": "07:00", "end": "07:40", "type": "住宿", "title": "早餐、退房", "place": "THE BLOSSOM", "note": "確認行李重量", "lock": false}, {"day": 5, "start": "07:40", "end": "07:55", "type": "交通", "title": "前往熊本站巴士站", "place": "巴士站", "note": "提早排隊", "lock": false}, {"day": 5, "start": "08:05", "end": "09:04", "type": "交通", "title": "機場 Limousine Bus", "place": "巴士站", "note": "優先班次", "lock": false}, {"day": 5, "start": "08:25", "end": "09:25", "type": "交通", "title": "機場 Limousine Bus", "place": "巴士站", "note": "備用班次", "lock": false}, {"day": 5, "start": "09:05", "end": "11:15", "type": "景點", "title": "托運、出境、免稅採買", "place": "熊本機場", "note": "依實際抵達時間", "lock": false}, {"day": 5, "start": "11:45", "end": "13:25", "type": "交通", "title": "星宇 JX847 熊本 → 台北", "place": "熊本機場", "note": "已預約", "lock": true}, {"day": 5, "start": "", "end": "", "type": "交通", "title": "返回台灣", "place": "桃園機場", "note": "下午以後；整理行李、跨年", "lock": false}];
+  const KYUSHU_TASKS = [{"title": "預約 12/29 高千穗峽划船（11:00 優先／11:30 備選）", "done": false}, {"title": "確認 ARIAir 直升機預約時段及價格", "done": false}, {"title": "確認 Toyota 租車冬季胎", "done": true}, {"title": "確認 THE BLOSSOM 可跨夜寄放行李", "done": false}, {"title": "確認福岡至熊本行李宅配", "done": false}, {"title": "確認南阿蘇度假村早晚餐時間", "done": false}, {"title": "投保旅遊平安險及不便險", "done": false}, {"title": "購買日本 eSIM／網卡", "done": false}, {"title": "完成 Visit Japan Web", "done": false}, {"title": "下載九州離線地圖", "done": false}, {"title": "列印 A6 隨身旅行手冊", "done": false}];
+
+  function migrateKyushu() {
+    const t = (me.trips || []).find(x => x.body && Number(x.body.vol) === 3 && String(x.body.name || '').includes('九州'));
+    if (!t || t.body.kyushuSynced === 'v79') return;
+    try { localStorage.setItem('travel_fragments_kyushu_backup_before_v79', JSON.stringify({ items: t.body.items, tasks: t.body.tasks, companions: t.companions })); } catch {}
+    t.body.items = KYUSHU_ITEMS.map(x => ({ id: uid(), ...x }));
+    t.body.tasks = KYUSHU_TASKS.map(x => ({ ...x }));
+    t.body.kyushuSynced = 'v79';
+    if ((t.companions || []).some(c => c.name === '小宇' || c.name === 'Mina')) {
+      t.companions = [{ id: uid(), name: '以賽', code: '', role: 'edit', color: '#206753' }];
+    }
+    persist();
+  }
+
   function seedData(full = true) {
     const core = [
       {
         id: 'first-kyushu', rev: 1, role: 'owner', members: {},
         companions: [
-          { id: uid(), name: '小宇', code: 'TF-YU82', role: 'edit', color: '#206753' },
-          { id: uid(), name: 'Mina', code: 'TF-MN41', role: 'view', color: '#c55330' }
+          { id: uid(), name: '以賽', code: '', role: 'edit', color: '#206753' }
         ],
         share: { mode: 'view', token: 'kyushu03-a8k2' },
         body: {
           vol: 3, name: '九州冬旅', continent: '亞洲', country: '日本', start: '2026-12-26', days: 6, zone: 'Asia/Tokyo', color: 0, ink: '#004ff0', webUrl: 'https://moose840827.github.io/kyushu_winter/',
           alt: [{ start: '10:00', title: '阿蘇火山博物館（天候不佳改室內）' }],
-          items: [
-            { id: uid(), day: 0, start: '07:30', end: '10:35', type: '交通', title: '星宇 JX846 台北 → 熊本', place: '熊本機場', note: '已預約', lock: true },
-            { id: uid(), day: 0, start: '12:20', end: '13:15', type: '交通', title: '九州新幹線：熊本 → 博多', place: '博多站', note: '視實際抵達時間搭車', lock: false },
-            { id: uid(), day: 0, start: '13:20', end: '14:00', type: '住宿', title: 'EN HOTEL Hakata', place: 'EN HOTEL', note: '寄放行李／Check-in', lock: true },
-            { id: uid(), day: 0, start: '14:00', end: '17:00', type: '景點', title: '天神地下街、大名商圈', place: '天神地下街', note: '選品店、潮流品牌', lock: false },
-            { id: uid(), day: 0, start: '19:00', end: '20:30', type: '預約', title: 'teamLab 福岡城跡光之祭', place: '福岡城跡 舞鶴公園', note: '已預約（點按式電子票）', lock: true },
-            { id: uid(), day: 1, start: '09:00', end: '10:45', type: '景點', title: '太宰府天滿宮、表參道', place: '太宰府天滿宮', note: '梅枝餅、隈研吾星巴克', lock: false },
-            { id: uid(), day: 1, start: '12:10', end: '13:10', type: '景點', title: '柳川冬季暖爐舟', place: '西鐵柳川', note: '約 60 分鐘', lock: false },
-            { id: uid(), day: 1, start: '13:15', end: '14:45', type: '景點', title: '柳川蒸籠鰻魚飯', place: '元祖本吉屋 本店 柳川', note: '預留排隊時間', lock: false },
-            { id: uid(), day: 1, start: '18:00', end: '18:30', type: '住宿', title: 'THE BLOSSOM KUMAMOTO', place: 'THE BLOSSOM KUMAMOTO', note: 'Check-in', lock: true },
-            { id: uid(), day: 2, start: '09:57', end: '11:22', type: '預約', title: 'ASO BOY! 熊本 → 阿蘇', place: '阿蘇站', note: '已預約（4号車 10番 C・D）', lock: true },
-            { id: uid(), day: 2, start: '11:30', end: '12:20', type: '交通', title: 'Toyota 取車（預約 12:00）', place: '阿蘇站', note: 'C2 級距、確認冬季胎', lock: true },
-            { id: uid(), day: 2, start: '13:00', end: '14:00', type: '預約', title: 'ARIAir 直升機（備案：大觀峰）', place: '阿蘇ファームランド', note: '暫定，停飛切換大觀峰方案', lock: false },
-            { id: uid(), day: 2, start: '14:30', end: '15:30', type: '景點', title: '草千里散策', place: '草千里', note: '火山草原、拍照', lock: false },
-            { id: uid(), day: 2, start: '16:20', end: '18:00', type: '住宿', title: 'THE ACONCAGUA RESORTS 南阿蘇', place: 'THE ACONCAGUA RESORTS 南阿蘇', note: 'Check-in、溫泉、一泊二食', lock: true },
-            { id: uid(), day: 3, start: '08:20', end: '09:05', type: '景點', title: '上色見熊野座神社', place: '上色見熊野座神社', note: '杉木參道、穿戶岩', lock: false },
-            { id: uid(), day: 3, start: '11:00', end: '11:30', type: '預約', title: '高千穗峽划船', place: '高千穗峽', note: '暫定預約時段（13:00 離開）', lock: false },
-            { id: uid(), day: 3, start: '15:15', end: '15:30', type: '交通', title: 'Toyota 還車（阿蘇站前）', place: '阿蘇站', note: '最晚 15:30 完成還車', lock: true },
-            { id: uid(), day: 3, start: '17:02', end: '18:27', type: '預約', title: 'KAWASEMI YAMASEMI 阿蘇 → 熊本', place: '熊本站', note: '已預約（2号車 1番 A・D）', lock: true },
-            { id: uid(), day: 4, start: '09:30', end: '11:45', type: '景點', title: '熊本城＆櫻之馬場城彩苑', place: '熊本城', note: '天守閣、特別見學通路', lock: false },
-            { id: uid(), day: 4, start: '14:00', end: '17:30', type: '景點', title: '上通、下通、鶴屋百貨', place: '下通商店街 熊本', note: '藥妝、服飾、熊本熊周邊', lock: false },
-            { id: uid(), day: 4, start: '17:30', end: '19:00', type: '景點', title: '勝烈亭炸豬排', place: '勝烈亭', note: '提早用餐避開尖峰', lock: false },
-            { id: uid(), day: 5, start: '08:05', end: '09:04', type: '交通', title: '機場 Limousine Bus（備用 08:25）', place: '熊本機場', note: '熊本站前往阿蘇熊本機場', lock: false },
-            { id: uid(), day: 5, start: '11:45', end: '13:25', type: '交通', title: '星宇 JX847 熊本 → 台北', place: '熊本機場', note: '已預約', lock: true }
-          ],
-          tasks: [
-            { title: '預約高千穗峽划船票', done: true },
-            { title: '確認阿蘇租車雪胎與 ETC 卡', done: false },
-            { title: '列印 A6 隨身旅行手冊', done: false }
-          ]
+          items: KYUSHU_ITEMS.map(x => ({ id: uid(), ...x })),
+          tasks: KYUSHU_TASKS.map(x => ({ ...x })),
+          kyushuSynced: 'v79'
         }
       },
       {
@@ -3489,6 +3478,7 @@ try {
     } catch {
       me = seedData(true);
     }
+    migrateKyushu();
     focusBook = me.trips.find(t => t.id === 'first-kyushu')?.id || me.trips[0]?.id;
     openTrip(-1);
   }
