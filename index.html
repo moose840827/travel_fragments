@@ -109,6 +109,9 @@
     color: var(--blue);
   }
   .action { justify-content: center; }
+  .commands { flex-wrap: wrap; }
+  a.webBtn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 9px; font-size: 14px; font-weight: 600; line-height: 1.65; }
+  a.webBtn:hover { text-decoration: none; }
   .iconOnly { padding: 10px; }
   .iconOnly span { display: none; }
   .account { font-size: 14px; }
@@ -1323,6 +1326,7 @@
     Navigation: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`,
     Users: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
     Sparkles: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2.8a1 1 0 0 1 2 0l1 5.6a2 2 0 0 0 1.6 1.6l5.6 1a1 1 0 0 1 0 2l-5.6 1a2 2 0 0 0-1.6 1.6l-1 5.6a1 1 0 0 1-2 0l-1-5.6a2 2 0 0 0-1.6-1.6l-5.6-1a1 1 0 0 1 0-2l5.6-1a2 2 0 0 0 1.6-1.6z"/><path d="M20 2v4M22 4h-4"/><circle cx="4" cy="20" r="1.8"/></svg>`,
+    ExternalLink: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>`,
     X: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`
   };
 
@@ -1330,6 +1334,14 @@
   const btn = (t, c, k = '') => `<button type="button" class="${k}" onclick="${esc(c)}">${esc(t)}</button>`;
   const action = (title, cmd, icon, cls = '') =>
     `<button type="button" title="${esc(title)}" aria-label="${esc(title)}" class="action ${cls}" onclick="${esc(cmd)}">${art[icon]}<span>${esc(title)}</span></button>`;
+  /* Published web edition per book: editing stays here, reading/travel use opens the book's own site.
+     WEB_EDITIONS covers books saved before webUrl existed in local data. */
+  const WEB_EDITIONS = { 'first-kyushu': 'https://moose840827.github.io/kyushu_winter/' };
+  const webEditionOf = trip => (trip && trip.body && trip.body.webUrl) || WEB_EDITIONS[trip && trip.id] || '';
+  const webAction = (trip, label, cls = '') => {
+    const url = webEditionOf(trip);
+    return url ? `<a class="action webBtn ${cls}" href="${esc(url)}" title="${esc(label)}" aria-label="${esc(label)}">${art.ExternalLink}<span>${esc(label)}</span></a>` : '';
+  };
   const field = (l, n, v = '', type = 'text', extra = '') =>
     `<label>${l}<input name="${n}" type="${type}" value="${esc(v)}" ${extra}></label>`;
   const opts = (l, n, a, v) =>
@@ -1714,6 +1726,7 @@
       </div>
       <div class="cta">
         ${action('翻開旅行', 'TF.openTrip(' + t.i + ')', 'ArrowRight', 'primary turn')}
+        ${webAction(t, '開啟網頁版', 'spineBtn')}
         ${action('書脊與封面', 'TF.bindForm(' + t.i + ')', 'Palette', 'spineBtn')}
         ${action('旅伴分享', 'TF.membersModal(' + t.i + ')', 'Users', 'spineBtn')}
       </div>`;
@@ -1937,6 +1950,7 @@
     return `<section class="row title tripTitle">
       <div><small>${span(b)}　/　${b.days} DAYS　·　VOL. ${vol(b)}　·　${esc(countryOf(b))}</small><h1>${esc(b.name)}</h1></div>
       <div class="commands">
+        ${webAction(T, '開啟網頁版', 'border')}
         ${action(shareLabel, 'TF.membersModal()', 'Users', 'border')}
         ${canEdit() ? action('匯入', 'TF.importUI()', 'FileInput', 'border') + action('新增行程', 'TF.edit(-1)', 'Plus', 'primary') : ''}
         ${action('旅行選單', 'TF.more()', 'Ellipsis', 'border iconOnly')}
@@ -2581,12 +2595,14 @@
       `<div class="pair">${opts('五大洲', 'continent', CONTINENTS, Math.max(0, CONTINENTS.indexOf(curContinent)))}${field('國家（自動加入足跡地圖）', 'country', curCountry, 'text', 'list="countrySuggestions" placeholder="例如：日本、法國、澳洲"')}</div>` +
       `<datalist id="countrySuggestions">${Object.keys(COUNTRY_DB).map(c => `<option value="${esc(c)}">`).join('')}</datalist>` +
       opts('抵達地時區', 'zone', zones, Math.max(0, zones.indexOf(v.zone || me.prefs.zone || 'Asia/Taipei'))) +
+      field('網頁版網址（選填）', 'webUrl', v.webUrl || (update ? webEditionOf(T) : ''), 'url', 'placeholder="https://…（這本書的獨立網頁）"') +
       `<p style="font-size:12.5px">系統會依出發月份自動鎖定四季書腰高度，並將國家標記於足跡地圖。</p>`,
       x => {
         x.days = +x.days;
         x.zone = zones[x.zone];
         x.continent = CONTINENTS[x.continent];
         x.country = (x.country || '').trim();
+        x.webUrl = (x.webUrl || '').trim();
         if (update) {
           if (b.items.some(it => it.day >= x.days)) return msg('請先移動超出天數的行程');
           change(() => { Object.assign(b, x); day = 0; });
@@ -2830,7 +2846,7 @@
         ],
         share: { mode: 'view', token: 'kyushu03-a8k2' },
         body: {
-          vol: 3, name: '九州冬旅', continent: '亞洲', country: '日本', start: '2026-12-26', days: 6, zone: 'Asia/Tokyo', color: 0, ink: '#004ff0',
+          vol: 3, name: '九州冬旅', continent: '亞洲', country: '日本', start: '2026-12-26', days: 6, zone: 'Asia/Tokyo', color: 0, ink: '#004ff0', webUrl: 'https://moose840827.github.io/kyushu_winter/',
           alt: [{ start: '10:00', title: '阿蘇火山博物館（天候不佳改室內）' }],
           items: [
             { id: uid(), day: 0, start: '10:00', end: '13:15', type: '交通', title: '星宇航空 JX846 桃園 → 熊本', place: '熊本機場', note: '提早 2.5 小時抵達機場', lock: true },
