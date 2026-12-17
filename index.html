@@ -2229,6 +2229,52 @@ try {
     if (!b.expCfg) b.expCfg = { rate: 0.215, people: 2, cur: 'JPY' };
     if (!Array.isArray(b.expenses)) b.expenses = [];
   }
+
+  function settlementText() {
+    ensureExpenses();
+    const { rate, people } = b.expCfg;
+    const list = b.expenses;
+    let foreign = 0, twd = 0;
+    const paid = {};
+    for (const x of list) {
+      const v = x.cur === 'TWD' ? x.amt : x.amt * rate;
+      if (x.cur !== 'TWD') foreign += x.amt;
+      twd += v;
+      const who = (x.payer || '共同').trim();
+      if (who && who !== '共同') paid[who] = (paid[who] || 0) + v;
+    }
+    const per = twd / Math.max(1, people);
+    const lines = [
+      `🧾 ${b.name} 結算明細`,
+      `總花費 NT$${Math.round(twd).toLocaleString()}${foreign ? `（外幣 ${Math.round(foreign).toLocaleString()}，匯率 ${rate}）` : ''}`,
+      `每人均攤（${people}人）NT$${Math.round(per).toLocaleString()}`
+    ];
+    const names = Object.keys(paid);
+    if (names.length) {
+      lines.push('', '— 墊付 —');
+      names.forEach(n => lines.push(`${n} NT$${Math.round(paid[n]).toLocaleString()}`));
+      const bal = names.map(n => ({ n, v: paid[n] - per }));
+      const unnamed = Math.max(0, people - names.length);
+      for (let i = 0; i < unnamed; i++) bal.push({ n: unnamed === 1 ? '另一位' : `同行者${i + 1}`, v: -per });
+      const debt = bal.filter(x => x.v < -0.5).map(x => ({ n: x.n, v: -x.v }));
+      const cred = bal.filter(x => x.v > 0.5).map(x => ({ n: x.n, v: x.v }));
+      if (debt.length && cred.length) {
+        lines.push('', '— 結算 —');
+        debt.forEach(d => {
+          while (d.v > 0.5 && cred.length) {
+            const c = cred[0], pay = Math.min(d.v, c.v);
+            lines.push(`${d.n} → ${c.n} NT$${Math.round(pay).toLocaleString()}`);
+            d.v -= pay; c.v -= pay;
+            if (c.v <= 0.5) cred.shift();
+          }
+        });
+      }
+    }
+    lines.push('', '— 明細 —');
+    [...list].reverse().forEach(x => lines.push(`${x.day} ${x.item} ${x.cur} ${Math.round(x.amt).toLocaleString()}（${x.payer || '共同'}）`));
+    return lines.join('\n');
+  }
+
   function expenseView() {
     ensureExpenses();
     const { rate, people } = b.expCfg;
@@ -2252,6 +2298,7 @@ try {
         <div class="expStat"><small>折合台幣總計</small><b>NT$${Math.round(twdSum).toLocaleString()}</b></div>
         <div class="expStat"><small>每人均攤（${people}人）</small><b>NT$${per.toLocaleString()}</b></div>
       </div>
+      <div style="margin:10px 0"><button type="button" class="action" onclick="TF.copySettlement()">${art.Copy || ''}<span>複製結算明細</span></button></div>
       ${canEdit() ? `<form class="expForm" onsubmit="TF.addExpense(event)">
         <select name="day">${dayOpts}</select>
         <input name="item" required placeholder="項目（如：餐飲、交通、門票）">
@@ -3219,6 +3266,11 @@ try {
       persist();
       draw();
       msg('已新增一筆旅途花費');
+    },
+    copySettlement: () => {
+      ensureExpenses();
+      if (!b.expenses.length) { msg('尚無花費紀錄'); return; }
+      copyText(settlementText());
     },
     delExpense: id => {
       ensureExpenses();
