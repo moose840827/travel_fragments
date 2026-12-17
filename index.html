@@ -356,54 +356,6 @@ try {
     font-weight: 700;
   }
 
-  /* === Cover Flow Bookshelf === */
-  .rail {
-    overflow: hidden;
-    perspective: 1400px;
-    cursor: grab;
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
-    padding-inline: 0;
-  }
-  .rail.dragging { cursor: grabbing; }
-  .books {
-    position: relative;
-    display: block;
-    width: 100%;
-    min-width: 0;
-    height: clamp(248px, 23.5vw, 312px);
-    transform-style: preserve-3d;
-  }
-  .slot {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    transform-style: preserve-3d;
-    will-change: transform, opacity;
-  }
-  .slot .chosen {
-    margin: 0;
-    animation: none;
-    transition: box-shadow .25s;
-    -webkit-box-reflect: below 9px linear-gradient(transparent 74%, rgba(255, 255, 255, .20));
-  }
-  .slot .chosen:hover { transform: none; }
-  .slot:not(.active) .chosen { filter: brightness(.965); }
-  /* Spine grows as a book leaves the centre: stacking, not floating covers */
-  .slot .chosen .backbone { width: calc(11px + var(--spine, 0) * 13px); transition: none; }
-  .slot .chosen { position: relative; }
-  .slot .chosen::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(90deg, rgba(20, 16, 8, calc(var(--shade, 0) * .34)), transparent 42%, rgba(20, 16, 8, calc(var(--shade, 0) * .16)));
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .slot .chosen { -webkit-box-reflect: none; }
-  }
-
   /* A6 Bunko Book Proportions */
   .chosen, .backbone {
     height: clamp(248px, 23.5vw, 312px);
@@ -1254,7 +1206,6 @@ try {
       box-shadow: 0 6px 12px -6px rgba(75, 51, 25, .24);
     }
     .chosen, .backbone { height: clamp(192px, 50vw, 255px); }
-    .books { height: clamp(192px, 50vw, 255px); }
     .backbone { width: calc(var(--w, 20px) * 0.82); }
     .chosen .backbone { width: 9px; }
     .shelfNum { bottom: -21px; font-size: 8.5px; }
@@ -1378,6 +1329,35 @@ try {
     border-color: var(--rule);
     color: var(--ink-text);
   }
+  /* === V87 Universal Handbook Features (Quick Mode & Expense Tracker) === */
+  .quickBar { display: flex; gap: 6px; align-items: center; }
+  .quickBar button { font-size: 12.5px; padding: 5px 12px; border-radius: 16px; border: 1px solid var(--rule); background: var(--card); color: var(--muted); }
+  .quickBar button.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .reading.quickmode article p,
+  .reading.quickmode article a,
+  .reading.quickmode article time em { display: none; }
+  .reading.quickmode article > div { padding: 6px 12px 14px 20px; }
+  .expCard { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 20px 22px; margin: 18px 0; }
+  .expCfg { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+  .expCfg input { width: 76px; margin: 0; padding: 5px 8px; font-size: 13px; }
+  .expSum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  .expStat { background: var(--mist); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; text-align: center; }
+  .expStat small { display: block; color: var(--muted); margin-bottom: 2px; }
+  .expStat b { font-size: 17px; color: var(--ink-text); }
+  .expForm { display: grid; grid-template-columns: 1fr 1.8fr 0.9fr 1fr 1fr auto; gap: 8px; margin: 14px 0; align-items: center; }
+  .expForm input, .expForm select { margin: 0; font-size: 13.5px; padding: 8px 10px; }
+  .expList { display: grid; gap: 8px; margin-top: 12px; }
+  .expRow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--mist); border: 1px solid var(--rule); font-size: 13.5px; }
+  .expRow .eMain { flex: 1; min-width: 0; }
+  .expRow .eMain b { display: block; color: var(--ink-text); }
+  .expRow .eMain span { font-size: 12px; color: var(--muted); }
+  .expRow .eAmt { text-align: right; font-weight: 700; white-space: nowrap; }
+  .expRow .eAmt small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+  @media (max-width: 680px) {
+    .expForm { grid-template-columns: 1fr 1fr; }
+    .expForm button { grid-column: 1 / -1; }
+    .expSum { grid-template-columns: 1fr; }
+  }
   a.chosen { text-decoration: none; }
   @media print {
     @page { size: A6; margin: 9mm; }
@@ -1413,10 +1393,10 @@ try {
   const STORE_KEY = 'travel_fragments_v86_atlas';
   let me, T, b, day = 0, tab = '行程', archive = false, prev = null, drag = null, focusBook = null, tm = null;
   let hoverLockUntil = 0;
-  let coverPos = null, coverAnim = null, coverDrag = null, coverSuppressClickUntil = 0;
   let aiMode = 'audit', aiScope = 'all', aiExtra = '', aiPasteRaw = '', aiParsed = null;
   let seasonFilter = '全部', continentFilter = '全部', placeQuery = '';
   let previewReadOnly = false;
+  let quickMode = false;
   const canEdit = () => !previewReadOnly && (!T || T.role !== 'view');
   const CONTINENTS = ['亞洲', '歐洲', '美洲', '大洋洲', '非洲'];
 
@@ -1480,6 +1460,7 @@ try {
     Users: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
     Sparkles: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2.8a1 1 0 0 1 2 0l1 5.6a2 2 0 0 0 1.6 1.6l5.6 1a1 1 0 0 1 0 2l-5.6 1a2 2 0 0 0-1.6 1.6l-1 5.6a1 1 0 0 1-2 0l-1-5.6a2 2 0 0 0-1.6-1.6l-5.6-1a1 1 0 0 1 0-2l5.6-1a2 2 0 0 0 1.6-1.6z"/><path d="M20 2v4M22 4h-4"/><circle cx="4" cy="20" r="1.8"/></svg>`,
     ExternalLink: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>`,
+    Wallet: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`,
     X: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`
   };
 
@@ -1883,120 +1864,20 @@ try {
   }
 
   function booksHTML(activeList, t) {
-    return activeList.map(({ body: v, i }, pos) => `<div class="slot${i === t.i ? ' active' : ''}" data-pos="${pos}" data-idx="${i}">
-      <button type="button" class="chosen" aria-label="${i === t.i ? '翻開' : '選擇'} ${esc(v.name)}" onclick="TF.coverClick(${i}, ${pos})"><div class="backbone" style="${binding(v)}"></div>${face(v)}</button>
-      <span class="shelfNum">${vol(v)}</span>
-    </div>`).join('');
+    return activeList.map(({ body: v, i }) => {
+      const webUrl = webUrlWithTheme(me.trips[i]);
+      const chosenTag = webUrl
+        ? `<a class="chosen" aria-label="開啟 ${esc(v.name)} 隨行手冊" href="${esc(webUrl)}"><div class="backbone" style="${binding(v)}"></div>${face(v)}</a>`
+        : `<button type="button" class="chosen" aria-label="翻開 ${esc(v.name)}" onclick="TF.openTrip(${i})"><div class="backbone" style="${binding(v)}"></div>${face(v)}</button>`;
+      return `<div class="slot${i === t.i ? ' active' : ''}">
+        ${i === t.i
+          ? chosenTag
+          : `<button type="button" class="backbone" data-tip="${vol(v)}　${esc(v.name)}（${countryOf(v)} · ${seasonOf(v).name}）" aria-label="${esc(v.name)}" style="${binding(v)}" onmouseenter="TF.hoverPick(${i})" onclick="TF.pick(${i})"></button>`
+        }
+        <span class="shelfNum">${vol(v)}</span>
+      </div>`;
+    }).join('');
   }
-
-  /* === Cover Flow Engine === */
-  const coverGap = stageW => Math.max(44, Math.min(94, stageW * 0.128));
-  function layoutCover() {
-    const rail = $('.rail'), booksEl = $('.books');
-    if (!rail || !booksEl) return;
-    const { activeList } = getActiveShelfList();
-    if (!activeList.length) return;
-    if (coverPos === null || coverPos > activeList.length - 1) {
-      coverPos = Math.max(0, activeList.findIndex(v => v.id === focusBook));
-    }
-    const gap = coverGap(rail.clientWidth);
-    booksEl.querySelectorAll('.slot').forEach(slot => {
-      const off = +slot.dataset.pos - coverPos;
-      const abs = Math.abs(off);
-      const ry = Math.max(-66, Math.min(66, -off * 62));
-      const z = -Math.min(abs, 4) * 68;
-      const scale = 1 - Math.min(abs, 3) * 0.035;
-      const squash = 1 - Math.max(0, Math.min(1, (abs - 1.6) / 1.4)) * 0.42;
-      slot.style.setProperty('--spine', String(Math.min(abs, 1)));
-      slot.style.setProperty('--shade', String(Math.min(abs, 1.6) / 1.6));
-      slot.style.transform = `translateX(-50%) translateX(${off * gap}px) translateZ(${z}px) rotateY(${ry}deg) scale(${scale}) scaleX(${squash})`;
-      slot.style.zIndex = String(100 - Math.round(abs * 10));
-      slot.style.opacity = abs > 4.6 ? '0' : String(1 - Math.max(0, abs - 3.4) * 0.45);
-      slot.style.pointerEvents = abs > 4.6 ? 'none' : 'auto';
-      const num = slot.querySelector('.shelfNum');
-      if (num) num.style.opacity = abs < 0.6 ? '1' : '0.45';
-    });
-  }
-  function setCoverFocus(pos) {
-    const { activeList } = getActiveShelfList();
-    const t = activeList[Math.max(0, Math.min(activeList.length - 1, pos))];
-    if (!t) return;
-    if (t.id === focusBook && $('.catalog h2') && $('.catalog h2').textContent === t.body.name) return;
-    focusBook = t.id;
-    const catalogEl = $('.catalog');
-    if (catalogEl) catalogEl.innerHTML = catalogHTML(t);
-    const cab = $('.cabinet');
-    if (cab) cab.style.cssText = binding(t.body);
-    document.querySelectorAll('.books .slot').forEach(s => s.classList.toggle('active', +s.dataset.idx === t.i));
-    document.querySelectorAll('.pager button[data-idx]').forEach(el => {
-      el.setAttribute('aria-pressed', String(+el.dataset.idx === t.i));
-    });
-  }
-  function animateCoverTo(target) {
-    const { activeList } = getActiveShelfList();
-    if (!activeList.length) return;
-    target = Math.max(0, Math.min(activeList.length - 1, target));
-    setCoverFocus(target);
-    if (coverAnim) cancelAnimationFrame(coverAnim);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      coverPos = target; layoutCover(); return;
-    }
-    let last = performance.now();
-    const step = now => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      coverPos += (target - coverPos) * (1 - Math.exp(-dt * 9.5));
-      if (Math.abs(target - coverPos) < 0.0015) {
-        coverPos = target; layoutCover(); coverAnim = null; return;
-      }
-      layoutCover();
-      coverAnim = requestAnimationFrame(step);
-    };
-    coverAnim = requestAnimationFrame(step);
-  }
-  function initCoverFlow() {
-    const rail = $('.rail');
-    if (!rail) return;
-    const { activeList } = getActiveShelfList();
-    coverPos = Math.max(0, activeList.findIndex(v => v.id === focusBook));
-    layoutCover();
-    rail.addEventListener('pointerdown', e => {
-      if (e.button !== undefined && e.button !== 0) return;
-      if (coverAnim) cancelAnimationFrame(coverAnim);
-      coverDrag = { x: e.clientX, pos: coverPos, lastX: e.clientX, lastT: performance.now(), vel: 0, moved: false };
-      try { rail.setPointerCapture(e.pointerId); } catch {}
-    });
-    rail.addEventListener('pointermove', e => {
-      if (!coverDrag) return;
-      const gap = coverGap(rail.clientWidth);
-      const dx = e.clientX - coverDrag.x;
-      if (Math.abs(dx) > 5) { coverDrag.moved = true; rail.classList.add('dragging'); }
-      const now = performance.now();
-      if (now > coverDrag.lastT) coverDrag.vel = (e.clientX - coverDrag.lastX) / (now - coverDrag.lastT) * 1000 / gap;
-      coverDrag.lastX = e.clientX; coverDrag.lastT = now;
-      const list = getActiveShelfList().activeList;
-      coverPos = Math.max(-0.35, Math.min(list.length - 0.65, coverDrag.pos - dx / gap));
-      layoutCover();
-      setCoverFocus(Math.round(coverPos));
-    });
-    const endDrag = () => {
-      if (!coverDrag) return;
-      const wasMoved = coverDrag.moved;
-      const target = Math.round(coverPos - coverDrag.vel * 0.14);
-      coverDrag = null;
-      rail.classList.remove('dragging');
-      if (wasMoved) coverSuppressClickUntil = performance.now() + 250;
-      animateCoverTo(target);
-    };
-    rail.addEventListener('pointerup', endDrag);
-    rail.addEventListener('pointercancel', endDrag);
-    rail.addEventListener('wheel', e => {
-      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
-      if (!d) return;
-      e.preventDefault();
-      animateCoverTo(Math.round(coverPos) + (d > 0 ? 1 : -1));
-    }, { passive: false });
-  }
-  window.addEventListener('resize', () => layoutCover());
 
   function catalogHTML(t) {
     const x = t.body;
@@ -2092,7 +1973,7 @@ try {
     ${!t
       ? `<section class="empty">${art[archive ? 'Archive' : 'BookOpen']}<h2>${isFiltering ? '找不到符合條件的旅行書冊' : archive ? '尚未封存旅行' : '書架上還沒有旅行'}</h2><p>${isFiltering ? '試試清除季節、五大洲或關鍵字篩選。' : archive ? '封存的旅行會保留在這裡。' : '建立你的第一本旅行小冊，或從手邊的筆記開始。'}</p>${isFiltering ? `<div style="margin-top:14px">${btn('顯示全部旅行', 'TF.clearFilters()', 'border')}</div>` : ''}</section>`
       : `<section class="cabinet" style="${binding(t.body)}">
-          <div class="rail" aria-label="旅行書冊，左右拖曳或用方向鍵瀏覽" title="左右拖曳瀏覽書冊">
+          <div class="rail" aria-label="依冊號排列的旅行書冊" onmouseleave="TF.cancelHover()">
             <div class="books">${booksHTML(activeList, t)}</div>
           </div>
           <div class="catalog">${catalogHTML(t)}</div>
@@ -2102,7 +1983,7 @@ try {
 
     <section class="tools">${tools.map(([n, c, k, l]) => `<button type="button" onclick="${c}"><i>${art[k]}</i><span>${n}<em>${l}</em></span>${art.ChevronRight}</button>`).join('')}</section>
     ${visitedAtlas(activeList, isFiltering)}
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V86.1 UNIFIED</span></footer>`;
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V87.0 UNIFIED</span></footer>`;
   }
 
   /* === Per-Trip Companions & Independent Sharing === */
@@ -2252,7 +2133,7 @@ try {
     </section>
     ${previewReadOnly ? `<div class="shareBanner"><span>目前正以<strong>「僅瀏覽旅伴」</strong>視角預覽《${esc(b.name)}》，所有編輯與拖曳已暫時鎖定。</span>${btn('切回擁有者模式', 'TF.togglePreviewReadOnly()', 'primary')}</div>` : ''}
     <nav class="tripNav">
-      ${['行程', '地圖', '預約', 'AI 助理', '手冊'].map((tName, i) => action(tName, `TF.setTab('${tName}')`, ['Route', 'Map', 'Tickets', 'Sparkles', 'BookOpen'][i], tab === tName ? 'active' : '')).join('')}
+      ${['行程', '地圖', '預約', '記帳', 'AI 助理', '手冊'].map((tName, i) => action(tName, `TF.setTab('${tName}')`, ['Route', 'Map', 'Tickets', 'Wallet', 'Sparkles', 'BookOpen'][i], tab === tName ? 'active' : '')).join('')}
     </nav>`;
   }
 
@@ -2261,13 +2142,12 @@ try {
   }
 
   function draw() {
-    root.className = b ? 'reading' : 'home';
+    root.className = b ? ('reading' + (quickMode && tab === '行程' ? ' quickmode' : '')) : 'home';
     root.style.cssText = b ? binding(b) : '';
     let h = mast();
 
     if (!b) {
       root.innerHTML = h + library();
-      initCoverFlow();
       return;
     }
 
@@ -2275,7 +2155,7 @@ try {
     if (tab === '行程' || tab === '地圖') {
       h += dayStrip();
       const a = items(day);
-      h += `<div class="row"><h2>${date(day)} · ${a.length} 站</h2>${canEdit() && prev ? btn('復原修改', 'TF.undo()', 'border') : ''}</div>`;
+      h += `<div class="row" style="flex-wrap:wrap"><h2>${date(day)} · ${a.length} 站</h2><div class="quickBar">${tab === '行程' ? `<button type="button" class="${!quickMode ? 'on' : ''}" onclick="TF.setQuick(false)">完整</button><button type="button" class="${quickMode ? 'on' : ''}" onclick="TF.setQuick(true)">速覽</button>` : ''}${canEdit() && prev ? btn('復原修改', 'TF.undo()', 'border') : ''}</div></div>`;
       if (tab === '地圖') {
         h += routeDiagram(a) + '<p>點選站名查看位置，或開啟相鄰兩站的 Google Maps 路線。交通時間建議在地圖即時確認。</p>';
       }
@@ -2305,6 +2185,8 @@ try {
       h += '<h2>預約與交通</h2>' + (reserved.map(v => `<article><time>D${v.day + 1}<em>${esc(v.start || '待定')}</em></time><div><h3>${esc(v.title)}</h3><p>${esc(v.note)}</p></div>${canEdit() ? action('編輯', 'TF.edit(' + b.items.indexOf(v) + ')', 'Pencil', 'iconOnly') : ''}</article>`).join('') || '<p>目前沒有已標記的預約或交通項目。</p>');
       h += '<h2>行前清單</h2>' + b.tasks.map((t, i) => `<label class="check"><input type="checkbox" ${t.done ? 'checked' : ''} ${canEdit() ? '' : 'disabled'} onchange="TF.toggleTask(${i},this.checked)"> ${esc(t.title)}</label>`).join('');
       if (canEdit()) h += `<div style="margin-top:14px">${btn('＋ 新增待辦', 'TF.task()', 'border')}</div>`;
+    } else if (tab === '記帳') {
+      h += expenseView();
     } else if (tab === 'AI 助理' || tab === '健檢') {
       h += audit();
     } else {
@@ -2312,6 +2194,55 @@ try {
     }
     root.innerHTML = h;
     $('.days .primary')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  /* === Universal Per-Book Expense Tracker === */
+  function ensureExpenses() {
+    if (!b.expCfg) b.expCfg = { rate: 0.215, people: 2, cur: 'JPY' };
+    if (!Array.isArray(b.expenses)) b.expenses = [];
+  }
+  function expenseView() {
+    ensureExpenses();
+    const { rate, people } = b.expCfg;
+    let foreignSum = 0, twdSum = 0;
+    for (const x of b.expenses) {
+      if (x.cur === 'TWD') twdSum += x.amt;
+      else { foreignSum += x.amt; twdSum += x.amt * rate; }
+    }
+    const per = Math.round(twdSum / Math.max(1, people));
+    const dayOpts = Array.from({ length: b.days }, (_, i) => `<option value="D${i + 1}">D${i + 1} (${date(i).slice(5).replace('-', '/')})</option>`).join('') + '<option value="行前">行前</option>';
+    return `<section class="expCard">
+      <div class="row" style="flex-wrap:wrap">
+        <div><small>EXPENSE TRACKER · 每冊獨立記帳</small><h2>${esc(b.name)} 旅途花費與分攤</h2></div>
+        <div class="expCfg">
+          <span>外幣匯率</span><input type="number" step="0.001" min="0.001" value="${rate}" onchange="TF.setExpCfg(this.value,${people})">
+          <span>人數</span><input type="number" min="1" max="20" value="${people}" onchange="TF.setExpCfg(${rate},this.value)">
+        </div>
+      </div>
+      <div class="expSum">
+        <div class="expStat"><small>外幣總計</small><b>${Math.round(foreignSum).toLocaleString()}</b></div>
+        <div class="expStat"><small>折合台幣總計</small><b>NT$${Math.round(twdSum).toLocaleString()}</b></div>
+        <div class="expStat"><small>每人均攤（${people}人）</small><b>NT$${per.toLocaleString()}</b></div>
+      </div>
+      ${canEdit() ? `<form class="expForm" onsubmit="TF.addExpense(event)">
+        <select name="day">${dayOpts}</select>
+        <input name="item" required placeholder="項目（如：餐飲、交通、門票）">
+        <select name="cur"><option value="JPY">JPY</option><option value="TWD">TWD</option><option value="KRW">KRW</option><option value="USD">USD</option><option value="EUR">EUR</option></select>
+        <input name="amt" type="number" step="any" min="1" required placeholder="金額">
+        <input name="payer" placeholder="付款人">
+        <button type="submit" class="primary" style="padding:8px 14px">＋ 記一筆</button>
+      </form>` : ''}
+      <div class="expList">
+        ${b.expenses.length ? b.expenses.map(x => {
+          const twd = Math.round(x.cur === 'TWD' ? x.amt : x.amt * rate);
+          return `<div class="expRow">
+            <div class="eMain"><b>${esc(x.item)}</b><span>${esc(x.day)} ・ 付款人：${esc(x.payer || '共同')}</span></div>
+            <div class="eAmt">${esc(x.cur)} ${Math.round(x.amt).toLocaleString()}<small>≈ NT$${twd.toLocaleString()}</small></div>
+            ${canEdit() ? `<button type="button" class="danger" style="padding:4px 9px;font-size:12px" onclick="TF.delExpense('${esc(x.id)}')">刪除</button>` : ''}
+          </div>`;
+        }).join('') : '<p style="padding:10px 0">這本書還沒有花費紀錄，上方輸入金額即可開始記帳。</p>'}
+      </div>
+    </section>`;
   }
 
   /* === Schedule Audit & Upgraded AI Travel Assistant === */
@@ -2924,11 +2855,12 @@ try {
     }
   }
 
-  function hoverPick(i) {
+  function hoverPick(i, fromPager = false) {
     const now = performance.now();
-    if (now < hoverLockUntil) return;
-    hoverLockUntil = now + 220;
-    pick(i);
+    // Prevent ping-pong jumping caused by horizontal layout shift right after a spine expands
+    if (!fromPager && now < hoverLockUntil) return;
+    if (!fromPager) hoverLockUntil = now + 220;
+    pick(i, !fromPager);
   }
 
   function cancelHover() {
@@ -2959,13 +2891,26 @@ try {
     window.scrollTo(0, 0);
   }
 
-  function pick(i) {
+  function pick(i, fromHover = false) {
     const target = me.trips[i];
     if (!target) return;
-    const { activeList } = getActiveShelfList();
-    const pos = activeList.findIndex(v => v.id === target.id);
-    if (pos >= 0 && $('.rail')) { animateCoverTo(pos); return; }
     focusBook = target.id;
+    if (fromHover && !b) {
+      const { activeList } = getActiveShelfList();
+      const booksEl = $('.books');
+      const catalogEl = $('.catalog');
+      if (booksEl && catalogEl && activeList.length) {
+        const t = activeList.find(v => v.id === focusBook) || activeList[0];
+        booksEl.innerHTML = booksHTML(activeList, t);
+        catalogEl.innerHTML = catalogHTML(t);
+        const cab = $('.cabinet');
+        if (cab) cab.style.cssText = binding(t.body);
+        document.querySelectorAll('.pager button[data-idx]').forEach(el => {
+          el.setAttribute('aria-pressed', String(+el.dataset.idx === t.i));
+        });
+        return;
+      }
+    }
     draw();
   }
 
@@ -3143,20 +3088,29 @@ try {
           vol: 3, name: '九州冬旅', continent: '亞洲', country: '日本', start: '2026-12-26', days: 6, zone: 'Asia/Tokyo', color: 0, ink: '#004ff0', webUrl: 'https://moose840827.github.io/kyushu_winter/',
           alt: [{ start: '10:00', title: '阿蘇火山博物館（天候不佳改室內）' }],
           items: [
-            { id: uid(), day: 0, start: '10:00', end: '13:15', type: '交通', title: '星宇航空 JX846 桃園 → 熊本', place: '熊本機場', note: '提早 2.5 小時抵達機場', lock: true },
-            { id: uid(), day: 0, start: '14:30', end: '15:30', type: '交通', title: '新幹線前往博多站', place: '博多站', note: '領取北九州 JR Pass', lock: false },
-            { id: uid(), day: 0, start: '16:00', end: '17:00', type: '住宿', title: 'EN HOTEL Hakata Check-in', place: 'EN HOTEL', note: '放行李稍作休息', lock: true },
-            { id: uid(), day: 0, start: '18:00', end: '20:00', type: '景點', title: '天神地下街散步與晚餐', place: '天神地下街', note: '順道逛聖誕市集燈飾', lock: false },
-            { id: uid(), day: 1, start: '09:30', end: '12:00', type: '景點', title: '太宰府天滿宮＆表參道', place: '太宰府天滿宮', note: '隈研吾星巴克、梅枝餅', lock: false },
-            { id: uid(), day: 1, start: '13:30', end: '16:00', type: '景點', title: '柳川遊船＆鰻魚飯', place: '西鐵柳川', note: '冬季暖桌船體驗', lock: false },
-            { id: uid(), day: 2, start: '09:00', end: '10:30', type: '交通', title: '阿蘇站取車自駕出發', place: '阿蘇站', note: '確認雪胎配備', lock: true },
-            { id: uid(), day: 2, start: '11:00', end: '12:30', type: '景點', title: '草千里ヶ浜散步', place: '草千里', note: '視天候決定是否上火山口', lock: false },
-            { id: uid(), day: 2, start: '14:30', end: '16:00', type: '景點', title: '大觀峰展望所', place: '大觀峰', note: '眺望阿蘇五岳涅槃像', lock: false },
-            { id: uid(), day: 3, start: '09:30', end: '11:00', type: '景點', title: '上色見熊野座神社', place: '上色見熊野座神社', note: '森林苔蘚石燈籠參道', lock: false },
-            { id: uid(), day: 3, start: '13:00', end: '15:30', type: '預約', title: '高千穗峽划船與真名井瀑布', place: '高千穗峽', note: '已預約 13:30 船班', lock: true },
-            { id: uid(), day: 4, start: '10:00', end: '12:30', type: '景點', title: '熊本城天守閣與城彩苑', place: '熊本城', note: '順路吃海膽可樂餅', lock: false },
-            { id: uid(), day: 4, start: '13:00', end: '14:30', type: '景點', title: '勝烈亭炸豬排午餐', place: '勝烈亭', note: '新市街本店', lock: false },
-            { id: uid(), day: 5, start: '11:00', end: '12:00', type: '交通', title: '熊本站前往熊本機場', place: '熊本機場', note: '搭乘機場利木津巴士', lock: true }
+            { id: uid(), day: 0, start: '07:30', end: '10:35', type: '交通', title: '星宇 JX846 台北 → 熊本', place: '熊本機場', note: '已預約', lock: true },
+            { id: uid(), day: 0, start: '12:20', end: '13:15', type: '交通', title: '九州新幹線：熊本 → 博多', place: '博多站', note: '視實際抵達時間搭車', lock: false },
+            { id: uid(), day: 0, start: '13:20', end: '14:00', type: '住宿', title: 'EN HOTEL Hakata', place: 'EN HOTEL', note: '寄放行李／Check-in', lock: true },
+            { id: uid(), day: 0, start: '14:00', end: '17:00', type: '景點', title: '天神地下街、大名商圈', place: '天神地下街', note: '選品店、潮流品牌', lock: false },
+            { id: uid(), day: 0, start: '19:00', end: '20:30', type: '預約', title: 'teamLab 福岡城跡光之祭', place: '福岡城跡 舞鶴公園', note: '已預約（點按式電子票）', lock: true },
+            { id: uid(), day: 1, start: '09:00', end: '10:45', type: '景點', title: '太宰府天滿宮、表參道', place: '太宰府天滿宮', note: '梅枝餅、隈研吾星巴克', lock: false },
+            { id: uid(), day: 1, start: '12:10', end: '13:10', type: '景點', title: '柳川冬季暖爐舟', place: '西鐵柳川', note: '約 60 分鐘', lock: false },
+            { id: uid(), day: 1, start: '13:15', end: '14:45', type: '景點', title: '柳川蒸籠鰻魚飯', place: '元祖本吉屋 本店 柳川', note: '預留排隊時間', lock: false },
+            { id: uid(), day: 1, start: '18:00', end: '18:30', type: '住宿', title: 'THE BLOSSOM KUMAMOTO', place: 'THE BLOSSOM KUMAMOTO', note: 'Check-in', lock: true },
+            { id: uid(), day: 2, start: '09:57', end: '11:22', type: '預約', title: 'ASO BOY! 熊本 → 阿蘇', place: '阿蘇站', note: '已預約（4号車 10番 C・D）', lock: true },
+            { id: uid(), day: 2, start: '11:30', end: '12:20', type: '交通', title: 'Toyota 取車（預約 12:00）', place: '阿蘇站', note: 'C2 級距、確認冬季胎', lock: true },
+            { id: uid(), day: 2, start: '13:00', end: '14:00', type: '預約', title: 'ARIAir 直升機（備案：大觀峰）', place: '阿蘇ファームランド', note: '暫定，停飛切換大觀峰方案', lock: false },
+            { id: uid(), day: 2, start: '14:30', end: '15:30', type: '景點', title: '草千里散策', place: '草千里', note: '火山草原、拍照', lock: false },
+            { id: uid(), day: 2, start: '16:20', end: '18:00', type: '住宿', title: 'THE ACONCAGUA RESORTS 南阿蘇', place: 'THE ACONCAGUA RESORTS 南阿蘇', note: 'Check-in、溫泉、一泊二食', lock: true },
+            { id: uid(), day: 3, start: '08:20', end: '09:05', type: '景點', title: '上色見熊野座神社', place: '上色見熊野座神社', note: '杉木參道、穿戶岩', lock: false },
+            { id: uid(), day: 3, start: '11:00', end: '11:30', type: '預約', title: '高千穗峽划船', place: '高千穗峽', note: '暫定預約時段（13:00 離開）', lock: false },
+            { id: uid(), day: 3, start: '15:15', end: '15:30', type: '交通', title: 'Toyota 還車（阿蘇站前）', place: '阿蘇站', note: '最晚 15:30 完成還車', lock: true },
+            { id: uid(), day: 3, start: '17:02', end: '18:27', type: '預約', title: 'KAWASEMI YAMASEMI 阿蘇 → 熊本', place: '熊本站', note: '已預約（2号車 1番 A・D）', lock: true },
+            { id: uid(), day: 4, start: '09:30', end: '11:45', type: '景點', title: '熊本城＆櫻之馬場城彩苑', place: '熊本城', note: '天守閣、特別見學通路', lock: false },
+            { id: uid(), day: 4, start: '14:00', end: '17:30', type: '景點', title: '上通、下通、鶴屋百貨', place: '下通商店街 熊本', note: '藥妝、服飾、熊本熊周邊', lock: false },
+            { id: uid(), day: 4, start: '17:30', end: '19:00', type: '景點', title: '勝烈亭炸豬排', place: '勝烈亭', note: '提早用餐避開尖峰', lock: false },
+            { id: uid(), day: 5, start: '08:05', end: '09:04', type: '交通', title: '機場 Limousine Bus（備用 08:25）', place: '熊本機場', note: '熊本站前往阿蘇熊本機場', lock: false },
+            { id: uid(), day: 5, start: '11:45', end: '13:25', type: '交通', title: '星宇 JX847 熊本 → 台北', place: '熊本機場', note: '已預約', lock: true }
           ],
           tasks: [
             { title: '預約高千穗峽划船票', done: true },
@@ -3212,13 +3166,6 @@ try {
   window.TF = {
     openTrip,
     pick,
-    coverClick: (i, pos) => {
-      if (performance.now() < coverSuppressClickUntil) return;
-      if (Math.round(coverPos) !== pos) { animateCoverTo(pos); return; }
-      const webUrl = webUrlWithTheme(me.trips[i]);
-      if (webUrl) { location.href = webUrl; return; }
-      openTrip(i);
-    },
     hoverPick,
     cancelHover,
     tripForm,
@@ -3242,6 +3189,32 @@ try {
         localStorage.setItem('ky26theme', next);
       } catch {}
       draw();
+    },
+    setQuick: v => { quickMode = !!v; draw(); },
+    setExpCfg: (rate, people) => {
+      ensureExpenses();
+      b.expCfg.rate = Math.max(0.001, parseFloat(rate) || 0.215);
+      b.expCfg.people = Math.max(1, parseInt(people) || 2);
+      persist();
+      draw();
+    },
+    addExpense: e => {
+      e.preventDefault();
+      ensureExpenses();
+      const f = e.target;
+      const amt = parseFloat(f.amt.value);
+      if (!f.item.value.trim() || !(amt > 0)) return;
+      b.expenses.unshift({ id: uid(), day: f.day.value, item: f.item.value.trim(), cur: f.cur.value, amt, payer: f.payer.value.trim() || '共同' });
+      persist();
+      draw();
+      msg('已新增一筆旅途花費');
+    },
+    delExpense: id => {
+      ensureExpenses();
+      b.expenses = b.expenses.filter(x => x.id !== id);
+      persist();
+      draw();
+      msg('已刪除花費紀錄');
     },
     closePanel: () => panel.close(),
     currentIndex: () => me.trips.indexOf(T),
@@ -3482,7 +3455,7 @@ try {
     const { activeList } = getActiveShelfList();
     if (activeList.length < 2) return;
     const cur = Math.max(0, activeList.findIndex(v => v.id === focusBook));
-    const next = activeList[Math.max(0, Math.min(activeList.length - 1, cur + (e.key === 'ArrowRight' ? 1 : -1)))];
+    const next = activeList[(cur + (e.key === 'ArrowRight' ? 1 : -1) + activeList.length) % activeList.length];
     if (next) { e.preventDefault(); pick(next.i); }
   });
 
