@@ -759,7 +759,11 @@ try {
   }
   .mapPin { cursor: pointer; }
   .cabinet, .cabinet .books { touch-action: pan-y; }
-  @media (max-width: 680px) { .cabinet .books { cursor: grab; } }
+  @media (max-width: 680px) {
+    .cabinet .rail { overflow: hidden; touch-action: pan-y; }
+    .cabinet .books { justify-content: flex-start; transition: transform .34s cubic-bezier(.16, 1, .3, 1); will-change: transform; }
+    .cabinet .books.dragging { transition: none; }
+  }
   .leafletStage { height: 420px; border-radius: 14px; overflow: hidden; border: 1px solid var(--rule, #e6e3db); margin: 12px 0; z-index: 0; }
   .wxStrip { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 4px; }
   .wxDay { background: var(--card); border: 1px solid var(--rule, #e6e3db); border-radius: 12px; padding: 10px 14px; font-size: 13px; }
@@ -3899,6 +3903,7 @@ ${'</scr'+'ipt>'}</body></html>`;
     document.querySelectorAll('.pager button[data-idx]').forEach(el => {
       el.setAttribute('aria-pressed', String(+el.dataset.idx === t.i));
     });
+    if (!dragState) { centerShelf(); setTimeout(centerShelf, 360); }
   }
 
   function edit(i) {
@@ -4474,30 +4479,63 @@ ${'</scr'+'ipt>'}</body></html>`;
 
   /* === Boot === */
 
-  /* Mobile swipe on bookshelf: horizontal swipe changes book */
-  let swipeStart = null, swipeAt = 0;
-  function swipeBegin(x, y, target) {
-    if (b || !target.closest || !target.closest('.cabinet')) { swipeStart = null; return; }
-    swipeStart = { x, y };
+  /* Mobile bookshelf: drag the shelf, fixed centre flip position */
+  let shelfX = 0, dragState = null, swipeAt = 0;
+  function centerShelf() {
+    const rail = $('.cabinet .rail'), books = $('.cabinet .books'), active = $('.cabinet .slot.active');
+    if (!rail || !books || !active || window.innerWidth > 680) return;
+    shelfX = (rail.offsetLeft + rail.offsetWidth / 2) - (active.offsetLeft + active.offsetWidth / 2);
+    books.style.transform = 'translateX(' + shelfX + 'px)';
   }
-  function swipeEnd(x, y) {
-    if (!swipeStart || b) return;
-    const dx = x - swipeStart.x, dy = y - swipeStart.y;
-    swipeStart = null;
-    if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-    const { activeList } = getActiveShelfList();
-    const pos = activeList.findIndex(v => v.id === focusBook);
-    if (pos < 0) return;
-    const next = activeList[Math.max(0, Math.min(activeList.length - 1, pos + (dx < 0 ? 1 : -1)))];
-    if (next && next.id !== focusBook) { swipeAt = Date.now(); pick(next.i); }
+  function nearestToCentre() {
+    const rail = $('.cabinet .rail');
+    if (!rail) return null;
+    const centre = rail.getBoundingClientRect().left + rail.getBoundingClientRect().width / 2;
+    let best = null, bestDist = 1e9;
+    document.querySelectorAll('.cabinet .slot').forEach(s => {
+      const r = s.getBoundingClientRect();
+      const d = Math.abs(r.left + r.width / 2 - centre);
+      if (d < bestDist) { bestDist = d; best = s; }
+    });
+    return best;
   }
-  document.addEventListener('touchstart', e => { const t = e.changedTouches[0]; swipeBegin(t.clientX, t.clientY, e.target); }, { passive: true });
-  document.addEventListener('touchend', e => { const t = e.changedTouches[0]; swipeEnd(t.clientX, t.clientY); }, { passive: true });
-  document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') swipeBegin(e.clientX, e.clientY, e.target); }, { passive: true });
-  document.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') swipeEnd(e.clientX, e.clientY); }, { passive: true });
+  document.addEventListener('touchstart', e => {
+    if (b || window.innerWidth > 680) return;
+    const rail = e.target.closest && e.target.closest('.cabinet .rail');
+    if (!rail) return;
+    const t = e.changedTouches[0];
+    dragState = { x: t.clientX, y: t.clientY, base: shelfX, moved: false };
+    const books = $('.cabinet .books');
+    if (books) books.classList.add('dragging');
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!dragState) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - dragState.x, dy = t.clientY - dragState.y;
+    if (!dragState.moved && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12) { dragState = null; const bk = $('.cabinet .books'); if (bk) bk.classList.remove('dragging'); return; }
+    if (Math.abs(dx) < 4) return;
+    dragState.moved = true;
+    shelfX = dragState.base + dx;
+    const books = $('.cabinet .books');
+    if (books) books.style.transform = 'translateX(' + shelfX + 'px)';
+    const near = nearestToCentre();
+    if (near) {
+      const idx = +near.dataset.idx;
+      if (me.trips[idx] && me.trips[idx].id !== focusBook) pick(idx);
+    }
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (!dragState) return;
+    const moved = dragState.moved;
+    dragState = null;
+    const books = $('.cabinet .books');
+    if (books) books.classList.remove('dragging');
+    if (moved) { swipeAt = Date.now(); centerShelf(); setTimeout(centerShelf, 360); }
+  }, { passive: true });
   document.addEventListener('click', e => {
-    if (Date.now() - swipeAt < 350 && e.target.closest && e.target.closest('.cabinet')) { e.preventDefault(); e.stopPropagation(); }
+    if (Date.now() - swipeAt < 350 && e.target.closest && e.target.closest('.cabinet .rail')) { e.preventDefault(); e.stopPropagation(); }
   }, true);
+  window.addEventListener('resize', () => { shelfX = 0; const bk = $('.cabinet .books'); if (bk) bk.style.transform = ''; centerShelf(); });
 
   function boot() {
     try {
@@ -4509,6 +4547,8 @@ ${'</scr'+'ipt>'}</body></html>`;
     migrateKyushu();
     focusBook = me.trips.find(t => t.id === 'first-kyushu')?.id || me.trips[0]?.id;
     openTrip(-1);
+    setTimeout(centerShelf, 60);
+    setTimeout(centerShelf, 420);
     openSharedFromHash();
   }
   boot();
