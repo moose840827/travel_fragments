@@ -2128,6 +2128,46 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .catalog .cta button, .catalog .cta a { justify-content: center; padding: 10px 8px; font-size: 13.5px; }
     .tripNav button { padding: 8px 4px; font-size: 12px; }
   }
+
+  /* === Mobile editor repair: no tooltip occlusion, clear hierarchy === */
+  @media (hover: none) {
+    button.backbone[data-tip]:before { display: none !important; }
+  }
+  @media (max-width: 680px) {
+    .brand small { display: none; }
+    header button { white-space: nowrap; padding: 7px 11px; font-size: 13px; }
+    /* Create trip: thumb-zone floating button */
+    .title:not(.tripTitle) > button.primary {
+      position: fixed; right: 16px; bottom: 20px; z-index: 40;
+      padding: 13px 20px; font-size: 15px; border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(11, 68, 201, .35);
+    }
+    /* Editor title + commands */
+    .tripTitle { flex-direction: column; align-items: stretch; gap: 10px; margin: 14px 0 10px; }
+    .tripTitle h1 { font-size: 26px; }
+    .tripTitle small { font-size: 9.5px; letter-spacing: .08em; }
+    .tripTitle .commands {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%;
+    }
+    .tripTitle .commands button, .tripTitle .commands a {
+      justify-content: center; padding: 9px 4px; font-size: 13px; white-space: nowrap;
+    }
+    .tripTitle .commands .primary { order: -1; grid-column: span 2; }
+    .tripTitle .commands .iconOnly { order: 99; }
+    /* Day strip: no visible scrollbar */
+    .days { scrollbar-width: none; }
+    .days::-webkit-scrollbar { display: none; }
+    /* Bottom nav: equal grid, stacked icon + label */
+    .tripNav {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+    .tripNav button {
+      flex-direction: column; gap: 2px; padding: 7px 0; font-size: 11.5px;
+      white-space: nowrap; border-radius: 12px;
+    }
+    .tripNav button svg { width: 19px; height: 19px; }
+  }
 </style>
 </head>
 <body>
