@@ -2082,6 +2082,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		}
 	}
 
+
+  /* === Shared design language with reader sites (TRAVEL FRAGMENTS) === */
+  :root { --radius-card: 16px; --radius-btn: 999px; --serif: "Noto Serif TC", "Songti TC", Georgia, serif; }
+  h1, h2 { font-family: var(--serif); letter-spacing: .04em; }
+  small { letter-spacing: .08em; }
+  button, a.webBtn { border-radius: var(--radius-btn); }
+  .border { border-color: var(--rule); }
+  .atlas, .expCard, .aiCard { border-radius: var(--radius-card); border-color: var(--rule); box-shadow: none; }
+  .primary { box-shadow: none; }
 </style>
 </head>
 <body>
@@ -2815,7 +2824,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .wrap{max-width:880px;margin:0 auto;padding:20px 16px 60px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .back{color:var(--c);text-decoration:none;font-weight:600}
-h1{font-size:clamp(30px,6vw,46px);margin:18px 0 4px;letter-spacing:.04em}
+h1{font-family:"Noto Serif TC","Songti TC",Georgia,serif;font-size:clamp(30px,6vw,46px);margin:18px 0 4px;letter-spacing:.04em}
 .sub{color:var(--muted)} .bar{height:5px;background:var(--c);border-radius:3px;margin:16px 0}
 .days{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .days button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600}
