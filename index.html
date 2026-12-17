@@ -758,7 +758,7 @@ try {
     display: block;
   }
   .mapPin { cursor: pointer; }
-  .cabinet .books { touch-action: pan-y; }
+  .cabinet, .cabinet .books { touch-action: pan-y; }
   @media (max-width: 680px) { .cabinet .books { cursor: grab; } }
   .leafletStage { height: 420px; border-radius: 14px; overflow: hidden; border: 1px solid var(--rule, #e6e3db); margin: 12px 0; z-index: 0; }
   .wxStrip { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 4px; }
@@ -4475,22 +4475,29 @@ ${'</scr'+'ipt>'}</body></html>`;
   /* === Boot === */
 
   /* Mobile swipe on bookshelf: horizontal swipe changes book */
-  let swipeStart = null;
-  document.addEventListener('pointerdown', e => {
-    if (b || !e.target.closest('.cabinet')) { swipeStart = null; return; }
-    swipeStart = { x: e.clientX, y: e.clientY, t: performance.now() };
-  }, { passive: true });
-  document.addEventListener('pointerup', e => {
+  let swipeStart = null, swipeAt = 0;
+  function swipeBegin(x, y, target) {
+    if (b || !target.closest || !target.closest('.cabinet')) { swipeStart = null; return; }
+    swipeStart = { x, y };
+  }
+  function swipeEnd(x, y) {
     if (!swipeStart || b) return;
-    const dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+    const dx = x - swipeStart.x, dy = y - swipeStart.y;
     swipeStart = null;
-    if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
     const { activeList } = getActiveShelfList();
     const pos = activeList.findIndex(v => v.id === focusBook);
     if (pos < 0) return;
     const next = activeList[Math.max(0, Math.min(activeList.length - 1, pos + (dx < 0 ? 1 : -1)))];
-    if (next && next.id !== focusBook) pick(next.i);
-  }, { passive: true });
+    if (next && next.id !== focusBook) { swipeAt = Date.now(); pick(next.i); }
+  }
+  document.addEventListener('touchstart', e => { const t = e.changedTouches[0]; swipeBegin(t.clientX, t.clientY, e.target); }, { passive: true });
+  document.addEventListener('touchend', e => { const t = e.changedTouches[0]; swipeEnd(t.clientX, t.clientY); }, { passive: true });
+  document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') swipeBegin(e.clientX, e.clientY, e.target); }, { passive: true });
+  document.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') swipeEnd(e.clientX, e.clientY); }, { passive: true });
+  document.addEventListener('click', e => {
+    if (Date.now() - swipeAt < 350 && e.target.closest && e.target.closest('.cabinet')) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
 
   function boot() {
     try {
