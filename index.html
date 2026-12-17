@@ -2196,6 +2196,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
   html[data-theme="dark"] .tripNav { background: #141d32; border-top-color: #354563; }
   html[data-theme="dark"] .moveBtns button, html[data-theme="dark"] .bookOpts button { background: #202d49; color: #e8eefc; border-color: #354563; }
+
+  .filterToggle { display: none; }
+  @media (max-width: 680px) {
+    .filterToggle { display: inline-flex; border: 1px solid var(--rule); background: #fff; }
+    nav.filter .shelfModes, .placeFilterBar { display: none; }
+    body.showFilters nav.filter .shelfModes { display: flex; }
+    body.showFilters .placeFilterBar { display: flex; }
+    .placeSearch { flex: 1 1 auto; }
+  }
 </style>
 </head>
 <body>
@@ -2383,8 +2392,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const at = lastBackupAt();
     const ageDays = at ? (Date.now() - Date.parse(at)) / 86400000 : Infinity;
     if (ageDays < 14) return '';
+    try { const d = +localStorage.getItem('tf_backup_dismiss') || 0; if (Date.now() - d < 7 * 86400000) return ''; } catch {}
     const when = at ? `上次備份 ${at.slice(0, 10)}，已超過兩週。` : '尚未備份過。';
-    return `<div class="shareBanner" role="note"><span><strong>編輯資料只存在這台瀏覽器。</strong>${when}清快取或換裝置會遺失，請下載完整備份保存。</span>${btn('立即備份', 'TF.backup()', 'primary')}</div>`;
+    return `<div class="shareBanner" role="note"><span><strong>編輯資料只存在這台瀏覽器。</strong>${when}清快取或換裝置會遺失，請下載完整備份保存。</span>${btn('立即備份', 'TF.backup()', 'primary')}<button type="button" aria-label="關閉提醒" onclick="TF.dismissBackup()">✕</button></div>`;
   }
 
   function download(name, data, type = 'application/json') {
@@ -2773,6 +2783,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <button type="button" class="${!archive ? 'active' : ''}" onclick="TF.setArchive(false)">我的收藏 <i>${totalBooks}</i></button>
         <button type="button" class="${archive ? 'active' : ''}" onclick="TF.setArchive(true)">已封存 <i>${archivedBooks}</i></button>
       </div>
+      <button type="button" class="filterToggle" onclick="TF.toggleFilters()">篩選 ▾</button>
       <div class="shelfModes" aria-label="季節篩選與示範切換">
         ${seasons.map(s => `<button type="button" class="${seasonFilter === s ? 'on' : ''}" onclick="TF.setSeason('${s}')">${s}<em>${seasonCount(s)}</em></button>`).join('')}
 
@@ -3125,7 +3136,9 @@ ${'</scr'+'ipt>'}</body></html>`;
     if (!document.getElementById('tripMap')) return;
     const a = items(day);
     const pts = [];
+    let doneCount = 0;
     for (const v of a) {
+      el.innerHTML = '<p style="padding:16px">正在定位 ' + (++doneCount) + '/' + a.length + ' 站…</p>';
       const c = await coordsOf(v.place || v.title);
       if (c) pts.push({ v, c });
       if (!KNOWN_COORDS[v.place] && !geocodeCache()[v.place]) await new Promise(r => setTimeout(r, 1100));
@@ -4308,6 +4321,8 @@ ${'</scr'+'ipt>'}</body></html>`;
       persist(); draw();
       return false;
     },
+    toggleFilters: () => { document.body.classList.toggle('showFilters'); },
+    dismissBackup: () => { try { localStorage.setItem('tf_backup_dismiss', String(Date.now())); } catch {} draw(); },
     bookOpt: key => {
       b.bookCfg = b.bookCfg || { notes: true, place: true, quickref: true };
       b.bookCfg[key] = !b.bookCfg[key];
