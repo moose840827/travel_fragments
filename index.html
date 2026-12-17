@@ -5,19 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="安排行程，將每一次旅行裝訂成冊的私人旅行藏書室。">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="theme-color" content="#004ff0">
+<meta name="theme-color" content="#0b44c9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='18' fill='%23004ff0'/%3E%3Cpolygon points='10,54 29,42 40,30 51,41 70,54 53,49 41,42 32,49' fill='%23ffffff'/%3E%3C/svg%3E">
 <title>旅行切片 · Travel Fragments</title>
+<script>
+try {
+  const p = new URLSearchParams(location.search).get('theme');
+  const t = (p === 'dark' || p === 'light') ? p : (localStorage.getItem('tf_theme') || localStorage.getItem('ky26theme'));
+  const mode = t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = mode;
+  localStorage.setItem('tf_theme', mode);
+} catch (e) {
+  document.documentElement.dataset.theme = 'light';
+}
+</script>
 <style>
   /* === Base & Design Tokens === */
   :root {
-    --blue: #004ff0;
-    --blue-dark: #003cb8;
-    --ink-text: #1b2536;
-    --muted: #5a677d;
-    --rule: #dfded9;
+    --blue: #0b44c9;
+    --blue-dark: #1641a6;
+    --ink-text: #172b56;
+    --muted: #53617d;
+    --rule: #dce5f6;
     --bg: #faf9f6;
-    --card: #fffefa;
+    --card: #ffffff;
+    --mist: #eaf0fc;
+    --warm: #e8734b;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -1267,6 +1280,95 @@
     h3 { font-size: 16.5px; }
     #toast:not(:empty) { bottom: 96px; }
   }
+  /* === Unified Dark Mode & Theme Toggle === */
+  .themeBtn {
+    border: 1px solid var(--rule);
+    background: var(--card);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 38px;
+    white-space: nowrap;
+  }
+  html[data-theme="dark"] {
+    --blue: #2f5fd0;
+    --blue-dark: #1e4bb8;
+    --ink-text: #f3f6ff;
+    --muted: #b1c2e4;
+    --rule: #354563;
+    --bg: #141d32;
+    --card: #202d49;
+    --mist: #293b63;
+    --warm: #ffc2a5;
+  }
+  html[data-theme="dark"] body { background: var(--bg); color: var(--ink-text); }
+  html[data-theme="dark"] .brand { color: var(--ink-text); }
+  html[data-theme="dark"] .brand small,
+  html[data-theme="dark"] small,
+  html[data-theme="dark"] a { color: #c4d5ff; }
+  html[data-theme="dark"] .border,
+  html[data-theme="dark"] .shelfModes button,
+  html[data-theme="dark"] .placePills button,
+  html[data-theme="dark"] .placeSearch input,
+  html[data-theme="dark"] .countryTag,
+  html[data-theme="dark"] .spineBtn,
+  html[data-theme="dark"] .days button,
+  html[data-theme="dark"] dialog,
+  html[data-theme="dark"] .issueCard,
+  html[data-theme="dark"] .importRow,
+  html[data-theme="dark"] .sheet {
+    background: var(--card);
+    border-color: var(--rule);
+    color: var(--ink-text);
+  }
+  html[data-theme="dark"] button:hover,
+  html[data-theme="dark"] .border:hover,
+  html[data-theme="dark"] .spineBtn:hover,
+  html[data-theme="dark"] .tools button:hover,
+  html[data-theme="dark"] .pager button:hover {
+    background: var(--mist);
+    color: #ffffff;
+    border-color: #5278ca;
+  }
+  html[data-theme="dark"] .cabinet {
+    background: linear-gradient(102deg, #1a253d, #202d49 68%, #18233a);
+    box-shadow: inset 0 -24px 36px -30px rgba(0, 0, 0, .55);
+  }
+  html[data-theme="dark"] .cabinet:after {
+    background: linear-gradient(#354563 0 2px, #253452 3px, #1d2942 100%);
+  }
+  html[data-theme="dark"] .shelfNum { color: rgba(196, 213, 255, .42); }
+  html[data-theme="dark"] .slot:hover .shelfNum,
+  html[data-theme="dark"] .slot.active .shelfNum { color: #ffffff; }
+  html[data-theme="dark"] .catalog small,
+  html[data-theme="dark"] .catalog > div,
+  html[data-theme="dark"] .companionRow { color: var(--muted); }
+  html[data-theme="dark"] .seasonTag,
+  html[data-theme="dark"] .filter i { background: var(--mist); color: #c4d5ff; }
+  html[data-theme="dark"] .pager button { background: var(--card); border-color: var(--rule); color: var(--ink-text); }
+  html[data-theme="dark"] .pager button[aria-pressed="true"] { background: var(--mist); border-color: #5278ca; color: #ffffff; }
+  html[data-theme="dark"] .tools button { background: var(--card); border-color: var(--rule); color: var(--ink-text); }
+  html[data-theme="dark"] .tools button i { background: var(--mist); color: #c4d5ff; }
+  html[data-theme="dark"] .atlas,
+  html[data-theme="dark"] .aiCard { background: var(--card); border-color: var(--rule); }
+  html[data-theme="dark"] .worldStage { background: radial-gradient(circle at 50% 45%, #19243c 0%, #141d32 100%); border-color: var(--rule); }
+  html[data-theme="dark"] .worldStage g[fill="#dcd8ce"] { fill: #293b63; stroke: #141d32; }
+  html[data-theme="dark"] .worldStage g[stroke="#e4e1d8"] { stroke: #253452; }
+  html[data-theme="dark"] .shareBanner,
+  html[data-theme="dark"] .box { background: var(--mist); border-color: var(--rule); color: #e0eaff; }
+  html[data-theme="dark"] input,
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] textarea,
+  html[data-theme="dark"] .shareBox,
+  html[data-theme="dark"] .memberItem,
+  html[data-theme="dark"] .aiPromptBox,
+  html[data-theme="dark"] .rhythmDay {
+    background: #19243c;
+    border-color: var(--rule);
+    color: var(--ink-text);
+  }
+  a.chosen { text-decoration: none; }
   @media print {
     @page { size: A6; margin: 9mm; }
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; font-size: 10pt; }
@@ -1385,8 +1487,14 @@
     if (Number(trip.body.vol) === 3 && String(trip.body.name || '').includes('九州')) return WEB_EDITIONS['first-kyushu'];
     return '';
   };
-  const webAction = (trip, label, cls = '') => {
+  const themeNow = () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  const webUrlWithTheme = trip => {
     const url = webEditionOf(trip);
+    if (!url) return '';
+    return url + (url.includes('?') ? '&' : '?') + 'theme=' + themeNow();
+  };
+  const webAction = (trip, label, cls = '') => {
+    const url = webUrlWithTheme(trip);
     return url ? `<a class="action webBtn ${cls}" href="${esc(url)}" title="${esc(label)}" aria-label="${esc(label)}">${art.ExternalLink}<span>${esc(label)}</span></a>` : '';
   };
   const DEMO_TRIP_IDS = new Set(['kyoto-autumn', 'hakodate-winter', 'setouchi-summer', 'paris-autumn', 'iceland-winter', 'melbourne-spring', 'newyork-summer', 'seoul-autumn', 'morocco-spring', 'taipei-winter']);
@@ -1727,6 +1835,7 @@
 
   /* === Header === */
   function mast() {
+    const isDark = themeNow() === 'dark';
     return `<header>
       <button type="button" class="brand" onclick="TF.openTrip(-1)">
         ${BRAND_SVG}
@@ -1734,6 +1843,7 @@
       </button>
       <div>
         ${b ? action('旅行書架', 'TF.openTrip(-1)', 'ChevronLeft', 'border') : ''}
+        <button type="button" class="themeBtn" onclick="TF.toggleTheme()" aria-label="切換深色／淺色模式">${isDark ? '☀️ 淺色' : '🌙 深色'}</button>
         ${action('個人設定', 'TF.settings()', 'Settings2', 'account')}
       </div>
     </header>`;
@@ -1891,8 +2001,10 @@
         <span>${compText}</span>
       </div>
       <div class="cta">
-        ${action('翻開旅行', 'TF.openTrip(' + t.i + ')', 'ArrowRight', 'primary turn')}
-        ${webAction(t, '開啟網頁版', 'spineBtn')}
+        ${webEditionOf(t)
+          ? webAction(t, '翻開隨行手冊', 'primary turn') + action('編輯行程', 'TF.openTrip(' + t.i + ')', 'Pencil', 'spineBtn')
+          : action('翻開旅行', 'TF.openTrip(' + t.i + ')', 'ArrowRight', 'primary turn')
+        }
         ${action('書脊與封面', 'TF.bindForm(' + t.i + ')', 'Palette', 'spineBtn')}
         ${action('旅伴分享', 'TF.membersModal(' + t.i + ')', 'Users', 'spineBtn')}
       </div>`;
@@ -1977,7 +2089,7 @@
 
     <section class="tools">${tools.map(([n, c, k, l]) => `<button type="button" onclick="${c}"><i>${art[k]}</i><span>${n}<em>${l}</em></span>${art.ChevronRight}</button>`).join('')}</section>
     ${visitedAtlas(activeList, isFiltering)}
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V86.0 PROTOTYPE</span></footer>`;
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V86.1 UNIFIED</span></footer>`;
   }
 
   /* === Per-Trip Companions & Independent Sharing === */
@@ -3090,6 +3202,8 @@
     coverClick: (i, pos) => {
       if (performance.now() < coverSuppressClickUntil) return;
       if (Math.round(coverPos) !== pos) { animateCoverTo(pos); return; }
+      const webUrl = webUrlWithTheme(me.trips[i]);
+      if (webUrl) { location.href = webUrl; return; }
       openTrip(i);
     },
     hoverPick,
@@ -3107,6 +3221,15 @@
     ics,
     promptAI,
     imposeConfirm,
+    toggleTheme: () => {
+      const next = themeNow() === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('tf_theme', next);
+        localStorage.setItem('ky26theme', next);
+      } catch {}
+      draw();
+    },
     closePanel: () => panel.close(),
     currentIndex: () => me.trips.indexOf(T),
     setArchive: val => { archive = val; seasonFilter = '全部'; continentFilter = '全部'; placeQuery = ''; draw(); },
