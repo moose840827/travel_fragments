@@ -2168,6 +2168,34 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
     .tripNav button svg { width: 19px; height: 19px; }
   }
+
+  /* === UX restructure: mobile-first editor === */
+  .quickAdd { display: flex; gap: 8px; margin: 14px 0; }
+  .quickAdd input[name="time"] { flex: 0 0 84px; }
+  .quickAdd input[name="title"] { flex: 1 1 auto; min-width: 0; }
+  .moveBtns { display: inline-flex; flex-direction: column; gap: 2px; }
+  .moveBtns button { padding: 2px 8px; font-size: 13px; line-height: 1.2; border: 1px solid var(--rule); background: #fff; }
+  .stopCard { cursor: pointer; }
+  .bookStudio { margin-top: 18px; }
+  .bookOpts { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .bookOpts button { border: 1px solid var(--rule); background: #fff; }
+  .bookOpts button.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .bookDayTitle { font-size: 20px; margin: 6px 0 12px; }
+  .bookRow { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .bookRow b { flex: 0 0 92px; color: var(--blue); font-size: 13px; }
+  .bookRow em { display: block; font-style: normal; color: var(--muted); font-size: 13px; }
+  @media (max-width: 680px) {
+    input, select, textarea { font-size: 16px !important; }
+    .pager { display: none; }
+    nav.filter, .placePills { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+    .tripNav { grid-template-columns: repeat(5, 1fr); }
+    .tripTitle .commands { grid-template-columns: 1fr auto; }
+    .tripTitle .commands .primary { grid-column: auto; }
+    .shareBanner { font-size: 12px; padding: 8px 10px; }
+    .stopCard > button.iconOnly { display: none; }
+  }
+  html[data-theme="dark"] .tripNav { background: #141d32; border-top-color: #354563; }
+  html[data-theme="dark"] .moveBtns button, html[data-theme="dark"] .bookOpts button { background: #202d49; color: #e8eefc; border-color: #354563; }
 </style>
 </head>
 <body>
@@ -2675,7 +2703,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const gap = Math.round((Date.parse(x.start) - Date.parse(new Date().toLocaleDateString('sv-SE', { timeZone: x.zone || 'Asia/Taipei' }))) / 86400000);
     const comps = tripMembers(t);
     const compText = comps.length
-      ? `旅伴名單 ${comps.length} 位（分享原型）：${comps.map(m => esc(m.name)).join('、')}`
+      ? `旅伴 ${comps.length} 位：${comps.map(m => esc(m.name)).join('、')}`
       : '私人獨旅 · 僅限本人';
     return `<small>VOL. ${vol(x)} <i></i> ${archive ? '已封存' : gap > 0 ? '距出發 ' + gap + ' 天' : gap <= -x.days ? '已完成' : '旅途中 · 第 ' + (1 - gap) + ' 天'}<span class="seasonTag">${esc(continentOf(x))} · ${esc(countryOf(x))} · ${seasonOf(x).name}</span>${isDemoTrip(t) ? '<span class="seasonTag">示範資料</span>' : ''}</small>
       <h2>${esc(x.name)}</h2>
@@ -2747,7 +2775,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       </div>
       <div class="shelfModes" aria-label="季節篩選與示範切換">
         ${seasons.map(s => `<button type="button" class="${seasonFilter === s ? 'on' : ''}" onclick="TF.setSeason('${s}')">${s}<em>${seasonCount(s)}</em></button>`).join('')}
-        <button type="button" onclick="TF.toggleMockShelf(${!isExpandedDemo})">${isExpandedDemo ? '切回 2 冊' : '模擬 12 冊'}</button>
+
       </div>
     </nav>
 
@@ -2984,27 +3012,10 @@ ${'</scr'+'ipt>'}</body></html>`;
       ['edit', '持此冊連結者可「共同編輯」（原型，尚未生效）']
     ];
 
-    pop(`旅伴與分享（原型） · ${t.body.name}`, `
+    pop(`旅伴與分享 · ${t.body.name}`, `
       <p style="margin:8px 0 10px">此設定<strong>只套用於《${esc(t.body.name)}》（VOL. ${vol(t.body)}）</strong>，每一本旅行手冊的旅伴與分享連結皆各自獨立，不會互相影響。</p>
-      <div class="shareBanner" role="note"><span><strong>免後端分享連結（可用）。</strong>按下產生連結，整本書的行程會壓縮編碼進網址，對方點開就能唯讀瀏覽並匯入自己的書架，不需要帳號。連結不含記帳與待辦；但持有連結的人都能看，請只傳給旅伴。共同編輯仍為原型。</span>
+      <div class="shareBanner" role="note"><span><strong>免後端分享連結（可用）。</strong>按下產生連結，整本書的行程會壓縮編碼進網址，對方點開就能唯讀瀏覽並匯入自己的書架，不需要帳號。連結不含記帳與待辦；但持有連結的人都能看，請只傳給旅伴。</span>
       <div class="btnRow" style="margin-top:10px">${btn('產生分享連結並複製', `TF.makeShareLink(${idx})`, 'primary')}</div></div>
-
-      <div class="shareBox">
-        <label style="margin:0">此冊專屬分享權限
-          <select onchange="TF.setTripShareMode(${idx}, this.value)">
-            ${linkModes.map(([k, label]) => `<option value="${k}" ${sh.mode === k ? 'selected' : ''}>${label}</option>`).join('')}
-          </select>
-        </label>
-        ${sh.mode !== 'private' ? `
-          <div class="shareUrlRow">
-            <input id="tripShareLinkInput" type="text" readonly value="${esc(tripShareURL(t))}" onclick="this.select()">
-            ${btn('複製連結', `TF.copyTripLink(${idx})`, 'primary')}
-          </div>
-          <div class="btnRow" style="margin-top:8px">
-            ${btn('重設此冊連結', `TF.resetTripShareToken(${idx})`, 'border')}
-          </div>
-        ` : `<p style="font-size:12px;margin:8px 0 0">目前為私人模式。分享功能尚未上線，旅伴名單只是先記錄在這台瀏覽器。</p>`}
-      </div>
 
       <div class="row" style="margin-top:14px">
         <strong style="font-size:14px">這趟旅行的旅伴（${comps.length}）</strong>
@@ -3142,16 +3153,13 @@ ${'</scr'+'ipt>'}</body></html>`;
     return `<section class="row title tripTitle">
       <div><small>${span(b)}　/　${b.days} DAYS　·　VOL. ${vol(b)}　·　${esc(countryOf(b))}</small><h1>${esc(b.name)}</h1></div>
       <div class="commands">
-        ${webAction(T, '開啟網頁版', 'border')}
-        ${action('發佈獨立手冊', 'TF.publishBook()', 'ExternalLink', 'border')}
-        ${action(shareLabel, 'TF.membersModal()', 'Users', 'border')}
-        ${canEdit() ? action('匯入', 'TF.importUI()', 'FileInput', 'border') + action('新增行程', 'TF.edit(-1)', 'Plus', 'primary') : ''}
+        ${canEdit() ? action('新增行程', 'TF.edit(-1)', 'Plus', 'primary') : ''}
         ${action('旅行選單', 'TF.more()', 'Ellipsis', 'border iconOnly')}
       </div>
     </section>
     ${previewReadOnly ? `<div class="shareBanner"><span>目前正以<strong>「僅瀏覽旅伴」</strong>視角預覽《${esc(b.name)}》，所有編輯與拖曳已暫時鎖定。</span>${btn('切回擁有者模式', 'TF.togglePreviewReadOnly()', 'primary')}</div>` : ''}
     <nav class="tripNav">
-      ${['行程', '地圖', '預約', '記帳', 'AI 助理', '手冊'].map((tName, i) => action(tName, `TF.setTab('${tName}')`, ['Route', 'Map', 'Tickets', 'Wallet', 'Sparkles', 'BookOpen'][i], tab === tName ? 'active' : '')).join('')}
+      ${['行程', '地圖', '預約', '手冊', 'AI 助理'].map((tName, i) => action(tName === 'AI 助理' ? 'AI' : tName, `TF.setTab('${tName}')`, ['Route', 'Map', 'Tickets', 'BookOpen', 'Sparkles'][i], tab === tName ? 'active' : '')).join('')}
     </nav>`;
   }
 
@@ -3184,7 +3192,7 @@ ${'</scr'+'ipt>'}</body></html>`;
         const q = encodeURIComponent(v.place || v.title);
         const last = a[j - 1];
         const iconName = v.type === '交通' ? 'TrainFront' : v.type === '住宿' ? 'Bed' : v.type === '預約' ? 'Tickets' : 'MapPin';
-        return `<article draggable="${canEdit() && !v.lock}" ondragstart="TF.setDrag(${idx})" ondragover="event.preventDefault()" ondrop="event.preventDefault();TF.move(TF.getDrag(),${day},${idx})">
+        return `<article class="stopCard" draggable="${canEdit() && !v.lock}" ondragstart="TF.setDrag(${idx})" ondragover="event.preventDefault()" ondrop="event.preventDefault();TF.move(TF.getDrag(),${day},${idx})" ${canEdit() ? `onclick="if(!event.target.closest('a,button'))TF.edit(${idx})"` : ''}>
           <time>${esc(v.start || '待定')}<em>${esc(v.end)}</em></time>
           <div>
             <small class="category">${art[iconName]} ${esc(v.type)}${v.lock ? '　' + art.LockKeyhole + ' 已鎖定' : ''}</small>
@@ -3193,10 +3201,11 @@ ${'</scr'+'ipt>'}</body></html>`;
             <a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=${q}">${art.Navigation} ${esc(v.place || '搜尋地點')} ↗</a>
             ${tab === '地圖' && last ? `<br><a target="_blank" rel="noreferrer" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(last.place || last.title)}&destination=${q}">由上一站出發 ↗</a>` : ''}
           </div>
-          ${canEdit() ? action('編輯', 'TF.edit(' + idx + ')', 'Pencil', 'iconOnly') : ''}
+          ${canEdit() ? `<span class="moveBtns"><button type="button" aria-label="上移" onclick="TF.nudge(${idx},-1)">↑</button><button type="button" aria-label="下移" onclick="TF.nudge(${idx},1)">↓</button></span>` + action('編輯', 'TF.edit(' + idx + ')', 'Pencil', 'iconOnly') : ''}
         </article>`;
       }).join('') || '<p style="padding:20px 0">這天還沒安排活動，可以點右上角「新增行程」或「匯入」。</p>';
 
+      if (canEdit() && tab === '行程') h += `<form class="quickAdd" onsubmit="return TF.quickAdd(event)"><input name="time" placeholder="09:30" inputmode="numeric" aria-label="時間"><input name="title" placeholder="快速新增：地點或活動，Enter 加入" required aria-label="快速新增"><button type="submit" class="primary">加入</button></form>`;
       if (day === 2 && b.alt?.length) {
         h += `<details><summary>阿蘇天候備案</summary>${b.alt.map(a => `<p>${esc(a.start + ' ' + a.title)}</p>`).join('')}</details>`;
       }
@@ -3792,18 +3801,33 @@ ${'</scr'+'ipt>'}</body></html>`;
 
   /* === Print Booklet (A6 & A4 4-up Duplex Imposition) === */
   function book() {
-    return `<div class="row noprint" style="margin-top:18px;flex-wrap:wrap">
-      <p>列印時可選擇「另存 PDF」，紙張選 A6；或使用 A4 雙面拼版裁成四份裝訂成冊。</p>
-      <div class="btnRow" style="margin-top:0">
-        ${btn('A6 列印', 'window.print()', 'primary')}
-        ${btn('A4 拼版說明與列印', 'TF.imposeConfirm()', 'border')}
+    const cfg = b.bookCfg || { notes: true, place: true, quickref: true };
+    const dayPages = Array.from({ length: b.days }, (_, i) => {
+      const list = items(i);
+      return `<section class="sheet bookPage">
+        <small>DAY ${String(i + 1).padStart(2, '0')}　/　${date(i)}</small>
+        <h3 class="bookDayTitle">${list[0] ? esc(list[0].title) : '自由活動'}</h3>
+        ${list.map(a => `<div class="bookRow"><b>${esc(a.start || '—')}${a.end ? '–' + esc(a.end) : ''}</b><span><strong>${esc(a.title)}</strong>${cfg.place && a.place && a.place !== a.title ? `<em>${esc(a.place)}</em>` : ''}${cfg.notes && a.note ? `<p>${esc(a.note)}</p>` : ''}</span></div>`).join('') || '<p>本日無排定行程</p>'}
+      </section>`;
+    }).join('');
+    const reserved = b.items.filter(v => v.lock || v.type === '預約' || v.type === '交通' || v.type === '住宿');
+    const quick = cfg.quickref ? `<section class="sheet bookPage"><small>QUICK REFERENCE</small><h3 class="bookDayTitle">預約速查</h3>${reserved.map(v => `<div class="bookRow"><b>D${v.day + 1} ${esc(v.start || '')}</b><span><strong>${esc(v.title)}</strong>${cfg.notes && v.note ? `<p>${esc(v.note)}</p>` : ''}</span></div>`).join('') || '<p>尚無預約項目</p>'}</section>` : '';
+    const pageCount = 1 + b.days + (cfg.quickref ? 1 : 0) + 1;
+    const opt = (key, label) => `<button type="button" class="${cfg[key] ? 'on' : ''}" onclick="TF.bookOpt('${key}')">${cfg[key] ? '✓ ' : ''}${label}</button>`;
+    return `<div class="bookStudio noprint">
+      <h2>手冊產出</h2>
+      <p>依行程資料自動編排 A6 小冊：封面切片 → 每日行程 → 預約速查 → 封底。改行程，手冊即時跟著變。預估 ${pageCount} 頁（自己印拼版 ${Math.ceil(pageCount / 4)} 張 A4 雙面）。</p>
+      <div class="bookOpts">${opt('notes', '放備註')}${opt('place', '放地點')}${opt('quickref', '預約速查頁')}</div>
+      <div class="btnRow">
+        ${btn('A6 列印／另存 PDF', 'window.print()', 'primary')}
+        ${btn('A4 自己印拼版', 'TF.imposeConfirm()', 'border')}
+        ${btn('發佈獨立手冊 HTML', 'TF.publishBook()', 'border')}
+        ${webEditionOf(T) ? btn('開啟網頁版', `window.open('${webEditionOf(T)}','_blank')`, 'border') : ''}
       </div>
     </div>
     <div class="printcover">${face(b)}</div>
-    ${Array.from({ length: b.days }, (_, i) => `<section class="sheet">
-      <small>DAY ${i + 1}　/　${date(i)}</small>
-      ${items(i).map(a => `<div><b>${esc(a.start || '—')} ${esc(a.end)}</b>　${esc(a.title)}<p>${esc(a.note || a.place)}</p></div>`).join('') || '<p>本日無排定行程</p>'}
-    </section>`).join('')}`;
+    ${dayPages}${quick}
+    <section class="sheet bookPage bookBack"><small>TRAVEL FRAGMENTS</small><h3 class="bookDayTitle">${esc(b.name)}</h3><p>VOL. ${vol(b)} · ${span(b)}</p></section>`;
   }
 
   function imposeConfirm() {
@@ -4024,6 +4048,10 @@ ${'</scr'+'ipt>'}</body></html>`;
   function more() {
     const idx = me.trips.indexOf(T);
     pop('旅行選單', `<div class="stack">
+      ${webEditionOf(T) ? btn('開啟網頁版', `window.open('${webEditionOf(T)}','_blank')`) : ''}
+      ${btn('發佈獨立手冊（下載 HTML）', 'TF.publishBook()')}
+      ${canEdit() ? btn('匯入行程筆記', 'TF.importUI()') : ''}
+      ${btn('記帳（次要功能）', "TF.setTab('記帳')")}
       ${canEdit() ? btn('旅行設定（名稱／日期／國家）', 'TF.tripForm(true)') : ''}
       ${btn('書脊與封面裝幀', `TF.bindForm(${idx})`) }
       ${btn('旅伴與獨立分享', `TF.membersModal(${idx})`) }
@@ -4041,7 +4069,7 @@ ${'</scr'+'ipt>'}</body></html>`;
       field('旅行偏好（會自動帶入 AI 助理）', 'style', me.prefs.style || '', 'text', 'placeholder="例如：保留休息時間，喜歡建築與在地小店"') +
       opts('預設時區', 'zone', zones, Math.max(0, zones.indexOf(me.prefs.zone || 'Asia/Taipei'))) +
       field('換站提醒門檻（分鐘）', 'gap', me.prefs.gap ?? 15, 'number', 'min="0" max="300"') +
-      `<div class="btnRow">${btn('重設 12 冊示範資料', 'TF.resetDemo()', 'border')}</div>`,
+      `<div class="btnRow">${btn('切換示範書架（2／12 冊）', 'TF.toggleMockShelf(me.trips.length < 6)', 'border')}${btn('重設 12 冊示範資料', 'TF.resetDemo()', 'border')}</div>`,
       x => {
         me.prefs = { zone: zones[x.zone], style: x.style, gap: +x.gap };
         persist();
@@ -4260,6 +4288,30 @@ ${'</scr'+'ipt>'}</body></html>`;
       persist();
       draw();
       msg('已新增一筆旅途花費');
+    },
+    nudge: (idx, dir) => {
+      const list = items(day);
+      const pos = list.indexOf(b.items[idx]);
+      const other = list[pos + dir];
+      if (!other) return;
+      const a = b.items[idx];
+      const tmp = a.start; a.start = other.start; other.start = tmp;
+      const tmpE = a.end; a.end = other.end; other.end = tmpE;
+      persist(); draw();
+    },
+    quickAdd: e => {
+      e.preventDefault();
+      const f = e.target;
+      const title = f.title.value.trim();
+      if (!title) return false;
+      b.items.push({ id: uid(), day, start: f.time.value.trim(), end: '', type: '景點', title, place: title, note: '', lock: false });
+      persist(); draw();
+      return false;
+    },
+    bookOpt: key => {
+      b.bookCfg = b.bookCfg || { notes: true, place: true, quickref: true };
+      b.bookCfg[key] = !b.bookCfg[key];
+      persist(); draw();
     },
     publishBook: () => {
       if (!T) return;
