@@ -2793,6 +2793,98 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
   }
 
+
+  /* === One-click publish: standalone reader HTML from book data === */
+  function publishHTML(t) {
+    const snap = shareSnapshot(t);
+    const b = snap.body;
+    const data = JSON.stringify(snap).replace(/</g, '\\u003c');
+    const color = ink(b);
+    const title = esc(b.name);
+    return `<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>${title} · TRAVEL FRAGMENTS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='${encodeURIComponent(color)}'/%3E%3Cpath d='M8 44 L26 24 L36 34 L44 26 L56 44 Z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--c:${color};--bg:#faf9f6;--card:#fff;--ink:#1b2536;--muted:#687386;--line:#e6e3db}
+@media(prefers-color-scheme:dark){:root{--bg:#10182b;--card:#19243c;--ink:#e8eefc;--muted:#9db0d4;--line:#293b63}}
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.back{color:var(--c);text-decoration:none;font-weight:600}
+h1{font-size:clamp(30px,6vw,46px);margin:18px 0 4px;letter-spacing:.04em}
+.sub{color:var(--muted)} .bar{height:5px;background:var(--c);border-radius:3px;margin:16px 0}
+.days{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.days button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600}
+.days button.on{background:var(--c);color:#fff;border-color:var(--c)}
+#map{height:380px;border-radius:14px;border:1px solid var(--line);margin:12px 0;z-index:0}
+.wx{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.wx div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px}
+.wx b{display:block;font-size:15px}.wx small{color:var(--muted)}
+.stop{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.stop time{font-weight:700;color:var(--c);min-width:92px}.stop time em{display:block;font-style:normal;color:var(--muted);font-weight:400;font-size:12px}
+.stop h3{margin:0 0 4px;font-size:16px}.stop p{margin:0;color:var(--muted);font-size:13px}
+.stop a{color:var(--c);font-size:13px;text-decoration:none}
+footer{color:var(--muted);font-size:12px;margin-top:36px;text-align:center}
+</style></head><body><div class="wrap">
+<header><a class="back" href="https://moose840827.github.io/travel_fragments/">← 旅行書架</a><span class="sub">TRAVEL FRAGMENTS · VOL. ${vol(b)}</span></header>
+<h1>${title}</h1>
+<div class="sub" id="meta"></div><div class="bar"></div>
+<div class="wx" id="wx"></div>
+<div class="days" id="days"></div>
+<div id="map"></div>
+<main id="list"></main>
+<footer>${title} · 隨行手冊 · 資料快照 ${new Date().toLocaleDateString('sv-SE')}</footer>
+</div>
+${'<scr'+'ipt src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></scr'+'ipt>'}
+${'<scr'+'ipt>'}
+const SNAP=${data};const B=SNAP.body;let day=0,map=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dstr=i=>{const d=new Date(B.start+'T00:00:00');d.setDate(d.getDate()+i);return d.toISOString().slice(0,10)};
+$('meta').textContent=B.start+' 起 · '+B.days+' 天 · '+(B.country||'');
+function render(){
+  $('days').innerHTML=Array.from({length:B.days},(_,i)=>'<button class="'+(i===day?'on':'')+'" onclick="day='+i+';render()">DAY '+(i+1)+' '+dstr(i).slice(5).replace('-','/')+'</button>').join('');
+  const a=B.items.filter(x=>x.day===day).sort((x,y)=>(x.start||'').localeCompare(y.start||''));
+  $('list').innerHTML=a.map(v=>'<article class="stop"><time>'+esc(v.start||'待定')+'<em>'+esc(v.end||'')+'</em></time><div><h3>'+esc(v.title)+'</h3><p>'+esc(v.note||'')+'</p>'+(v.place?'<a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.place)+'">'+esc(v.place)+' ↗</a>':'')+'</div></article>').join('')||'<p>這天還沒安排活動。</p>';
+  drawMap(a);
+}
+async function coords(place){
+  const cache=JSON.parse(localStorage.getItem('tf_geocode')||'{}');
+  if(cache[place])return cache[place];
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(place+' '+(B.country||'')));const j=await r.json();
+  if(j&&j[0]){const c=[+j[0].lat,+j[0].lon];cache[place]=c;localStorage.setItem('tf_geocode',JSON.stringify(cache));return c}}catch(e){}
+  return null;
+}
+async function drawMap(a){
+  if(!window.L)return;
+  const pts=[];
+  for(const v of a){const c=await coords(v.place||v.title);if(c)pts.push({v,c})}
+  if(map){map.remove();map=null}
+  if(!pts.length){$('map').style.display='none';return}
+  $('map').style.display='block';
+  map=L.map('map',{scrollWheelZoom:false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+  const ll=pts.map(x=>x.c);
+  L.polyline(ll,{color:'${color}',weight:3,opacity:.75,dashArray:'6 6'}).addTo(map);
+  pts.forEach(({v,c},i)=>L.circleMarker(c,{radius:9,color:'#fff',weight:2,fillColor:'${color}',fillOpacity:1}).addTo(map).bindPopup('<b>'+(i+1)+'. '+esc(v.title)+'</b><br>'+esc(v.start||'')+' '+esc(v.place||'')));
+  map.fitBounds(L.latLngBounds(ll),{padding:[36,36],maxZoom:14});
+}
+async function weather(){
+  const first=(B.items[0]||{}).place;const c=first&&await coords(first);if(!c)return;
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+c[0]+'&longitude='+c[1]+'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone='+encodeURIComponent(B.zone||'Asia/Taipei')+'&forecast_days=16');
+  const d=(await r.json()).daily;const trip=Array.from({length:B.days},(_,i)=>dstr(i));
+  const rows=d.time.map((t,i)=>({t,i})).filter(x=>trip.includes(x.t));
+  const show=rows.length?rows:d.time.slice(0,5).map((t,i)=>({t,i}));
+  $('wx').innerHTML=show.map(({t,i})=>'<div><small>'+t.slice(5).replace('-','/')+'</small><b>'+Math.round(d.temperature_2m_min[i])+'–'+Math.round(d.temperature_2m_max[i])+'°C</b><small>降雨 '+(d.precipitation_probability_max[i]??'—')+'%</small></div>').join('');
+  }catch(e){}
+}
+render();weather();
+${'</scr'+'ipt>'}</body></html>`;
+  }
+
   function membersModal(tripIdx) {
     const t = Number.isInteger(tripIdx) ? me.trips[tripIdx] : T;
     if (!t) return;
@@ -2965,6 +3057,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div><small>${span(b)}　/　${b.days} DAYS　·　VOL. ${vol(b)}　·　${esc(countryOf(b))}</small><h1>${esc(b.name)}</h1></div>
       <div class="commands">
         ${webAction(T, '開啟網頁版', 'border')}
+        ${action('發佈獨立手冊', 'TF.publishBook()', 'ExternalLink', 'border')}
         ${action(shareLabel, 'TF.membersModal()', 'Users', 'border')}
         ${canEdit() ? action('匯入', 'TF.importUI()', 'FileInput', 'border') + action('新增行程', 'TF.edit(-1)', 'Plus', 'primary') : ''}
         ${action('旅行選單', 'TF.more()', 'Ellipsis', 'border iconOnly')}
@@ -4080,6 +4173,17 @@ svg.leaflet-image-layer.leaflet-interactive path {
       persist();
       draw();
       msg('已新增一筆旅途花費');
+    },
+    publishBook: () => {
+      if (!T) return;
+      const html = publishHTML(T);
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${T.body.name}_隨行手冊.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      msg('獨立手冊已下載，可直接上傳 GitHub Pages');
     },
     makeShareLink: async idx => {
       const t = me.trips[idx];
