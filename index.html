@@ -2205,6 +2205,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
     body.showFilters .placeFilterBar { display: flex; }
     .placeSearch { flex: 1 1 auto; }
   }
+
+  /* Filter panel: wrapped grid, never overflow */
+  @media (max-width: 680px) {
+    body.showFilters nav.filter { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+    body.showFilters nav.filter .shelfModes { flex-wrap: wrap; flex: 1 1 100%; gap: 8px; }
+    body.showFilters .placeFilterBar { flex-wrap: wrap; }
+    body.showFilters .placePills { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; flex: 1 1 100%; }
+    body.showFilters .placeSearch { flex: 1 1 100%; }
+    .filterToggle.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+  }
 </style>
 </head>
 <body>
@@ -2783,7 +2793,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <button type="button" class="${!archive ? 'active' : ''}" onclick="TF.setArchive(false)">我的收藏 <i>${totalBooks}</i></button>
         <button type="button" class="${archive ? 'active' : ''}" onclick="TF.setArchive(true)">已封存 <i>${archivedBooks}</i></button>
       </div>
-      <button type="button" class="filterToggle" onclick="TF.toggleFilters()">篩選 ▾</button>
+      <button type="button" class="filterToggle ${document.body.classList.contains('showFilters') ? 'on' : ''}" onclick="TF.toggleFilters()">篩選 ▾</button>
       <div class="shelfModes" aria-label="季節篩選與示範切換">
         ${seasons.map(s => `<button type="button" class="${seasonFilter === s ? 'on' : ''}" onclick="TF.setSeason('${s}')">${s}<em>${seasonCount(s)}</em></button>`).join('')}
 
@@ -4321,7 +4331,7 @@ ${'</scr'+'ipt>'}</body></html>`;
       persist(); draw();
       return false;
     },
-    toggleFilters: () => { document.body.classList.toggle('showFilters'); },
+    toggleFilters: () => { const on = document.body.classList.toggle('showFilters'); document.querySelector('.filterToggle')?.classList.toggle('on', on); },
     dismissBackup: () => { try { localStorage.setItem('tf_backup_dismiss', String(Date.now())); } catch {} draw(); },
     bookOpt: key => {
       b.bookCfg = b.bookCfg || { notes: true, place: true, quickref: true };
