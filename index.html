@@ -773,7 +773,7 @@
     flex: none;
   }
   .days b { letter-spacing: .07em; font: 700 11.5px/1.7 Arial, sans-serif; display: block; }
-  .days .primary { border-color: var(--blue); }
+  .days .primary { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 3px 10px rgba(0, 79, 240, .18); }
 
   .reading article {
     grid-template-columns: 92px minmax(0, 1fr) auto;
@@ -1337,7 +1337,13 @@
   /* Published web edition per book: editing stays here, reading/travel use opens the book's own site.
      WEB_EDITIONS covers books saved before webUrl existed in local data. */
   const WEB_EDITIONS = { 'first-kyushu': 'https://moose840827.github.io/kyushu_winter/' };
-  const webEditionOf = trip => (trip && trip.body && trip.body.webUrl) || WEB_EDITIONS[trip && trip.id] || '';
+  const webEditionOf = trip => {
+    if (!trip || !trip.body) return '';
+    if (trip.body.webUrl) return trip.body.webUrl;
+    if (WEB_EDITIONS[trip.id]) return WEB_EDITIONS[trip.id];
+    if (Number(trip.body.vol) === 3 && String(trip.body.name || '').includes('九州')) return WEB_EDITIONS['first-kyushu'];
+    return '';
+  };
   const webAction = (trip, label, cls = '') => {
     const url = webEditionOf(trip);
     return url ? `<a class="action webBtn ${cls}" href="${esc(url)}" title="${esc(label)}" aria-label="${esc(label)}">${art.ExternalLink}<span>${esc(label)}</span></a>` : '';
