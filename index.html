@@ -3263,8 +3263,12 @@ ${'</scr'+'ipt>'}</body></html>`;
         h += `<details><summary>阿蘇天候備案</summary>${b.alt.map(a => `<p>${esc(a.start + ' ' + a.title)}</p>`).join('')}</details>`;
       }
     } else if (tab === '預約') {
-      const reserved = b.items.filter(v => v.type !== '景點' || v.lock).sort((a, c) => a.day - c.day || (a.start || '').localeCompare(c.start || ''));
-      h += '<h2>預約與交通</h2>' + (reserved.map(v => `<article><time>D${v.day + 1}<em>${esc(v.start || '待定')}</em></time><div><h3>${esc(v.title)}</h3><p>${esc(v.note)}</p></div>${canEdit() ? action('編輯', 'TF.edit(' + b.items.indexOf(v) + ')', 'Pencil', 'iconOnly') : ''}</article>`).join('') || '<p>目前沒有已標記的預約或交通項目。</p>');
+      const byTime = (a, c) => a.day - c.day || (a.start || '').localeCompare(c.start || '');
+      const reserved = b.items.filter(v => ['預約', '交通', '住宿'].includes(v.type)).sort(byTime);
+      const lockedOther = b.items.filter(v => v.lock && !['預約', '交通', '住宿'].includes(v.type)).sort(byTime);
+      const row = v => `<article><time>D${v.day + 1}<em>${esc(v.start || '待定')}</em></time><div><h3>${esc(v.title)}</h3><p>${esc(v.note)}</p></div>${canEdit() ? action('編輯', 'TF.edit(' + b.items.indexOf(v) + ')', 'Pencil', 'iconOnly') : ''}</article>`;
+      h += '<h2>預約與交通</h2>' + (reserved.map(row).join('') || '<p>尚無預約／交通／住宿項目。在行程把項目型別改成預約，就會出現在這裡。</p>');
+      if (lockedOther.length) h += '<h2>其他已鎖定</h2>' + lockedOther.map(row).join('');
       h += '<h2>行前清單</h2>' + b.tasks.map((t, i) => `<label class="check"><input type="checkbox" ${t.done ? 'checked' : ''} ${canEdit() ? '' : 'disabled'} onchange="TF.toggleTask(${i},this.checked)"> ${esc(t.title)}</label>`).join('');
       if (canEdit()) h += `<div style="margin-top:14px">${btn('＋ 新增待辦', 'TF.task()', 'border')}</div>`;
     } else if (tab === '記帳') {
