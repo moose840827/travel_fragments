@@ -13,5 +13,5 @@ for(const c of ['#E52B32','#E9A900','#004ff0','#206753']){
   const mist=mix(c,.12,'#faf9f6'),t=ctx.tc(c);
   assert(ctx.cr(t,mist)>=4.5,c+' deep '+t+' on mist '+mist+' = '+ctx.cr(t,mist));
 }
-assert(fs.readFileSync('sw.js','utf8').includes('tf-v100-core-1'));
+assert(fs.readFileSync('sw.js','utf8').includes('tf-v101-core-1'));
 console.log('V100 tint-surface title colour PASS');
