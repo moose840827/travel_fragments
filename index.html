@@ -3975,14 +3975,16 @@ ${'</scr'+'ipt>'}</body></html>`;
     pop(
       update ? '旅行設定' : '建立新旅行',
       field('旅行名稱', 'name', v.name || '', 'text', 'required maxlength="60" placeholder="例如：京都秋日散步"') +
-      `<div class="pair">${field('出發日期', 'start', v.start || new Date().toLocaleDateString('sv-SE'), 'date', 'required')}${field('天數', 'days', v.days || 4, 'number', 'required min="1" max="366"')}</div>` +
+      `<div class="pair">${field('出發日期', 'start', v.start || new Date().toLocaleDateString('sv-SE'), 'date', 'required')}${field('結束日期（天數自動計算）', 'end', v.start ? new Date(Date.parse(v.start) + ((v.days || 4) - 1) * 86400000).toISOString().slice(0, 10) : new Date(Date.now() + 3 * 86400000).toLocaleDateString('sv-SE'), 'date', 'required')}</div>` +
       `<div class="pair">${opts('五大洲', 'continent', CONTINENTS, Math.max(0, CONTINENTS.indexOf(curContinent)))}${field('國家（自動加入足跡地圖）', 'country', curCountry, 'text', 'list="countrySuggestions" placeholder="例如：日本、法國、澳洲"')}</div>` +
       `<datalist id="countrySuggestions">${Object.keys(COUNTRY_DB).map(c => `<option value="${esc(c)}">`).join('')}</datalist>` +
       opts('抵達地時區', 'zone', zones, Math.max(0, zones.indexOf(v.zone || me.prefs.zone || 'Asia/Taipei'))) +
       field('網頁版網址（選填）', 'webUrl', v.webUrl || (update ? webEditionOf(T) : ''), 'url', 'placeholder="https://…（這本書的獨立網頁）"') +
       `<p style="font-size:12.5px">系統會依出發月份自動鎖定四季書腰高度，並將國家標記於足跡地圖。</p>`,
       x => {
-        x.days = +x.days;
+        x.days = Math.round((Date.parse(x.end) - Date.parse(x.start)) / 86400000) + 1;
+        if (!(x.days >= 1)) return msg('結束日期不能早於出發日期');
+        delete x.end;
         x.zone = zones[x.zone];
         x.continent = CONTINENTS[x.continent];
         x.country = (x.country || '').trim();
@@ -4322,6 +4324,7 @@ ${'</scr'+'ipt>'}</body></html>`;
       if (!me.trips.some(t => Number(t.body.vol) === cb.body.vol)) { me.trips.push(cb); changed = true; }
     });
     const busan = me.trips.find(t => Number(t.body.vol) === 4);
+    if (busan && !busan.body.busanDateSet) { busan.body.start = '2027-05-14'; busan.body.days = 6; busan.body.busanDateSet = true; changed = true; }
     if (busan && !busan.body.busanCleared) {
       busan.body.items = []; busan.body.tasks = []; busan.body.busanCleared = true; changed = true;
     }
@@ -4351,7 +4354,7 @@ ${'</scr'+'ipt>'}</body></html>`;
         ],
         share: { mode: 'private', token: 'busan04-p9w1' },
         body: {
-          vol: 4, name: '釜山春旅', continent: '亞洲', country: '韓國', start: '2027-04-02', days: 5, zone: 'Asia/Seoul', color: 1, ink: '#206753',
+          vol: 4, name: '釜山春旅', continent: '亞洲', country: '韓國', start: '2027-05-14', days: 6, zone: 'Asia/Seoul', color: 1, ink: '#206753',
           items: [],
           tasks: []
         }
