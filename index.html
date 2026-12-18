@@ -2249,6 +2249,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   .moveBtns button { min-height: 36px; min-width: 36px; font-size: 15px; }
   .stopCard select { font-size: 13px; padding: 6px 4px; max-width: 64px; }
+
+html[data-theme="dark"] .brand, html[data-theme="dark"] .brand b { color: #eef2fb; }
+html[data-theme="dark"] .toolCard, html[data-theme="dark"] .filterRow button { background: #16213c; color: #eef2fb; border-color: #2a3a5f; }
+html[data-theme="dark"] .toolCard small { color: #9db1d8; }
+
+html[data-theme="dark"] .filter button { background: #16213c; color: #eef2fb; border-color: #2a3a5f; }
 </style>
 </head>
 <body>
@@ -2814,7 +2820,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <span><b>${totalBooks}</b>冊收藏</span>
           <span><b>${totalDays}</b>天旅程</span>
           <span><b>${totalItems}</b>筆行程</span>
-          ${me.trips.some(isDemoTrip) ? `<span><b>${me.trips.filter(isDemoTrip).length}</b>冊示範資料</span>` : ''}
           ${isFiltering ? `<span class="filterBadge">目前符合 ${activeList.length} 冊 <button type="button" onclick="TF.clearFilters()">清除篩選</button></span>` : ''}
         </div>
       </div>
@@ -3189,8 +3194,9 @@ ${'</scr'+'ipt>'}</body></html>`;
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(tripMap);
     const latlngs = pts.map(x => x.c);
     L.polyline(latlngs, { color: ink(b), weight: 3, opacity: .75, dashArray: '6 6' }).addTo(tripMap);
+    const progDone = document.getElementById('geoProgress'); if (progDone) progDone.textContent = '';
     pts.forEach(({ v, c }, i) => {
-      L.circleMarker(c, { radius: 9, color: '#ffffff', weight: 2, fillColor: ink(b), fillOpacity: 1 })
+      L.marker(c, { icon: L.divIcon({ className: '', html: '<div style="width:26px;height:26px;border-radius:50%;background:' + ink(b) + ';color:#fff;border:2px solid #fff;display:grid;place-items:center;font:700 13px sans-serif">' + (i + 1) + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] }) })
         .addTo(tripMap)
         .bindPopup(`<b>${i + 1}. ${esc(v.title)}</b><br>${esc(v.start || '')} ${esc(v.place || '')}<br>${esc(v.note || '')}`);
     });
@@ -4107,15 +4113,15 @@ ${'</scr'+'ipt>'}</body></html>`;
 
   function more() {
     const idx = me.trips.indexOf(T);
-    pop('旅行選單', `<div class="stack">
+    pop('旅行選單', `<div class="stack"><small>產出</small>
       ${webEditionOf(T) ? btn('開啟網頁版', `window.open('${webEditionOf(T)}','_blank')`) : ''}
       ${btn('發佈獨立手冊（下載 HTML）', 'TF.publishBook()')}
       ${canEdit() ? btn('匯入行程筆記', 'TF.importUI()') : ''}
-      ${btn('記帳（次要功能）', "TF.setTab('記帳')")}
+      ${btn('記帳（次要功能）', "TF.setTab('記帳')")}<small>協作</small>
       ${canEdit() ? btn('旅行設定（名稱／日期／國家）', 'TF.tripForm(true)') : ''}
       ${btn('書脊與封面裝幀', `TF.bindForm(${idx})`) }
       ${btn('旅伴與獨立分享', `TF.membersModal(${idx})`) }
-      ${canEdit() ? btn('複製為新冊', 'TF.duplicateTrip()') : ''}
+      <small>管理</small>${canEdit() ? btn('複製為新冊', 'TF.duplicateTrip()') : ''}
       ${canEdit() ? btn(b.archived ? '移回我的收藏' : '封存此冊旅行', 'TF.toggleArchiveTrip()') : ''}
       ${btn('匯出行事曆 .ics', 'TF.ics()')}
       ${btn('下載此旅行副本 JSON', 'TF.snapshot()')}
@@ -4129,7 +4135,7 @@ ${'</scr'+'ipt>'}</body></html>`;
       field('旅行偏好（會自動帶入 AI 助理）', 'style', me.prefs.style || '', 'text', 'placeholder="例如：保留休息時間，喜歡建築與在地小店"') +
       opts('預設時區', 'zone', zones, Math.max(0, zones.indexOf(me.prefs.zone || 'Asia/Taipei'))) +
       field('換站提醒門檻（分鐘）', 'gap', me.prefs.gap ?? 15, 'number', 'min="0" max="300"') +
-      `<div class="btnRow">${btn('切換示範書架（2／12 冊）', 'TF.toggleMockShelf(me.trips.length < 6)', 'border')}${btn('重設 12 冊示範資料', 'TF.resetDemo()', 'border')}</div>`,
+      `<div class="btnRow">${btn('切換示範書架（2／12 冊）', 'TF.toggleMockShelf(me.trips.length < 6)', 'danger')}${btn('重設 12 冊示範資料', 'TF.resetDemo()', 'danger')}</div>`,
       x => {
         me.prefs = { zone: zones[x.zone], style: x.style, gap: +x.gap };
         persist();
