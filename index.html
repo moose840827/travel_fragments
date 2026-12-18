@@ -2984,7 +2984,7 @@ html[data-theme="dark"] .filter button { background: #16213c; color: #eef2fb; bo
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--c:${color};--bg:#faf9f6;--card:#fff;--ink:#1b2536;--muted:#687386;--line:#e6e3db}
-@media(prefers-color-scheme:dark){:root{--bg:#10182b;--card:#19243c;--ink:#e8eefc;--muted:#9db0d4;--line:#293b63}}
+@media(prefers-color-scheme:dark){:root{--bg:#10182b;--card:#19243c;--ink:#e8eefc;--muted:#9db0d4;--line:#293b63}}html.darkforce{--bg:#10182b;--card:#19243c;--ink:#e8eefc;--muted:#9db0d4;--line:#293b63}
 *{box-sizing:border-box}body{margin:0;font-family:"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
 .wrap{max-width:880px;margin:0 auto;padding:20px 16px 60px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -3018,18 +3018,48 @@ footer{color:var(--muted);font-size:12px;margin-top:36px;text-align:center}
 .stop .no{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
 body.quick .stop p,body.quick .stop a{display:none}
 body.quick .stop{padding:10px 14px}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px}
+.brand{font-weight:800;font-size:19px;color:var(--ink);display:flex;gap:8px;align-items:center}
+.brand i{width:30px;height:18px;background:var(--c);clip-path:polygon(0 100%,38% 18%,58% 55%,74% 30%,100% 100%);display:inline-block}
+.pillbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:600;cursor:pointer;text-decoration:none;font-size:14px}
+.datestrip{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin:12px 0;overflow-x:auto;scrollbar-width:none}
+.datestrip::-webkit-scrollbar{display:none}
+.datestrip button{flex:1 0 auto;border:0;background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer;font-weight:700;line-height:1.25}
+.datestrip button small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.datestrip button.on{background:var(--c);color:#fff}
+.dayhead{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.dayhead small{letter-spacing:.16em;color:var(--c);font-weight:800}
+.dayhead h2{margin:6px 0 4px;font-size:26px}
+.modebtns{display:flex;gap:8px;margin-top:12px}
+.modebtns button{border:0;border-radius:999px;padding:9px 22px;font-weight:700;cursor:pointer;background:var(--bg);color:var(--ink)}
+.modebtns button.on{background:var(--c);color:#fff}
+.timeline{position:relative;margin:6px 0 0 86px;border-left:2px solid var(--line);padding-left:22px}
+.tstop{position:relative;padding:12px 0}
+.tstop:before{content:'';position:absolute;left:-29px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid var(--card)}
+.tstop time{position:absolute;left:-108px;top:14px;width:72px;text-align:right;font-weight:800;color:#c2542a}
+.tstop time em{display:block;font-style:normal;color:var(--muted);font-weight:500;font-size:12px}
+.tstop h3{margin:0 0 4px;font-size:17px}
+.tstop p{margin:0;color:var(--muted);font-size:13px}
+.placepill{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:8px 6px 0 0;color:var(--c);text-decoration:none;font-size:13px;font-weight:600}
+body.quick .tstop p,body.quick .placepill{display:none}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:50}
+.bottomnav button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:13px;padding:8px 2px;border-radius:999px;cursor:pointer}
+.bottomnav button.on{background:var(--c);color:#fff}
+body{padding-bottom:76px}
 .tag{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--muted);margin-left:8px}
 
 </style></head><body><div class="wrap">
-<header><a class="back" href="https://moose840827.github.io/travel_fragments/">← 旅行書架</a><span class="sub">TRAVEL FRAGMENTS · VOL. ${vol(b)}</span></header>
+<header class="topbar"><span class="brand"><i></i>${title}</span><span style="display:flex;gap:8px"><a class="pillbtn" href="https://moose840827.github.io/travel_fragments/">← 書架</a><button class="pillbtn" onclick="document.documentElement.classList.toggle('darkforce')">深色</button></span></header>
 <section class="hero"><div class="vol">VOL. ${vol(b)} · TRAVEL FRAGMENTS</div><h1>${title}</h1><div class="sub" id="meta"></div></section>
 <div class="wx" id="wx"></div>
-<nav class="tabs" id="tabs"></nav>
+<div class="datestrip" id="days"></div>
 <div id="nowNext"></div>
-<div class="days" id="days"></div>
+<div id="dayhead"></div>
 <div id="map"></div>
 <main id="list"></main>
 <footer>${title} · 隨行手冊 · 資料快照 ${new Date().toLocaleDateString('sv-SE')}</footer>
+<nav class="bottomnav" id="tabs"></nav>
 </div>
 ${'<scr'+'ipt src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></scr'+'ipt>'}
 ${'<scr'+'ipt>'}
@@ -3040,7 +3070,7 @@ const dstr=i=>{const d=new Date(B.start+'T00:00:00');d.setDate(d.getDate()+i);re
 $('meta').textContent=B.start+' 起 · '+B.days+' 天 · '+(B.country||'');
 let tab='行程';function setTab(t){tab=t;render()}
 function render(){
-  $('tabs').innerHTML=['行程','地圖','預約'].map(t=>'<button data-t="'+t+'" class="'+(t===tab?'on':'')+'" onclick="setTab(this.dataset.t)">'+t+'</button>').join('')+'<button onclick="document.body.classList.toggle(this.dataset.q)" data-q="quick">速覽</button>';
+  $('tabs').innerHTML=[['行程','每日行程'],['地圖','景點地圖'],['預約','預約管理'],['手冊','旅行手冊']].map(x=>'<button data-t="'+x[0]+'" class="'+(x[0]===tab?'on':'')+'" onclick="setTab(this.dataset.t)">'+x[1]+'</button>').join('');
   const today=new Date().toLocaleDateString('sv-SE');
   const di=Math.round((Date.parse(today)-Date.parse(B.start))/86400000);
   if(di>=0&&di<B.days){
@@ -3050,14 +3080,17 @@ function render(){
     const nxt=a.find(x=>(x.start||'')>now);
     $('nowNext').innerHTML='<div class="nowNext"><small>NOW · DAY '+(di+1)+'</small><b>'+esc(cur?cur.title:'尚未開始')+'</b>'+(nxt?'<span>接著 '+esc(nxt.start)+' '+esc(nxt.title)+'</span>':'<span>今天行程結束</span>')+'</div>';
   } else $('nowNext').innerHTML='';
-  $('days').style.display=tab==='預約'?'none':'flex';
-  $('days').innerHTML=Array.from({length:B.days},(_,i)=>'<button class="'+(i===day?'on':'')+'" onclick="day='+i+';render()">DAY '+(i+1)+' '+dstr(i).slice(5).replace('-','/')+'</button>').join('');
+  $('days').style.display=(tab==='預約'||tab==='手冊')?'none':'flex';
+  const WD=['週日','週一','週二','週三','週四','週五','週六'];
+  $('days').innerHTML=Array.from({length:B.days},(_,i)=>{const d=new Date(B.start+'T00:00:00');d.setDate(d.getDate()+i);return '<button class="'+(i===day?'on':'')+'" onclick="day='+i+';render()">'+dstr(i).slice(5).replace('-','/')+'<small>'+WD[d.getDay()]+'</small></button>'}).join('');
+  const dayItems=B.items.filter(x=>x.day===day);
+  $('dayhead').innerHTML=tab==='行程'?'<section class="dayhead"><small>DAY '+String(day+1).padStart(2,'0')+' / '+dstr(day).slice(5).replace('-','.')+'</small><h2>'+esc((B.dayThemes&&B.dayThemes[day])||(dayItems[0]?dayItems[0].title:'自由活動'))+'</h2><div class="modebtns"><button class="'+(document.body.classList.contains('quick')?'':'on')+'" data-q="quick" onclick="document.body.classList.remove(this.dataset.q);render()">完整</button><button class="'+(document.body.classList.contains('quick')?'on':'')+'" data-q="quick" onclick="document.body.classList.add(this.dataset.q);render()">速覽</button></div></section>':'';
   let a;
   if(tab==='預約'){a=B.items.filter(x=>['預約','交通','住宿'].includes(x.type)).sort((x,y)=>x.day-y.day||(x.start||'').localeCompare(y.start||''));}
   else a=B.items.filter(x=>x.day===day).sort((x,y)=>(x.start||'').localeCompare(y.start||''));
   $('map').style.display=tab==='地圖'?'block':'none';
   $('list').style.display=tab==='地圖'?'none':'block';
-  $('list').innerHTML=a.map((v,i)=>'<article class="stop"><span class="no">'+(i+1)+'</span><time>'+esc(v.start||'待定')+'<em>'+esc(v.end||'')+'</em></time><div><h3>'+esc(v.title)+(tab==='預約'?'<span class="tag">DAY '+(v.day+1)+' '+esc(v.type)+'</span>':'')+'</h3><p>'+esc(v.note||'')+'</p>'+(v.place?'<a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.place)+'">'+esc(v.place)+' ↗</a>':'')+'</div></article>').join('')||'<p>這天還沒安排活動。</p>';
+  $('list').innerHTML=tab==='手冊'?'<section class="dayhead"><h2>旅行手冊</h2><p class="sub">A6 小冊子與列印拼版在書架編輯器的「手冊」頁產出。</p><p><a class="pillbtn" href="https://moose840827.github.io/travel_fragments/">回旅行書架產出手冊</a></p></section>':'<div class="timeline">'+(a.map(v=>'<article class="tstop"><time>'+esc(v.start||'待定')+'<em>'+esc(v.end||'')+'</em></time><h3>'+esc(v.title)+(tab==='預約'?'<span class="tag">DAY '+(v.day+1)+' '+esc(v.type)+'</span>':'')+'</h3><p>'+esc(v.note||'')+'</p>'+(v.place?'<a class="placepill" target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.place)+'">◎ '+esc(v.place)+'</a>':'')+'</article>').join('')||'<p>這天還沒安排活動。</p>')+'</div>';
   if(tab==='地圖')drawMap(a);
 }
 async function coords(place){
