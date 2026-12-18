@@ -1,0 +1,51 @@
+/* Shared local state. Retain original storage key; do not reset existing shelf. */
+(() => {
+const KEY='travel_fragments_v86_atlas', parse=(key,fallback=null)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}};
+const raw=(k)=>{try{return localStorage.getItem(k)}catch{return null}};
+const clone=x=>JSON.parse(JSON.stringify(x)), id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const currency=b=>({香港:'HKD',泰國:'THB',日本:'JPY',韓國:'KRW',台灣:'TWD',法國:'EUR',英國:'GBP',美國:'USD'}[b.country]||({1:'HKD',2:'THB',3:'JPY',4:'KRW'}[Number(b.vol)])||'TWD');
+const defaultCfg=b=>({rate:currency(b)==='JPY'?0.215:currency(b)==='TWD'?1:0,people:currency(b)==='JPY'?2:1,cur:currency(b)});
+function load(){return parse(KEY)}
+function save(me){try{localStorage.setItem(KEY,JSON.stringify(me));return true}catch(e){console.warn('Travel Fragments could not save',e);return false}}
+function trip(tripId){return load()?.trips?.find(t=>t.id===tripId)}
+function update(tripId,fn){const me=load(),t=me?.trips?.find(t=>t.id===tripId);if(!t)return null;fn(t.body,t);if(!save(me)){alert('無法儲存，請檢查瀏覽器的儲存空間。');return null}return t.body}
+function iso(b,i){return new Date(Date.parse(b.start)+i*86400000).toISOString().slice(0,10)}
+function short(b,i){let a=iso(b,i).slice(5).split('-');return +a[0]+'/'+ +a[1]}
+function fromDay(b,d){if(/^D\d+$/.test(d||''))return short(b,+d.slice(1)-1);return String(d||'行前')}
+function toDay(b,date){if(/^D\d+$/.test(date||''))return date;for(let i=0;i<b.days;i++)if(date===short(b,i)||date===iso(b,i))return 'D'+(i+1);return date==='行前'||!date?'行前':String(date)}
+function migrate(me){
+ for(const t of me.trips||[]){
+  const b=t.body;if(!b)continue;
+  b.items=Array.isArray(b.items)?b.items:[];b.tasks=Array.isArray(b.tasks)?b.tasks:[];
+  if(t.id==='first-kyushu'){
+   const canonical=globalThis.TFSeeds?.KYUSHU_ITEMS||[];
+   // stable association retains original multi-place metadata when editing or moving a row
+   for(const v of b.items){if(v.kyushuRef!=null)continue;const j=canonical.findIndex(x=>x.day===v.day&&x.title===v.title);if(j>=0){v.kyushuRef=j;v.kyushuOriginalPlace=canonical[j].place}}
+   if(!b.kyushuPlanB&&globalThis.TFSeeds?.KYUSHU_PLAN_B){b.kyushuPlanB=clone(TFSeeds.KYUSHU_PLAN_B);if(!b.alt?.length||b.alt.length===1&&String(b.alt[0].title).includes('阿蘇火山博物館'))b.alt=clone(b.kyushuPlanB)}
+  }
+  if(b.v90StorageMigrated)continue;
+  let legacy=Array.isArray(b.expenses)?b.expenses.map(x=>({...x,id:String(x.id??id())})):[], cfg=b.expCfg;
+  const pre='tf_reader:'+t.id+':';
+  const local=parse(pre+'expenses',[]);
+  const oldKy=t.id==='first-kyushu'?parse('ky26exp_list',[]):[];
+  const records=[...(Array.isArray(local)?local.map(x=>({...x,source:'reader'})):[]),...(Array.isArray(oldKy)?oldKy.map(x=>({...x,source:'kyushu'})):[])];
+  // Merge without duplicating a record; retain old storage keys for rollback.
+  records.forEach((x,i)=>{
+    const amt=Number(x.amt??x.amount), day=toDay(b,x.day??x.date);
+    if(!Number.isFinite(amt)||amt<=0)return;
+    const a={id:'v90-'+x.source+'-'+String(x.id??i),day,item:String(x.item||''),cur:x.cur||currency(b),amt,payer:x.payer||'共同'};
+    if(!legacy.some(z=>String(z.id)===a.id || z.day===a.day&&z.item===a.item&&Number(z.amt)===a.amt&&z.cur===a.cur&&String(z.payer||'共同')===a.payer))legacy.push(a)
+  });
+  b.expenses=legacy;
+  if(!cfg){cfg=defaultCfg(b);const rate=parse(pre+'rate',null),people=parse(pre+'people',null);if(rate!==null&&Number(rate)>0)cfg.rate=Number(rate);if(people!==null&&Number(people)>0)cfg.people=Number(people);if(t.id==='first-kyushu'){const r=Number(raw('ky26exp_rate')),n=Number(raw('ky26exp_people'));if(r>0)cfg.rate=r;if(n>0)cfg.people=n}}
+  const expected=currency(b);if(cfg.cur&&cfg.cur!==expected&&!legacy.some(x=>x.cur===cfg.cur)){const priorRate=parse(pre+'rate',null);cfg={...cfg,cur:expected,rate:Number(priorRate)>0?Number(priorRate):(cfg.rate===0.215?defaultCfg(b).rate:cfg.rate)}}
+  b.expCfg={...defaultCfg(b),...cfg};
+  b.tasks.forEach((x,i)=>{const old=parse(pre+'task:'+i,null);if(typeof old==='boolean')x.done=old});
+  b.v90StorageMigrated=true;
+ }
+ return me
+}
+function expenseList(b){return (b.expenses||[]).map(x=>({id:String(x.id),date:fromDay(b,x.day),item:x.item,cur:x.cur,amount:+x.amt,amt:+x.amt,payer:x.payer||'共同'}))}
+function saveExpenses(tripId,list){return update(tripId,b=>{b.expenses=list.map(x=>({id:String(x.id||id()),day:toDay(b,x.day??x.date),item:String(x.item||''),cur:String(x.cur||currency(b)),amt:Number(x.amount??x.amt),payer:String(x.payer||'共同')}))})}
+window.TFState={KEY,load,save,trip,update,migrate,currency,defaultCfg,expenseList,saveExpenses,id,iso,short,fromDay,toDay,clone};
+})();

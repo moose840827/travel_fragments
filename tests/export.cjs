@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
+const p='.',root='https://example.test/travel_fragments/';
+const c=vm.createContext({URL,location:new URL(root),document:{currentScript:{src:root+'core/loader.js'}},navigator:{},console,fetch:async url=>{const rel=new URL(url).pathname.replace('/travel_fragments/','');return{ok:true,text:async()=>fs.readFileSync(path.join(p,rel),'utf8')}}});
+c.window=c;vm.runInContext(fs.readFileSync(p+'/core/loader.js','utf8'),c);
+(async()=>{const data={id:'test',body:{name:'A$&<script>',start:'2027-01-01',days:1,items:[]},live:false,shelf:root};let html=await c.TFLoader.exportReader(data);
+assert(!html.includes('src="../core/'));assert(!html.includes('href="../styles/'));
+const m=html.match(/<script type="application\/json" id="trip-data">(.*?)<\/script>/s);assert(m);assert.equal(JSON.parse(m[1]).body.name,data.body.name);assert(!m[1].includes('<script>'));
+const scripts=[...html.matchAll(/<script(?: [^>]*)?>(.*?)<\/script>/gs)].filter(x=>!x[0].startsWith('<script type="application/json"'));assert.equal(scripts.length,2);scripts.forEach(x=>new vm.Script(x[1]));console.log('standalone export HTML parsed with embedded CSS, Leaflet and reader JS');
+const sw=fs.readFileSync(p+'/sw.js','utf8');const m2=sw.match(/const CORE=(\[.*?\])\.map/);const files=vm.runInNewContext(m2[1]);for(const f of files)assert(fs.existsSync(path.join(p,f)));console.log('service worker precache paths exist');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,11 @@
+.cover{height:265px;background:linear-gradient(108deg,#faf9f6 0%,#faf9f6 29%,color-mix(in srgb,var(--trip-color) 12%,#faf9f6) 65%,color-mix(in srgb,var(--trip-color) 28%,#faf9f6) 100%);isolation:isolate}
+.cover .title{max-width:90%;z-index:2}.cover .title h1{color:#172b56;overflow-wrap:anywhere}.cover .title small,.cover .title #date{color:#172b56}
+.cover .coverart{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.cover .coverart:before{content:"";position:absolute;width:47%;height:180%;right:-5%;top:-45%;background:var(--trip-color);transform:rotate(-29deg);opacity:.9;clip-path:polygon(10% 0,100% 0,100% 100%,0% 100%)}
+.cover .coverart:after{content:"";position:absolute;width:32%;height:160%;right:2%;bottom:-110%;background:color-mix(in srgb,var(--trip-color) 62%,#172b56);transform:rotate(45deg);opacity:.9}
+.cover .orb{position:absolute;width:110px;height:110px;border-radius:50%;background:#e8734b;right:16%;top:13%;opacity:.88}.cover .series-no{background:var(--trip-color);color:white}
+.reader-empty{padding:24px 4px}.reader-empty p{margin:5px 0 14px}.reader-empty a{display:inline-flex}.reader-guides{margin:15px 0 0;padding-left:20px}.reader-guides li{margin-bottom:12px}
+.reader-guides p{font-size:14px}.maphead .maptools{flex-wrap:wrap}.mapcard input{width:100%;min-width:0}.searchwrap label{display:block;margin-bottom:10px}.searchwrap input{display:block;margin-top:8px}.quickmode .mapjump{display:none}
+#routemap{background:color-mix(in srgb,var(--blue) 12%,#faf9f6)}.printrow{overflow-wrap:anywhere}.bk-row>div:nth-child(2){overflow-wrap:anywhere}
+html[data-theme=dark] .cover{background:linear-gradient(108deg,#10182b 0%,#10182b 30%,color-mix(in srgb,var(--trip-color) 45%,#10182b) 100%)}html[data-theme=dark] .cover .title h1,html[data-theme=dark] .cover .title small,html[data-theme=dark] .cover .title #date{color:#edf2fc}
+@media(max-width:700px){.cover .coverart:before{right:-18%;opacity:.6}.cover .orb{width:55px;height:55px;right:7%;top:15%}.title{left:5%}.cover .title #date{font-size:12px;flex-wrap:wrap;gap:4px}.tabs{overflow-x:auto}.tabs button{min-width:46px}.bk-row{flex-wrap:wrap}.bk-row .bk-pill{margin-left:0}}
