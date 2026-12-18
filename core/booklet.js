@@ -1255,31 +1255,27 @@ const designs={
   art:`<path d="M15 315 94 249 126 258 191 202 250 220 318 164 376 282" fill="none" stroke="#fff" stroke-width="5"/>
   <path d="M26 337H57V295H72V337H89V278H107V326H121V256H140V326H151V284H169V325H185V240H202V222H207V240H220V331H236V270H252V334H266V290H283V335H299V256H318V332H331V302H350V339H393L405 354 17 354Z" fill="#fff"/>
   <path d="M128 407 164 404 156 370 184 376 192 404 221 401 232 366 254 394 270 401 302 400 281 415 154 420Z" fill="#fff"/>
-  <path d="M216 362V407M70 382 139 379M280 376 392 372M93 438 180 432 241 439 371 417M123 454 228 466 347 435" fill="none" stroke="#fff" stroke-width="5"/>`,
-  emblem:`<path d="M0 52 38 27 68 34 118 0 155 23 184 16 210 35 240 52 181 42 157 32 119 17 70 43Z"/><path d="M52 56H91L101 38 117 56H132L144 27 165 56H190L174 66H72Z"/>`},
+  <path d="M216 362V407M70 382 139 379M280 376 392 372M93 438 180 432 241 439 371 417M123 454 228 466 347 435" fill="none" stroke="#fff" stroke-width="5"/>`},
  bangkok:{title:'曼谷',subtitle:'海',english:'BANGKOK',route:'曼谷・沙美島',polygon:'35,214 318,144 389,289 408,377 305,543 100,451 13,311',
   art:`<path d="M14 329 70 284 116 307 178 238 246 263 309 216 391 310" fill="none" stroke="#fff" stroke-width="5"/>
   <path d="M160 348H174V327H183V309H192V287H201V264H208V246H214V221H219V200H224V224H229V249H235V265H243V288H252V309H262V328H270V348H286V363H146V348ZM91 352H102V333H110V314H117V299H124V285H130V299H136V314H143V333H151V352H160V363H82V352ZM280 352H289V333H296V314H303V299H310V285H316V299H322V314H329V333H337V352H346V363H271V352Z" fill="#fff"/>
   <path d="M195 312H249M189 329H256M182 347H264M202 290H242M210 267H234" stroke="currentColor" stroke-width="4"/>
   <path d="M29 380 152 390 252 376 396 366M63 430 158 421 231 431 366 399M102 450 196 459 350 421" fill="none" stroke="#fff" stroke-width="5"/>
-  <path d="M132 401H260L287 391 271 410 163 418 139 413Z" fill="#fff"/><path d="M250 400 280 382M199 400V380L241 400M139 403 113 386" fill="none" stroke="#fff" stroke-width="4"/>`,
-  emblem:`<path d="M107 40H116V26H121V15H126V0H131V15H136V26H141V40H150V52H98V40ZM67 42H76V26H83V17H89V26H96V42H106V54H61V42ZM147 42H156V26H163V17H169V26H176V42H185V54H141V42Z"/><path d="M6 65 62 58 121 64 176 57 234 65 175 72 121 68 62 73Z"/>`},
+  <path d="M132 401H260L287 391 271 410 163 418 139 413Z" fill="#fff"/><path d="M250 400 280 382M199 400V380L241 400M139 403 113 386" fill="none" stroke="#fff" stroke-width="4"/>`},
  kyushu:{title:'九州',subtitle:'冬',english:'KYUSHU',route:'福岡・熊本・阿蘇・高千穗',polygon:'36,214 314,144 405,364 305,543 101,452 13,311',
   art:`<path d="M13 312 123 264 164 265 242 210 268 214 282 208 360 250 380 259" fill="none" stroke="#fff" stroke-width="5"/>
   <path d="M164 265 242 210 268 214 282 208 359 250 290 224 295 248 277 231 244 263 254 232 205 260 220 242Z" fill="#fff"/>
   <path d="M42 368 95 346 108 328 145 306 221 288 318 288 352 304 381 308M95 346 121 340 188 368 292 363 349 343 405 363M99 451 179 413 262 403 298 404 405 365" stroke="#fff" stroke-width="6" fill="none"/>
-  <path d="M201 342 225 331 266 325 304 328 323 335 315 342 285 352 251 351 211 348Z" fill="#fff"/>`,
-  emblem:`<path d="M0 50 80 25 120 7 154 24 240 50 176 39 128 28 93 42Z"/>`},
+  <path d="M201 342 225 331 266 325 304 328 323 335 315 342 285 352 251 351 211 348Z" fill="#fff"/>`},
  busan:{title:'釜山',subtitle:'春',english:'BUSAN',route:'韓國・釜山',polygon:'34,214 317,144 395,310 406,378 305,543 101,452 13,311',
   art:`<path d="M15 309 81 266 123 277 169 236 230 269 304 212 382 290" fill="none" stroke="#fff" stroke-width="5"/>
   <path d="M46 313 65 296 84 310V341H46ZM87 292 105 275 124 289V341H87ZM127 311 145 296 163 309V341H127ZM167 284 190 265 212 281V341H167ZM216 309 235 293 255 303V341H216ZM263 288 282 271 301 285V341H263ZM308 305 326 289 345 305V341H308Z" fill="#fff"/>
   <path d="M26 376H393M80 368V319H87V410M295 368V301H302V410M83 324Q191 393 298 306M83 325 27 368M298 306 393 368M117 343V376M155 355V376M193 358V376M231 348V376M269 330V376" fill="none" stroke="#fff" stroke-width="5"/>
-  <path d="M96 435 158 421 214 432 280 412 354 404M129 462 215 469 330 434M29 390H74M308 391H391" fill="none" stroke="#fff" stroke-width="5"/>`,
-  emblem:`<path d="M12 48H228V53H12ZM43 15H49V60H43ZM185 9H191V60H185Z"/><path d="M46 18Q116 68 188 12M46 18 12 48M188 12 228 48M75 34V48M105 42V48M136 42V48M163 33V48" fill="none" stroke="currentColor" stroke-width="4"/><path d="M13 67 83 60 122 65 172 58 227 65 172 71 122 71 83 68Z"/>`},
+  <path d="M96 435 158 421 214 432 280 412 354 404M129 462 215 469 330 434M29 390H74M308 391H391" fill="none" stroke="#fff" stroke-width="5"/>`},
  generic:{title:'',subtitle:'旅',english:'TRAVEL',route:'',polygon:'34,214 318,144 396,328 405,377 305,543 101,452 13,311',
-  art:`<path d="M25 345 110 247 154 299 240 219 373 318 400 363M67 396 175 365 218 390 391 358M106 453 241 434 363 408" fill="none" stroke="#fff" stroke-width="8"/><circle cx="307" cy="239" r="19" fill="#fff"/>`,
-  emblem:`<path d="M0 55 95 10 132 35 172 4 240 55 174 25 131 55 95 29Z"/>`}
+  art:`<path d="M25 345 110 247 154 299 240 219 373 318 400 363M67 396 175 365 218 390 391 358M106 453 241 434 363 408" fill="none" stroke="#fff" stroke-width="8"/><circle cx="307" cy="239" r="19" fill="#fff"/>`}
 };
+const LOGO_POINTS='2,24 27,12 40,2 53,11 78,24 56,19 42,12 31,19';
 function urlFor(shelf,id){
  try{const u=new URL(shelf);if(u.protocol!=='https:'||u.username||u.password||/^(localhost|127\.|\[::1\]|0\.0\.0\.0)/i.test(u.hostname)||!id)return '';
  const p=new URL('reader/index.html',u.href);p.search='';p.hash='';p.searchParams.set('trip',String(id));return p.href;
@@ -1305,10 +1301,11 @@ function markup(data,back=false){
  const title=a.title||Array.from(b.name||'旅行').slice(0,8).join(''),vol=String(data.vol||'01').slice(0,5),start=data.date(0),end=data.date(Math.max(0,data.days-1));
  const date=start.replaceAll('-','.')+'–'+(start.slice(0,4)===end.slice(0,4)?end.slice(5):end).replaceAll('-','.');
  const route=a.route||b.country||b.name||'旅行手冊',sub=Array.from((a.title||'旅行')+'・'+a.subtitle);
+ const month=Number(String(start).slice(5,7))||12,cutPct=month>=3&&month<=5?.125:month>=6&&month<=8?.375:month>=9&&month<=11?.625:.875,gapY=Math.round(592*cutPct-8.5),gapY2=gapY+17;
  const custom=/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(b.customCover||'')?b.customCover:'';
  let interior;
  if(back){
-  interior=`<g fill="${ink}"><path d="M407 0H420V509H407ZM407 526H420V592H407Z"/><g transform="translate(90 282)" color="${ink}">${a.emblem}</g></g>
+  interior=`<g fill="${ink}"><path d="M407 0H420V${gapY}H407ZM407 ${gapY2}H420V592H407Z"/></g><g transform="translate(90 282) scale(3)" color="${ink}"><polygon points="${LOGO_POINTS}" fill="currentColor"/></g>
   <g font-family="${LATIN}" font-weight="800" fill="#191919" font-size="24" letter-spacing="9"><text x="37" y="68">TRAVEL</text><text x="37" y="98">FRAGMENTS</text></g>
   ${word('旅 行 切 片',37,128,20,'letter-spacing="3"')}<rect x="37" y="143" width="65" height="5" fill="#191919"/>
   ${qrArt(data.readerURL)}<text x="309" y="549" text-anchor="middle" font-family="${LATIN}" font-weight="800" font-size="15" letter-spacing="5" fill="#191919">TRIP WEB</text>`;
@@ -1317,7 +1314,7 @@ function markup(data,back=false){
   const heading=word(title,24,183,sz,'letter-spacing="'+(n<=2?-8:0)+'" stroke="#191919" stroke-width="'+(n<=2?2.8:.8)+'" paint-order="stroke"');
   const stamp=custom?'<defs><clipPath id="tf-custom-cover"><polygon points="'+a.polygon+'"/></clipPath></defs><image href="'+E(custom)+'" x="8" y="140" width="402" height="405" preserveAspectRatio="xMidYMid slice" clip-path="url(#tf-custom-cover)"/>':'<g color="'+ink+'">'+a.art+'</g>';
   const labelSize=a.english.length>8?22:27;
-  interior=`<path d="M0 0H13V509H0ZM0 526H13V592H0Z" fill="${ink}"/>
+  interior=`<path d="M0 0H13V${gapY}H0ZM0 ${gapY2}H13V592H0Z" fill="${ink}"/>
   <path d="M346 47V196" stroke="#191919" stroke-width="2"/>
   ${sub.map((s,i)=>word(s,376,76+i*36,30,'text-anchor="middle"')).join('')}
   <polygon points="${a.polygon}" fill="${ink}"/>${stamp}${heading}
@@ -1333,7 +1330,7 @@ function markup(data,back=false){
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 592" class="tf-print-cover" width="100%" height="100%" role="img" aria-label="'+E((b.name||title)+(back?' 封底':' 封面'))+'"><rect width="420" height="592" fill="#fff"/>'+interior+'</svg>';
 }
-window.TFBookCover={markup,urlFor,qrMatrix,designs};
+window.TFBookCover={markup,urlFor,qrMatrix,designs,logoPoints:LOGO_POINTS};
 })();
 
 /* Dynamic reading edition and A4 landscape saddle-stitch imposition. Loaded only on demand. */
