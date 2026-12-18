@@ -30,7 +30,7 @@
   --tf-radius-hero:22px;
   --tf-radius-hero-mobile:16px;
   --tf-radius-card:18px;
-  --tf-radius-code:9px; /* declaration; computed currently 999px, see token registry TBD */
+  --tf-radius-code:999px; /* cascade confirmed V106: later .codechip rule overrides 9px declaration; final TBD */
   --tf-radius-vol:0px;
   --tf-timeline-time-width:78px;
   --tf-timeline-time-width-mobile:72px;

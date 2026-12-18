@@ -11,4 +11,9 @@ const css=['styles/reader.css','styles/reader-v95.css','styles/reader-generic.cs
 assert(!/\*\s*\{[^}]*word-break:\s*break-all/.test(css),'no global break-all');
 assert(css.includes('tabular-nums'),'tabular time');
 assert(/\.entry\{display:grid;grid-template-columns:78px/.test(css),'timeline column');
-console.log('V105 visual foundation tokens/pin/timeline PASS');
+const readerJs=fs.readFileSync('core/reader.js','utf8');
+assert(readerJs.includes('viewBox="0 0 24 24"')&&readerJs.includes('stroke-width="1.8"'),'reader icon geometry');
+assert(css.includes('.codechip,.codeedit{border-radius:999px}'),'codechip cascade 999');
+assert(css.includes('.bk-chip{padding:6px 12px;border-radius:999px'),'bk-chip');
+assert(css.includes('.bk-pill{margin-left:auto;flex:none;padding:3px 10px;border-radius:999px'),'bk-pill');
+console.log('V105/V106 visual foundation tokens/pin/timeline/components PASS');
