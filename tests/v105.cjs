@@ -3,7 +3,7 @@ const tokens=fs.readFileSync('styles/tokens.css','utf8');
 for(const k of ['--tf-font-hero','--tf-size-h2:26px','--tf-radius-capsule:999px','--tf-timeline-time-width:78px','--tf-dot-size:10px'])assert(tokens.includes(k),'token '+k);
 assert(fs.readFileSync('reader/index.html','utf8').includes('styles/tokens.css'));
 assert(fs.readFileSync('index.html','utf8').includes('styles/tokens.css'));
-assert(fs.readFileSync('sw.js','utf8').includes('tf-v108-core-1'));
+assert(fs.readFileSync('sw.js','utf8').includes('tf-v109-core-1'));
 assert(fs.readFileSync('sw.js','utf8').includes('styles/tokens.css'));
 const v95=fs.readFileSync('styles/reader-v95.css','utf8');
 assert(/\.pin\.active span\{background:var\(--tf-accent/.test(v95),'pin accent');

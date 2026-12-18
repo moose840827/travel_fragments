@@ -17,5 +17,5 @@ for(const [brand,accent,text,soft] of books){
 const src=['core/app.js','core/reader.js','styles/reader.css','styles/bookshelf.css','reader/index.html','index.html'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 assert(!/#004ff0/i.test(src.replace(/'#004ff0':\{accent/g,'')),'no kyushu old blue in UI');
 assert(!/\.entry time[^}]*#a84425/.test(src),'no orange time');
-assert(fs.readFileSync('sw.js','utf8').includes('tf-v108-core-1'));
+assert(fs.readFileSync('sw.js','utf8').includes('tf-v109-core-1'));
 console.log('V104 R2 palette/AA/no-old-color PASS');

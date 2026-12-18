@@ -3,9 +3,15 @@ const season=['WINTER','WINTER','SPRING','SPRING','SPRING','SUMMER','SUMMER','SU
 const path=['M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h3m2 0h3M8 17h3','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15','M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM14 6v2m0 3v2m0 3v2','M4 5h16v16H4zM9 5V2h6v3M8 9v8m8-8v8','M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M3 18V5m0 10h18v4M4 9h6v6m1-6h7q3 0 3 3v3','M12 22a10 10 0 1 1 0-20 10 10 0 1 1 0 20M12 7v6l4 2'];
 const icon=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path[i]+'"/></svg>';
 const button=(t,fn,on=false)=>'<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'" onclick="'+fn+'">'+t+'</button>';
-const placeLink=(v,label)=>{let place=v.place||v.title;return '<span class="placepair"><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place)+'">'+icon(4)+esc(label||place)+'</a></span>'};
+const placeLink=(v,label)=>{let place=v.place||v.title;return '<span class="placepair"><a target="_blank" rel="noopener noreferrer" aria-label="'+esc(label||place)+'（外部連結，Google 地圖）" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place)+'">'+icon(4)+esc(label||place)+'</a></span>'};
 const shelfURL=()=>{let u=new URL(payload.shelf,location.href);u.searchParams.delete('reader');u.searchParams.set('theme',document.documentElement.dataset.theme);if(b.archived)u.searchParams.set('archive','1');return u.href};
-let d=Math.max(0,Math.min(N-1,Math.round((Date.parse(dateNow())-Date.parse(b.start))/86400000))), view=new URLSearchParams(location.search).get('view')==='book'?3:0,quick=read('quick',false),mapObj=null,mapToken=0,route=[],selected=0,playing=null,bookPage=0; if(dateNow()>iso(N-1))d=0;
+/* V109: per-book UI state (date by ISO id, tab, booking filter, scroll).
+   localId already namespaces by book, so state never leaks across books. */
+const uiState=(()=>{const u=read('ui',{});return u&&typeof u==='object'?u:{}})();
+const scrollPos=(uiState.scroll&&typeof uiState.scroll==='object')?uiState.scroll:{};
+function saveUI(){uiState.date=iso(d);uiState.view=view;uiState.bookingFilter=bookingFilter;uiState.scroll=scrollPos;write('ui',uiState)}
+function initialDay(){const saved=Array.from({length:N},(_,i)=>iso(i)).indexOf(uiState.date);if(saved>=0)return saved;const t=dateNow();if(t<iso(0)||t>iso(N-1))return 0;return Math.max(0,Math.min(N-1,Math.round((Date.parse(t)-Date.parse(b.start))/86400000)))}
+let d=initialDay(), view=new URLSearchParams(location.search).get('view')==='book'?3:(Number.isInteger(uiState.view)&&uiState.view>=0&&uiState.view<=3?uiState.view:0),quick=read('quick',false),mapObj=null,mapToken=0,route=[],selected=0,playing=null,bookPage=0;
 try{let q=new URLSearchParams(location.search).get('theme');document.documentElement.dataset.theme=q==='dark'||q==='light'?q:localStorage.getItem('tf_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}
 function syncTheme(){const dark=document.documentElement.dataset.theme==='dark';const p=TFCompanion.readerPalette(palette,dark);const st=document.documentElement.style;
 st.setProperty('--tf-brand',p.brand);st.setProperty('--tf-accent',p.accent);st.setProperty('--tf-accent-fg',p.accentFg);st.setProperty('--tf-accent-text',p.text);st.setProperty('--tf-accent-soft',p.soft);st.setProperty('--tf-selected-bg',p.selectedBg);st.setProperty('--tf-selected-fg',p.selectedFg);st.setProperty('--tf-selected-indicator',p.selectedBg);st.setProperty('--tf-time',p.time);st.setProperty('--tf-dot',p.dot);st.setProperty('--tf-dot-ring',dark?p.surface:'#ffffff');st.setProperty('--tf-timeline',p.timeline);st.setProperty('--tf-now-dot',p.accent);st.setProperty('--tf-control-border',p.accent);st.setProperty('--tf-focus-ring',p.accent);
@@ -14,7 +20,7 @@ st.setProperty('--blue',p.brand);st.setProperty('--deep',p.text);st.setProperty(
 if(dark){st.setProperty('--paper',p.paper);st.setProperty('--surface',p.surface);st.setProperty('--line',p.line);st.setProperty('--ink',p.ink);st.setProperty('--muted',p.muted);st.setProperty('--hero-left',p.hero)}
 $('themebtn').setAttribute('aria-pressed',String(dark));$('themebtn').textContent=dark?'☀️ 淺色':'🌙 深色';$('shelf').href=shelfURL()}
 function toggleTheme(){let t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('tf_theme',t)}catch{}syncTheme()}
-function go(v,i=d){view=v;d=Math.max(0,Math.min(N-1,i));render();$('body').classList.remove('tf-enter');void $('body').offsetWidth;$('body').classList.add('tf-enter');window.scrollTo(0,0)}
+function go(v,i=d){scrollPos[view+':'+iso(d)]=window.scrollY;const dayChanged=Math.max(0,Math.min(N-1,i))!==d;view=v;d=Math.max(0,Math.min(N-1,i));render();saveUI();window.scrollTo(0,scrollPos[view+':'+iso(d)]||0)}
 function setQuick(v){quick=v;write('quick',v);render()}
 function codeChip(v){const key=rowKey(v),code=read('code:'+key,'');return code?'<button class="codechip" onclick="copyCode('+v._i+',this)" title="點一下複製">代號 '+esc(code)+'</button><button class="codeedit" onclick="editCode('+v._i+')" aria-label="修改預約代號">✎</button>':'<button class="codechip" onclick="editCode('+v._i+')">＋ 預約代號（只存本機）</button>'}
 function copyCode(i,btn){let v=read('code:'+rowKey(bookingTarget(i)),'');if(v)TFCompanion.copy(v,btn)}
@@ -60,8 +66,8 @@ function step(n){stopPlay();selectStop(selected+n)}
 function stopPlay(){if(playing){clearInterval(playing);playing=null}if(motionFrame){cancelAnimationFrame(motionFrame);motionFrame=0}if(motionMarker&&mapObj){mapObj.removeLayer(motionMarker);motionMarker=null}if($('playbtn'))$('playbtn').textContent='▶'}
 function animateStop(){if(selected===route.length-1){stopPlay();$('mapstatus').textContent='✓ 今日動線播放完成';return}const i=selected,j=i+1,arc=arcs[i];if(!mapObj||!arc||!window.L){selectStop(j,false,0,true);return}if(motionMarker)mapObj.removeLayer(motionMarker);motionMarker=L.marker(arc[0],{icon:L.divIcon({className:'vehicle',html:'<span>'+TFCompanion.mode(route[j])+'</span><span class="vehiclelabel">'+esc(route[j].place||route[j].title)+'</span>',iconSize:[190,42],iconAnchor:[17,21]}),zIndexOffset:1000}).addTo(mapObj);const start=performance.now();function tick(now){if(!playing||!motionMarker)return;const f=Math.min(1,(now-start)/1050),q=f*(arc.length-1),k=Math.floor(q),v=arc[k],w=arc[Math.min(k+1,arc.length-1)];motionMarker.setLatLng([v[0]+(w[0]-v[0])*(q-k),v[1]+(w[1]-v[1])*(q-k)]);if(f<1)motionFrame=requestAnimationFrame(tick);else{motionFrame=0;selectStop(j,false,0,true)}}motionFrame=requestAnimationFrame(tick)}
 function togglePlay(){if(playing){stopPlay();return}if(!route.length)return;if(selected===route.length-1)selectStop(0,false);$('playbtn').textContent='⏸';playing=setInterval(animateStop,1700);animateStop()}
-let bookingFilter='all';
-function setBookingFilter(s){if(s==='all'||Object.hasOwn(TFCompanion.statusLabels,s)){bookingFilter=s;render()}}
+let bookingFilter=uiState.bookingFilter||'all';
+function setBookingFilter(s){if(s==='all'||Object.hasOwn(TFCompanion.statusLabels,s)){bookingFilter=s;saveUI();render()}}
 function bookingView(){
  const a=bookingEntries(),counts={confirmed:0,pending:0,cancelled:0,onsite:0,record:0};
  a.forEach(x=>counts[bookingStatus(x)]++);
@@ -97,6 +103,7 @@ async function saveOffline(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=b.name+'_隨行手冊.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)
 }
 
+addEventListener('pagehide',()=>{scrollPos[view+':'+iso(d)]=window.scrollY;saveUI()});
 window.addEventListener('pageshow',e=>{if(live&&e.persisted)location.reload()});
 addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(x=>x.open=true));
 document.title=b.name+'｜隨行手冊';$('brandName').textContent=b.name;$('brandVol').textContent='TRAVEL / '+vols;$('title').textContent=b.name;$('series').textContent=vols;$('season').textContent=season;$('date').innerHTML=icon(0)+iso(0).replaceAll('-','.')+' – '+iso(N-1).replaceAll('-','.')+'　'+N+' 天'+Math.max(0,N-1)+' 夜';document.documentElement.style.setProperty('--blue',palette);document.documentElement.style.setProperty('--deep',TFCompanion.textColor(palette));document.documentElement.style.setProperty('--trip-color',palette);$('cover').style.setProperty('--trip-color',palette);if(/^data:image\/(png|jpeg|webp|svg\+xml);base64,[a-z0-9+/=]+$/i.test(b.customCover||'')){$('cover').classList.add('custom-trip-cover');$('cover').style.setProperty('--custom-cover','url("'+b.customCover+'")')}const coverImg=coverSource();if(coverImg){$('cover').classList.add('tf-illustrated');$('cover').style.setProperty('--custom-cover','url("'+coverImg+'")')}$('footLabel').textContent=live?'書架同步資料 · 本機預約代號':'獨立行程快照 · 本機預約代號與記帳';render();

@@ -93,7 +93,7 @@ function settlementText(name,list,cur,rate,people){
 async function copy(text,btn){
  try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);else throw Error();
  if(btn){let old=btn.textContent;btn.textContent='已複製 ✓';setTimeout(()=>btn.textContent=old,1500)}return true
- }catch{prompt('請複製以下內容',text);return false}
+ }catch{if(btn){let old=btn.textContent;btn.textContent='請手動複製';setTimeout(()=>btn.textContent=old,1800)}prompt('自動複製失敗，請手動複製以下內容',text);return false}
 }
 function ledger({list,cur,rate,people,dates,handlers}){
  const s=summarize(list,cur,rate,people),h=handlers;
