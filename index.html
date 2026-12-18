@@ -3084,10 +3084,6 @@ ${'</scr'+'ipt>'}</body></html>`;
             <div class="mCode">${esc(m.code || '已受邀旅伴')}</div>
           </div>
           <div class="mActs">
-            <select onchange="TF.updateCompanionRole(${idx},${mi},this.value)">
-              <option value="edit" ${m.role === 'edit' ? 'selected' : ''}>共同編輯</option>
-              <option value="view" ${m.role === 'view' ? 'selected' : ''}>僅瀏覽</option>
-            </select>
             <button type="button" class="danger" style="padding:5px 9px;font-size:12px" onclick="TF.removeCompanion(${idx},${mi})">移除</button>
           </div>
         </div>`).join('') : '<p style="font-size:13px;padding:6px 0">這趟旅行目前尚未加入旅伴（獨旅模式）。</p>'}
@@ -3106,7 +3102,6 @@ ${'</scr'+'ipt>'}</body></html>`;
         ${field('新增旅伴暱稱', 'cname', '', 'text', 'required placeholder="例如：小宇"')}
         ${field('旅伴代碼或 Email（選填）', 'ccode', '', 'text', 'placeholder="例如：TF-8A2C"')}
       </div>
-      ${opts('權限', 'crole', ['共同編輯（可增修行程與待辦）', '僅瀏覽（只能查看與列印手冊）'], 0)}
     `, x => {
       const name = (x.cname || '').trim();
       if (!name) return;
@@ -3114,7 +3109,7 @@ ${'</scr'+'ipt>'}</body></html>`;
         id: uid(),
         name,
         code: (x.ccode || '').trim() || ('TF-' + Math.random().toString(36).slice(2, 6).toUpperCase()),
-        role: +x.crole === 0 ? 'edit' : 'view',
+        role: 'view',
         color: inks[(comps.length + 2) % inks.length]
       });
       persist();
@@ -4130,7 +4125,7 @@ ${'</scr'+'ipt>'}</body></html>`;
   function settings() {
     pop('個人設定',
       `<p>${esc(me.name)} · 我的旅伴代碼</p>` +
-      field('旅伴代碼（分享功能原型，尚未啟用）', 'uid', me.uid, 'text', 'readonly onclick="this.select()"') +
+      field('旅伴代碼', 'uid', me.uid, 'text', 'readonly onclick="this.select()"') +
       field('旅行偏好（會自動帶入 AI 助理）', 'style', me.prefs.style || '', 'text', 'placeholder="例如：保留休息時間，喜歡建築與在地小店"') +
       opts('預設時區', 'zone', zones, Math.max(0, zones.indexOf(me.prefs.zone || 'Asia/Taipei'))) +
       field('換站提醒門檻（分鐘）', 'gap', me.prefs.gap ?? 15, 'number', 'min="0" max="300"') +
@@ -4267,7 +4262,6 @@ ${'</scr'+'ipt>'}</body></html>`;
       {
         id: 'busan-spring', rev: 1, role: 'owner', members: {},
         companions: [
-          { id: uid(), name: '阿哲', code: 'TF-AZ19', role: 'edit', color: '#48557a' }
         ],
         share: { mode: 'private', token: 'busan04-p9w1' },
         body: {
