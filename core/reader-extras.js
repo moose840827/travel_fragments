@@ -64,9 +64,18 @@ function bookingEntries(){
  const represented=new Set(bookingStayEntries().filter(v=>v._i<all.length).map(v=>v._i));
  // A/B alternatives often copy the same prepaid service; show identical services once.
  const main=baseAll.filter(v=>!represented.has(v._i)&&managedKind(v));
- const signature=v=>[v.day,managedKind(v),String(v.title||'').trim().toLowerCase()].join('|');
- const existing=new Set([...baseAll.filter(v=>originalBooking(v)?.kind||TFCompanion.bookingKind(v)||managedKind(v)),...stays].map(v=>[v.day,originalBooking(v)?.kind||TFCompanion.bookingKind(v)||managedKind(v),String(v.title||'').trim().toLowerCase()].join('|')));
- const alt=all.filter(v=>v._alt&&managedKind(v)&&!(managedKind(v)==='stay'&&stays.some(h=>h.day===v.day&&h.title===v.title))&&!existing.has(signature(v)));
+ const signature=(v,kind)=>JSON.stringify([Number(v.day),kind,String(v.title||'').trim().toLowerCase(),String(v.start||''),String(v.place||'').trim().toLowerCase()]);
+ const existing=new Set([...baseAll,...stays].flatMap(v=>[originalBooking(v)?.kind,TFCompanion.bookingKind(v),managedKind(v)].filter(Boolean).map(k=>signature(v,k))));
+ const alt=all.filter(v=>{
+  if(!v._alt||!managedKind(v))return false;
+  // Explicitly included alternatives are separate unless the user removes them.
+  if(Object.hasOwn(TFCompanion.bookingKinds,bookingChoice(v)))return true;
+  const key=signature(v,managedKind(v));
+  // Never hide an alternative carrying its own locally stored credential or status.
+  if(read('code:'+rowKey(v),'')||read('booking:'+rowKey(v),null))return true;
+  if(existing.has(key))return false;
+  existing.add(key);return true;
+ });
  return [...main,...stays,...alt].sort((x,y)=>x.day-y.day||String(x.start||'').localeCompare(String(y.start||''))||x._i-y._i);
 }
 function setBooking(i,s){const v=bookingTarget(i);if(!Object.hasOwn(TFCompanion.statusLabels,s)||!v)return;write('booking:'+rowKey(v),s);render()}

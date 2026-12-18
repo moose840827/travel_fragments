@@ -6,5 +6,5 @@ assert(css.includes('--tf-timeline')&&css.includes('--tf-dot'),'timeline+dot var
 const shelf=fs.readFileSync('styles/bookshelf.css','utf8');
 assert(!shelf.includes('#16213c'),'no navy blocks on shelf dark');
 assert(shelf.includes('html[data-theme="dark"] .rail'),'dark rail neutral');
-assert(fs.readFileSync('sw.js','utf8').includes('tf-v109-core-1'));
+assert((/const CACHE='tf-v(\d+)-core-\d+'/.exec(fs.readFileSync('sw.js','utf8'))||[])[1]>=109);
 console.log('V102 dark hue/timeline/shelf PASS');

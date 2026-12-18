@@ -112,10 +112,9 @@ function textColor(palette,bg='#F7F0DC'){let c=/^#[0-9a-f]{6}$/i.test(palette)?p
 function darkTextColor(palette,bg='#141d32'){let c=/^#[0-9a-f]{6}$/i.test(palette)?palette:'#91a9dc';for(let i=0;i<40&&contrastRatio(c,bg)<4.6;i++){c='#'+c.slice(1).match(/../g).map(x=>{const v=parseInt(x,16);return Math.round(v+(255-v)*.14).toString(16).padStart(2,'0')}).join('')}return c}
 function tint(palette,base,p){const a=palette.slice(1).match(/../g).map(x=>parseInt(x,16)),b=base.slice(1).match(/../g).map(x=>parseInt(x,16));return '#'+a.map((v,i)=>Math.round(v*p+b[i]*(1-p)).toString(16).padStart(2,'0')).join('')}
 function darkPalette(palette){const base=/^#[0-9a-f]{6}$/i.test(palette)?palette:'#1641a6';
- const paper=tint(base,'#101013',.20),surface=tint(base,'#1b1b1f',.24),mist=tint(base,'#232328',.30),
- line=tint(base,'#3a3a40',.38),ink='#f6f3f1',muted=tint(base,'#c9c9cf',.18),hero=tint(base,'#141416',.26);
- const dot=darkTextColor(base,paper);
- let timeline=tint(base,'#8a8a92',.55); if(contrastRatio(timeline,paper)<3)timeline=dot;
+ const paper='#151517',surface='#202023',mist='#2b2b2f',line='#404044',ink='#f6f3f1',muted='#bcbcc3',hero='#1b1b1e';
+ const dot=darkTextColor(base,surface);
+ const timeline='#77777e';
  return {paper,surface,mist,line,ink,muted,hero,dot,timeline,deep:darkTextColor(base,mist)}}
 window.TFCompanion={APPROVED,approved,accentOf,readerPalette,editorPalette,E,validPoint,parsePoint,status,statusLabels,bookingKinds,bookingKind,isBooking,contrastRatio,selectionColors,textColor,darkTextColor,darkPalette,tint,summarize,settlementText,copy,ledger,arcPoints,kmBetween,mode,declutter,weather};
 })();

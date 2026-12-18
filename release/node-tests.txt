@@ -1,0 +1,81 @@
+--- tests/export.cjs
+standalone export HTML parsed with embedded CSS, Leaflet and reader JS
+service worker precache paths exist
+--- tests/regression.cjs
+root [
+  [ 'hongkong-01', 25 ],
+  [ 'bangkok-02', 25 ],
+  [ 'first-kyushu', 62 ],
+  [ 'busan-spring', 0 ]
+]
+root seeded, internal link, all Kyushu refs and Plan B passed
+legacy migration idempotent
+hongkong-01 all days / all tabs / shared ledger passed
+bangkok-02 all days / all tabs / shared ledger passed
+busan-spring all days / all tabs / shared ledger passed
+Kyushu universal reader: rows, Plan B, saved edits, multi-location, bookings, original PDFs, expense migration, unknown location passed
+PASS
+V91 plans, data persistence, isolation, multi-location, booking status, guide escaping, task synchronization, safe settlement, route geometry and booklet section/imposition tests passed
+V96 hongkong-01 6 unique managed entries; filter/date selection/preservation passed
+V96 bangkok-02 10 unique managed entries; filter/date selection/preservation passed
+V96 first-kyushu 14 unique managed entries; filter/date selection/preservation passed
+V96 busan-spring 0 unique managed entries; filter/date selection/preservation passed
+V112.4 distinct A/B services and explicit evidence PASS
+--- tests/v100.cjs
+V100 tint-surface title colour PASS
+--- tests/v101.cjs
+V101 bookshelf cool gray PASS
+--- tests/v102.cjs
+V102 dark hue/timeline/shelf PASS
+--- tests/v103.cjs
+V103 FAB centre/no blue glow PASS
+--- tests/v104.cjs
+V104 R2 palette/AA/no-old-color PASS
+--- tests/v105.cjs
+V105/V106 visual foundation tokens/pin/timeline/components PASS
+--- tests/v107.cjs
+V107 logo adaptive/back cover PASS
+--- tests/v108.cjs
+v108 PASS
+--- tests/v109.cjs
+v109 PASS
+--- tests/v110.cjs
+v110 governance PASS
+--- tests/v112-2.cjs
+V112.2 token wiring and shared icon/button markup PASS
+--- tests/v112-3.cjs
+V112.3 shared logo, season alignment, 16 cover pairs PASS
+--- tests/v112-5.cjs
+v112.5 PASS
+--- tests/v112-6.cjs
+V112.6 legacy cleanup checks passed
+--- tests/v114.cjs
+V114 neutral palette, contrast and cache namespace PASS
+--- tests/v95.cjs
+hongkong-01 25/25 main points, 33/49 total entries geolocated; idempotent
+bangkok-02 20/25 main points, 24/36 total entries geolocated; idempotent
+first-kyushu 62/62 main points, 96/96 total entries geolocated; idempotent
+busan-spring 0/0 main points, 0/0 total entries geolocated; idempotent
+V95: four city datasets / unchanged source rows / coordinate provenance / original PDF checksums / trim dimensions / legacy route / future trip contract PASS
+--- tests/v96.cjs
+#E9A900 light #8a6400 #ffffff 5.38:1
+#E9A900 dark #b39a59 #172030 5.98:1
+#004ff0 light #1641a6 #ffffff 8.97:1
+#004ff0 dark #6884c5 #000000 5.70:1
+#E52B32 light #c1232a #ffffff 5.93:1
+#E52B32 dark #d77075 #172030 5.03:1
+#206753 light #206753 #ffffff 6.72:1
+#206753 dark #6e9c8f #172030 5.30:1
+#ffffff light #747474 #ffffff 4.67:1
+#ffffff dark #a5a5a5 #172030 6.63:1
+#000000 light #000000 #ffffff 21.00:1
+#000000 dark #595959 #ffffff 7.00:1
+#777777 light #6d6d6d #ffffff 5.17:1
+#777777 dark #a0a0a0 #172030 6.25:1
+V96 classifier, explicit statuses, contrast and final selected-state CSS PASS
+--- tests/v97.cjs
+V97 vector covers / all city graphics / date & volume / QR privacy and local fallback / A4 wrap bands / offline bundling PASS
+--- tests/v98.cjs
+V98 Kyushu-baseline CSS / no V92-V95 overrides / shared cover entry PASS
+--- tests/v99.cjs
+V99 contrast text colour / booking grid PASS

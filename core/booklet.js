@@ -1276,6 +1276,9 @@ const designs={
   art:`<path d="M25 345 110 247 154 299 240 219 373 318 400 363M67 396 175 365 218 390 391 358M106 453 241 434 363 408" fill="none" stroke="#fff" stroke-width="8"/><circle cx="307" cy="239" r="19" fill="#fff"/>`}
 };
 const LOGO_POINTS='2,24 27,12 40,2 53,11 78,24 56,19 42,12 31,19';
+const logoPolygon=()=>`<polygon points="${LOGO_POINTS}" fill="currentColor"/>`;
+const logoMarkup=()=>`<svg viewBox="0 0 80 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${logoPolygon()}</svg>`;
+const seasonOf=start=>{const m=Number(String(start||'').match(/^\d{4}[-/.](\d{1,2})/)?.[1])||12;return m>=3&&m<=5?{name:'春',cut:12.5}:m>=6&&m<=8?{name:'夏',cut:37.5}:m>=9&&m<=11?{name:'秋',cut:62.5}:{name:'冬',cut:87.5}};
 function urlFor(shelf,id){
  try{const u=new URL(shelf);if(u.protocol!=='https:'||u.username||u.password||/^(localhost|127\.|\[::1\]|0\.0\.0\.0)/i.test(u.hostname)||!id)return '';
  const p=new URL('reader/index.html',u.href);p.search='';p.hash='';p.searchParams.set('trip',String(id));return p.href;
@@ -1301,11 +1304,11 @@ function markup(data,back=false){
  const title=a.title||Array.from(b.name||'旅行').slice(0,8).join(''),vol=String(data.vol||'01').slice(0,5),start=data.date(0),end=data.date(Math.max(0,data.days-1));
  const date=start.replaceAll('-','.')+'–'+(start.slice(0,4)===end.slice(0,4)?end.slice(5):end).replaceAll('-','.');
  const route=a.route||b.country||b.name||'旅行手冊',sub=Array.from((a.title||'旅行')+'・'+a.subtitle);
- const month=Number(String(start).slice(5,7))||12,cutPct=month>=3&&month<=5?.125:month>=6&&month<=8?.375:month>=9&&month<=11?.625:.875,gapY=Math.round(592*cutPct-8.5),gapY2=gapY+17;
+ const cutPct=seasonOf(start).cut/100,gapY=Math.round(592*cutPct-8.5),gapY2=gapY+17;
  const custom=/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(b.customCover||'')?b.customCover:'';
  let interior;
  if(back){
-  interior=`<g fill="${ink}"><path d="M407 0H420V${gapY}H407ZM407 ${gapY2}H420V592H407Z"/></g><g transform="translate(90 282) scale(3)" color="${ink}"><polygon points="${LOGO_POINTS}" fill="currentColor"/></g>
+  interior=`<g fill="${ink}"><path d="M407 0H420V${gapY}H407ZM407 ${gapY2}H420V592H407Z"/></g><g transform="translate(90 282) scale(3)" color="${ink}">${logoPolygon()}</g>
   <g font-family="${LATIN}" font-weight="800" fill="#191919" font-size="24" letter-spacing="9"><text x="37" y="68">TRAVEL</text><text x="37" y="98">FRAGMENTS</text></g>
   ${word('旅 行 切 片',37,128,20,'letter-spacing="3"')}<rect x="37" y="143" width="65" height="5" fill="#191919"/>
   ${qrArt(data.readerURL)}<text x="309" y="549" text-anchor="middle" font-family="${LATIN}" font-weight="800" font-size="15" letter-spacing="5" fill="#191919">TRIP WEB</text>`;
@@ -1330,7 +1333,7 @@ function markup(data,back=false){
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 592" class="tf-print-cover" width="100%" height="100%" role="img" aria-label="'+E((b.name||title)+(back?' 封底':' 封面'))+'"><rect width="420" height="592" fill="#fff"/>'+interior+'</svg>';
 }
-window.TFBookCover={markup,urlFor,qrMatrix,designs,logoPoints:LOGO_POINTS};
+window.TFBookCover={markup,urlFor,qrMatrix,designs,logoPoints:LOGO_POINTS,logoMarkup,seasonOf};
 })();
 
 /* Dynamic reading edition and A4 landscape saddle-stitch imposition. Loaded only on demand. */

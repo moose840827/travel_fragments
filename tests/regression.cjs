@@ -15,7 +15,7 @@ function makeCtx(href=root,store=storage){
 function run(c,p){return vm.runInContext(code(p),c,{filename:p})}
 const c=makeCtx();run(c,'trips/seed.js');run(c,'core/state.js');
 // verify actual original app boot, source seed, and direct internal links
-run(c,'core/app.js');const profile=JSON.parse(storage.get('travel_fragments_v86_atlas'));console.log('root',profile.trips.map(x=>[x.id,x.body.items.length]));
+run(c,'core/booklet.js');run(c,'core/app.js');const profile=JSON.parse(storage.get('travel_fragments_v86_atlas'));console.log('root',profile.trips.map(x=>[x.id,x.body.items.length]));
 assert.deepStrictEqual(profile.trips.map(x=>x.body.items.length),[25,25,62,0]);
 assert(c.el('root').innerHTML.includes('reader/index.html?trip=first-kyushu'));
 assert(!c.el('root').innerHTML.includes('href="https://moose840827.github.io/kyushu_winter/'));
@@ -142,4 +142,16 @@ for(const [id,expected] of [['hongkong-01',6],['bangkok-02',10],['first-kyushu',
  evalR('go(1,0)');assert(r.el('tabs').innerHTML.includes('aria-pressed="true"'));
  if(id==='first-kyushu')assert(r.el('tabs').innerHTML.includes('12/26'));
  console.log('V96',id,expected,'unique managed entries; filter/date selection/preservation passed');
+}
+// V112.4: identical A/B service collapses; distinct time/place or explicit local evidence survives.
+{
+ const r=makeCtx(root+'reader/index.html?trip=hongkong-01',new Map([['travel_fragments_v86_atlas',JSON.stringify(profile)]]));
+ for(const f of ['core/state.js','trips/catalog.js','trips/packs/hongkong-01.js','core/reader-bootstrap.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/reader.js'])run(r,f);
+ const R=x=>vm.runInContext(x,r);
+ R(`var sample=baseAll.find(v=>managedKind(v)==='transport'); var initialCount=bookingEntries().length; var clones=[{...sample,id:'test-copy',_alt:true,_i:all.length},{...sample,id:'test-time',start:'23:59',_alt:true,_i:all.length+1},{...sample,id:'test-place',place:'different terminal',_alt:true,_i:all.length+2}]; all.push(...clones)`);
+ assert.equal(R('bookingEntries().length'),R('initialCount')+2);
+ R(`write('code:test-copy','test-only')`);assert.equal(R('bookingEntries().length'),R('initialCount')+3);
+ R(`write('code:test-copy','');write('booking-kind:test-copy','transport')`);assert.equal(R('bookingEntries().length'),R('initialCount')+3);
+ R(`write('booking-kind:test-copy','none')`);assert.equal(R('bookingEntries().length'),R('initialCount')+2);
+ console.log('V112.4 distinct A/B services and explicit evidence PASS');
 }

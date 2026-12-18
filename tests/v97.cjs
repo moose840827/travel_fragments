@@ -24,6 +24,6 @@ f.body.customCover='data:image/png;base64,AAAA';assert(TFBookCover.markup(f).inc
 assert.deepEqual(TFBooklet.spreads(48)[0],[48,1]);
 let src=fs.readFileSync('core/booklet.js','utf8');
 assert(src.includes('.spread .pg.cover.front:after{left:0}'));assert(src.includes('.spread .pg.cover.back:after{right:0}'));
-assert(fs.readFileSync('sw.js','utf8').includes('tf-v109-core-1'));
+assert((/const CACHE='tf-v(\d+)-core-\d+'/.exec(fs.readFileSync('sw.js','utf8'))||[])[1]>=109);
 assert(fs.readFileSync('core/loader.js','utf8').includes('core/booklet.js'));
 console.log('V97 vector covers / all city graphics / date & volume / QR privacy and local fallback / A4 wrap bands / offline bundling PASS');

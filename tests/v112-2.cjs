@@ -1,0 +1,4 @@
+const fs=require('fs'),assert=require('assert'),vm=require('vm');
+const css=fs.readFileSync('styles/reader.css','utf8'), tokens=fs.readFileSync('styles/tokens.css','utf8');
+for(const k of ['font-hero','font-heading','font-code','size-hero-h1','size-hero-h1-mobile','size-stop-title','dot-size','dot-ring-width','radius-card','hero-max-width','hero-left','radius-hero-mobile']){assert(tokens.includes('--tf-'+k+':'),k);assert(css.includes('var(--tf-'+k+','),k)}
+const js=fs.readFileSync('core/reader.js','utf8');const c=vm.createContext({});vm.runInContext(js.split('\n').slice(2,5).join('\n'),c);assert(vm.runInContext('Object.isFrozen(path)&&path.length===7',c));for(let i=0;i<7;i++)assert(vm.runInContext(`icon(${i}).includes('stroke-width="1.8"')`,c));assert.equal(vm.runInContext('icon(99)',c),'');assert(vm.runInContext(`button('test','go(0)',true).includes('aria-pressed="true"')`,c));console.log('V112.2 token wiring and shared icon/button markup PASS');

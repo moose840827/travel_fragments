@@ -21,5 +21,5 @@ assert.ok(reader.includes('外部連結，Google 地圖'),'external link aria la
 assert.ok(css.includes('min-height:44px'),'44px targets');
 assert.ok(css.includes(':focus-visible'),'focus visible');
 assert.ok(css.includes('prefers-reduced-motion'),'reduced motion');
-assert.ok(sw.includes('tf-v109'),'sw v109');
+assert.ok((/const CACHE='tf-v(\d+)-core-\d+'/.exec(sw)||[])[1]>=109,'sw v109');
 console.log('v109 PASS');

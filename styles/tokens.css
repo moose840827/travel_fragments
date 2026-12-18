@@ -33,7 +33,9 @@
   --tf-radius-code:999px; /* cascade confirmed V106: later .codechip rule overrides 9px declaration; final TBD */
   --tf-radius-vol:0px;
   --tf-timeline-time-width:78px;
-  --tf-timeline-time-width-mobile:72px;
+  --tf-timeline-time-width-mobile:72px; /* legacy alias */
+  --tf-timeline-time-width-compact:var(--tf-timeline-time-width-mobile);
+  --tf-timeline-time-width-narrow:66px;
   --tf-time-pad-top:21px;
   --tf-hero-left:5%;
   --tf-hero-max-width:76%;

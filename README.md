@@ -70,3 +70,18 @@
 - node tests/v95.cjs：三冊資料包總數、未覆寫原行程、定位來源、修改不被重置、旅行日期不同的處理、A6/A4 尺寸、原 PDF SHA-256、舊路由、未來新增冊。
 - 原版 PDF 頁數經 pdfinfo 檢查為 A6 48 頁、A4 橫式 24 面。
 - 本次沒有在真實桌面／手機瀏覽器完成最終視覺、地圖手勢、PWA、動態 PDF 分頁或實體試印測試，因環境中的 Chromium 啟動器缺少實際執行檔。部署後優先驗收印刷及手機；完整 ZIP 尚未上傳至 GitHub Pages。
+
+## V112.6 cleanup
+Current development version: V112.6. For an existing GitHub repository, remove the three retired core/kyushu-{reader,booklet,sync}.js files explicitly if deploying by overlay; retain reader/kyushu.html. Back up local JSON first. See V112-CHANGELOG.md. Browser acceptance pending.
+
+## V113.1 map lifecycle repair
+Reader map teardown stops animations, detaches move/zoom callbacks and clears layer references. Programmatic map transitions are immediate. Embedded Chromium matrix: 192/192 basic layout checks, zero page errors, independent page per trip; live tiles, PWA and original visual comparison pending.
+
+### V113.4 release candidate
+Historical Kyushu body font baseline retained. Not a Golden Master: deployed PWA, real map, device and print acceptance remain pending.
+
+## V113.5
+Neutral dark reader palette; see V112-CHANGELOG.md. Candidate, not deployed.
+
+## V114 RC1
+See release/RELEASE.md for frozen design, staging and rollback checklist. Not a production release.

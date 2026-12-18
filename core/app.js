@@ -50,9 +50,7 @@
   };
 
   /* === User's Geometric Ridge / Open-Book Brand Mark === */
-  const BRAND_SVG = `<svg viewBox="0 0 80 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <polygon points="2,24 27,12 40,2 53,11 78,24 56,19 42,12 31,19" fill="currentColor"/>
-  </svg>`;
+  const BRAND_SVG = TFBookCover.logoMarkup();
 
   /* === Lucide-style Inline SVG Icons === */
   const art = {
@@ -190,15 +188,7 @@
   const span = x => (x.start || '').replaceAll('-', '.') + ' — ' + days(x, Math.max(0, (x.days || 1) - 1)).slice(5).replace('-', '.');
   const items = i => (b.items || []).filter(a => a.day === i);
 
-  function seasonOf(x) {
-    const raw = String(x?.start || '').trim();
-    const match = raw.match(/^\d{4}[-/.](\d{1,2})/);
-    const m = match ? Number(match[1]) : 12;
-    if (m >= 3 && m <= 5) return { name: '春', cut: 22.0 };
-    if (m >= 6 && m <= 8) return { name: '夏', cut: 44.0 };
-    if (m >= 9 && m <= 11) return { name: '秋', cut: 66.0 };
-    return { name: '冬', cut: 87.4 };
-  }
+  function seasonOf(x) { return TFBookCover.seasonOf(x?.start); }
 
   function countryOf(x) {
     if (x?.country && x.country.trim()) return x.country.trim();
@@ -313,7 +303,8 @@
   }
 
   function coverKeyOf(x) {
-    return ({1:'hongkong',2:'bangkok',3:'kyushu',4:'busan'})[Number(x?.vol)] || 'generic';
+    const explicit=x?.readerDetails?.cover;
+    return Object.hasOwn(TFBookCover.designs,explicit)?explicit:(({1:'hongkong',2:'bangkok',3:'kyushu',4:'busan'})[Number(x?.vol)] || 'generic');
   }
   function sharedCover(x) {
     if (!window.TFBookCover) return '';

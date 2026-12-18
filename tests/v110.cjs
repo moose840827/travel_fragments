@@ -12,5 +12,5 @@ for(const f of fs.readdirSync(path.join(root,'styles'))){const css=read('styles/
 assert(/theme/.test(read('core/reader-bootstrap.js')),'bootstrap theme passthrough');
 assert(/params\.get\('theme'\)/.test(read('core/app.js')),'app redirect theme priority');
 // SW version present
-assert(/tf-v110-core-/.test(read('sw.js')),'sw v110');
+assert((/const CACHE='tf-v(\d+)-core-\d+'/.exec(read('sw.js'))||[])[1]>=110,'sw v110');
 console.log('v110 governance PASS');

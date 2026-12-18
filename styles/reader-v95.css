@@ -21,7 +21,7 @@ html[data-theme] :is(#tabs button[aria-pressed="true"],#nav button[aria-pressed=
 .tf-booking-filters button{white-space:nowrap}
 .bk-controls{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
 .bk-remove{font-size:12px;min-height:32px;color:var(--muted);background:transparent;border:0;padding:4px 8px}
-.bk-stay-wrap{border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden}
+.bk-stay-wrap{border:1px solid var(--line);border-radius:var(--tf-radius-card,18px);background:var(--surface);overflow:hidden}
 .bk-stay-wrap>.bk-hotel{border:0;margin:0;border-radius:0}
 .bk-stay-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 15px 10px}
 .bk-stay-controls .links{min-width:0}
@@ -99,7 +99,7 @@ html[data-theme="dark"] .stopchip span{color:var(--muted)}
 html[data-theme="dark"] .stop{border-left:2px solid var(--tf-timeline,#8a8a92)}
 html[data-theme="dark"] .entry.locked .stop{border-left:3px solid var(--tf-timeline,#8a8a92)}
 html[data-theme="dark"] .entry:last-child .stop{border-image:linear-gradient(var(--tf-timeline,#8a8a92) 0 36px,transparent 36px) 1}
-html[data-theme="dark"] .entry .stop:before{background:var(--tf-dot,#e88)!important;border-color:var(--tf-dot,#e88)!important;box-shadow:0 0 0 4px var(--surface)}
+html[data-theme="dark"] .entry .stop:before{background:var(--tf-dot,#e88)!important;border-color:var(--tf-dot,#e88)!important;box-shadow:0 0 0 var(--tf-dot-ring-width,4px) var(--surface)}
 html[data-theme="dark"] .entry.now .stop:before{background:var(--tf-now-dot)!important;border-color:var(--tf-now-dot)!important}
 html[data-theme="dark"] .tag{background:var(--mist);color:var(--deep)}
 html[data-theme="dark"] .entry.locked .tag{background:var(--tf-selected-bg);color:var(--tf-selected-fg)}
@@ -123,3 +123,15 @@ html[data-theme="dark"] .solid{box-shadow:0 10px 22px -10px color-mix(in srgb,va
 .stepbtn{width:44px!important;height:44px!important;min-width:44px;min-height:44px;flex-basis:44px!important}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--tf-focus-ring,var(--blue));outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.clouds,.train,.snow,.route-flow{animation:none!important}}
+
+/* V113.5: neutral dark surfaces; destination color reserved for emphasis. */
+html[data-theme="dark"] :is(.tip,.mapdetail,.mapbar,.playbar,.offlinenote,.mapfallback,.entry.now .stop){background:var(--surface);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .tip :is(h3,p){color:var(--muted)}
+html[data-theme="dark"] :is(.codechip,.codeedit,.mapdetail .links a,.foot button){background:var(--mist);color:var(--deep);border-color:var(--line)}
+html[data-theme="dark"] :is(input,select,.progress,.tablewrap th){background:var(--mist);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] :is(.tablewrap,.tablewrap td){border-color:var(--line)}
+html[data-theme="dark"] :is(.mapmeta,.mapbar span,.legend,.bk-kv span){color:var(--muted)!important}
+html[data-theme="dark"] :is(.bookletpanel h3,h3 svg,.bk-sec,.sub[style*="color:var(--blue)"]){color:var(--deep)}
+html[data-theme="dark"] .entry.now .stop{box-shadow:inset 3px 0 var(--tf-accent)}
+html[data-theme="dark"] .solid{box-shadow:none!important}
+html[data-theme="dark"] .maptools button.on{background:var(--tf-selected-bg);color:var(--tf-selected-fg)}
