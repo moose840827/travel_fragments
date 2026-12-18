@@ -2352,7 +2352,7 @@
       const t = me.trips.find(t => t.id === reader);
       if (t) {
         const url = 'reader/index.html';
-        location.replace(url + '?trip=' + encodeURIComponent(t.id) + '&theme=' + themeNow());
+        const th=params.get('theme');location.replace(url + '?trip=' + encodeURIComponent(t.id) + '&theme=' + (th==='dark'||th==='light'?th:themeNow()));
         return;
       }
     }

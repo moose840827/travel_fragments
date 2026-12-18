@@ -1,6 +1,6 @@
 (()=>{
  const id=new URLSearchParams(location.search).get('trip'),origin=TFLoader.root.href,t=TFState.trip(id);
- if(!t){location.replace(new URL('?reader='+encodeURIComponent(id||''),origin));throw Error('Trip not initialized')}
+ if(!t){const th=new URLSearchParams(location.search).get('theme');location.replace(new URL('?reader='+encodeURIComponent(id||'')+(th==='dark'||th==='light'?'&theme='+th:''),origin));throw Error('Trip not initialized')}
  let b=TFState.clone(t.body);
  const before=JSON.stringify(b.readerDetails);TFTripCatalog.apply(b,id);
  if(JSON.stringify(b.readerDetails)!==before)TFState.update(id,x=>{x.readerDetails=TFState.clone(b.readerDetails)});
