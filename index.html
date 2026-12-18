@@ -2238,6 +2238,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   .worldStage { scrollbar-width: none; }
   .worldStage::-webkit-scrollbar { display: none; }
+
+  .quickAdd button { white-space: nowrap; flex: 0 0 auto; padding: 10px 18px; }
+  .leafletStage:empty { min-height: 0; }
 </style>
 </head>
 <body>
@@ -3178,7 +3181,7 @@ ${'</scr'+'ipt>'}</body></html>`;
     }
     if (!document.getElementById('tripMap')) return;
     if (tripMap) { tripMap.remove(); tripMap = null; }
-    if (!pts.length) { el.innerHTML = '<p style="padding:16px">這天的地點還查不到座標，下方站名可開啟 Google Maps。</p>'; return; }
+    if (!pts.length) { el.style.height = 'auto'; el.innerHTML = '<div style="padding:14px"><p>這天的地點還查不到座標，可直接開 Google Maps：</p>' + a.map(v => '<p><a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.place || v.title) + '">' + esc(v.title) + ' ↗</a></p>').join('') + '</div>'; return; }
     tripMap = L.map(el, { scrollWheelZoom: false });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(tripMap);
     const latlngs = pts.map(x => x.c);
