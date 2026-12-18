@@ -1,0 +1,50 @@
+/* V92: common visual system; identity supplied by the destination pack. */
+:root {--tf-surface:#fffdf9;--tf-text:#213044;--tf-line:#dbe1e7;--tf-muted:#596779;--tf-radius:18px;--tf-accent:var(--trip-color,#1641a6);color-scheme:light}
+html[data-theme="dark"]{--tf-surface:#182637;--tf-text:#edf2f7;--tf-line:#35465a;--tf-muted:#bcc9d8;--tf-accent:color-mix(in srgb,var(--trip-color) 52%,#fff);color-scheme:dark}
+body{color:var(--tf-text)}.card,details,.mapdetail,.bk-hotel,.bk-card,.stopchip{background:var(--tf-surface);border:1px solid var(--tf-line);border-radius:var(--tf-radius);box-shadow:none}
+.card,details{padding:22px;margin-bottom:16px}.sub,.bk-meta,.tf-guide-line{color:var(--tf-muted)}.grid{gap:18px}.card h2{font-size:clamp(21px,2.4vw,28px);line-height:1.25;letter-spacing:0}.card h3{font-size:17px;line-height:1.4}.entry{padding-block:14px}.entry .stop b{font-size:16px}.entry time{font-variant-numeric:tabular-nums}
+button,a,input,select,textarea{outline-offset:3px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--tf-accent)}button,.links a,.mapjump,.mapbtn,.maptools button{min-height:42px;border-radius:10px}.links{gap:7px;flex-wrap:wrap}.links a,.mapjump{overflow-wrap:anywhere}.bk-row{gap:12px;align-items:center}.bk-row>div{min-width:0}
+.cover.tf-illustrated{height:clamp(220px,30vw,330px);background:var(--tf-surface);border:1px solid var(--tf-line);overflow:hidden}.cover.tf-illustrated .coverart{inset:0 0 0 37%;background-image:var(--custom-cover);background-size:cover;background-position:center}
+.cover.tf-illustrated .coverart::before{inset:0;transform:none;clip-path:none;width:100%;height:100%;background:linear-gradient(90deg,var(--tf-surface),transparent 35%);opacity:1}.cover.tf-illustrated .coverart::after,.cover.tf-illustrated .orb{display:none}.cover.tf-illustrated .title{max-width:53%}.cover.tf-illustrated .title h1,.cover.tf-illustrated .title small,.cover.tf-illustrated .title #date{color:var(--tf-text)}.cover .series-no{background:var(--tf-accent);color:#152030}
+nav button.on, .tabs button.on, .opts button.on{background:var(--tf-accent);color:#142237}nav button.on svg,.tabs button.on span{color:inherit}
+.card .day,.bk-sec small,.tf-source a,.guide-count{color:var(--tf-muted)}.tf-source{font-size:12px;line-height:1.55;margin-top:5px}.tf-source a{display:inline; text-decoration:underline}.tf-source span{display:block}.tf-guide-line{white-space:pre-wrap;margin:7px 0}.tf-guide-heading{font-size:16px;margin:17px 0 6px}.tf-guide-line a{display:inline;text-decoration:underline}.tf-reference{margin-top:14px}
+.pin span{background:var(--tf-accent)!important;border:2px solid white!important;color:#152030!important;box-shadow:0 2px 7px #0004}.pin.active span{background:#152030!important;color:white!important;transform:scale(1.16) rotate(-45deg)}.dotpin span{background:#fff!important;border:3px solid var(--tf-accent)!important}.stopchip.on{border:2px solid var(--tf-accent);background:color-mix(in srgb,var(--tf-accent) 12%,var(--tf-surface))}.mapdetail{padding:18px;margin:12px 0}.mapdetail h3{margin:0 0 6px}.mapdetail p{overflow-wrap:anywhere}.mapstatus,.tf-source{overflow-wrap:anywhere}.leaflet-container{font-family:inherit}
+#body.tf-enter{animation:tf-in .22s ease-out}@keyframes tf-in{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}html,body,.card,details,header,nav{transition:background-color .22s,color .22s,border-color .22s}
+@media(max-width:700px){body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}header>div,main{width:94%}header{z-index:20}nav{z-index:30;padding:6px 5px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -3px 20px #0001}nav button{min-height:52px;font-size:12px;white-space:nowrap;gap:3px;border-radius:12px}nav button svg{width:23px;height:23px}.tabs{top:62px;overflow-x:auto;scrollbar-width:none;gap:6px}.tabs button{min-width:61px;min-height:48px;flex-shrink:0}.cover.tf-illustrated .title{max-width:none;left:17px;right:17px;top:31%;transform:translateY(-50%)}.cover.tf-illustrated .title h1{font-size:32px}.cover.tf-illustrated .coverart{inset:40% 0 0;background-position:50% 60%}.cover.tf-illustrated .coverart::before{background:linear-gradient(180deg,var(--tf-surface),transparent 29%)}.cover.tf-illustrated{height:275px}.card,details{padding:16px;margin-bottom:12px;border-radius:16px}.entry{padding-block:13px}.entry .stop b{font-size:15px}.maptools button,.links a,.mapjump,.mapbtn{min-height:44px}.mapwrap #routemap{min-height:330px;height:46vh}.mapdetail{padding:14px}.bk-row{grid-template-columns:54px minmax(0,1fr);align-items:start}.bk-row .tf-status{grid-column:2;justify-self:start}.bk-hotel{padding:13px}.book-actions button{min-height:48px}dialog{max-width:min(94vw,540px);max-height:84vh;overflow:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.001ms!important;transition-duration:.001ms!important}}
+@media print{body{padding:0}.card,details{box-shadow:none}.cover.tf-illustrated{height:100mm}.cover.tf-illustrated .title{max-width:55%}}
+
+html:not([data-theme=dark]) nav button.on,html:not([data-theme=dark]) .tabs button.on,html:not([data-theme=dark]) .opts button.on,html:not([data-theme=dark]) .cover .series-no{color:var(--tf-on-accent,white)}
+
+.tf-guide-check{display:flex;gap:8px;min-height:44px;align-items:center;line-height:1.5}.tf-guide-check input{flex:none;width:19px;height:19px}
+
+html[data-theme=dark] .leaflet-tile-pane{filter:brightness(.77) saturate(.8)}
+
+/* V96 — one contrast-checked selected state across desktop, mobile and both themes.
+   Higher specificity than historical dark-theme and map rules; no gradients. */
+html[data-theme] :is(#tabs button[aria-pressed="true"],#nav button[aria-pressed="true"],.opts button[aria-pressed="true"],.maptools button.on,.maptools button.primary,.solid,.playmain,.tf-wx-grid .on,.stopchip.on,.cover .series-no) {
+  background:var(--tf-selected-bg,#1641a6);
+  color:var(--tf-selected-fg,#fff);
+  border-color:var(--tf-selected-ring,#fff);
+  background-image:none;
+  box-shadow:none!important;
+}
+html[data-theme] :is(#tabs button[aria-pressed="true"],#nav button[aria-pressed="true"],.opts button[aria-pressed="true"],.maptools button.on,.maptools button.primary,.solid,.playmain,.tf-wx-grid .on,.stopchip.on) :is(span,small,b,svg) {
+  color:var(--tf-selected-fg,#fff);
+}
+html[data-theme] #tabs button[aria-pressed="true"] .todaydot{background:var(--tf-selected-fg,#fff)}
+html[data-theme] :is(#tabs,#nav) button[aria-pressed="true"],html[data-theme] .opts button[aria-pressed="true"] {outline:1px solid var(--tf-selected-ring,#fff);outline-offset:-2px;font-weight:700}
+html[data-theme] :is(#tabs,#nav) button[aria-pressed="true"]:focus-visible,html[data-theme] .opts button[aria-pressed="true"]:focus-visible{outline:2px solid var(--tf-selected-ring,#fff);outline-offset:3px}
+html[data-theme] .pin span{background:var(--tf-selected-bg,#1641a6)!important;color:var(--tf-selected-fg,#fff)!important}
+html[data-theme] .pin.active span{background:#152030!important;color:#fff!important}
+.tf-booking-filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tf-booking-filters button{white-space:nowrap}
+.bk-controls{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.bk-remove{font-size:12px;min-height:32px;color:var(--tf-muted);background:transparent;border:0;padding:4px 8px}
+.bk-stay-wrap{border:1px solid var(--tf-line);border-radius:18px;background:var(--tf-surface);overflow:hidden}
+.bk-stay-wrap>.bk-hotel{border:0;margin:0;border-radius:0}
+.bk-stay-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 15px 10px}
+.bk-stay-controls .links{min-width:0}
+.tf-booking-editor label{display:flex;flex-direction:column;gap:5px;margin:9px 0;font-size:14px}
+.tf-booking-editor select{width:100%;max-width:100%;min-height:44px;background:var(--tf-surface);color:var(--tf-text);border:1px solid var(--tf-line);border-radius:9px;padding:6px;font:inherit}
+@media(max-width:520px){.bk-row{display:grid;grid-template-columns:48px minmax(0,1fr);padding:12px;gap:8px}.bk-row .bk-controls{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between}.bk-stay-controls{flex-wrap:wrap}.bk-stay-controls .bk-controls{flex-direction:row;align-items:center}.tf-booking-filters button{min-height:44px}}

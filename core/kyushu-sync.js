@@ -33,4 +33,9 @@ else {
 }
 function tfKyushuTasks(){return TFState.trip(TF_KYUSHU_ID)?.body.tasks||[]}
 function tfKyushuSetTask(i,checked){TFState.update(TF_KYUSHU_ID,b=>{if(b.tasks?.[i])b.tasks[i].done=checked})}
-function tfKyushuTaskCard(){let a=tfKyushuTasks();return '<details><summary>書架共用行前清單</summary>'+(a.length?a.map((x,i)=>'<label><input type="checkbox" '+(x.done?'checked':'')+' onchange="tfKyushuSetTask('+i+',this.checked)"> '+tfEsc(x.title)+'</label>').join(''):'<p>尚無待辦事項。</p>')+'</details>'}
+function tfKyushuAddTask(e){e.preventDefault();const title=e.target.title.value.trim();if(title){TFState.update(TF_KYUSHU_ID,b=>{b.tasks||=[];b.tasks.push({title,done:false,id:TFState.id()})});render()}}
+function tfKyushuDeleteTask(i){if(confirm('刪除這項待辦？')){TFState.update(TF_KYUSHU_ID,b=>b.tasks?.splice(i,1));render()}}
+function tfKyushuCheckTask(i,on){tfKyushuSetTask(i,on);render()}
+function tfKyushuTaskCard(){let a=tfKyushuTasks();return '<details class="guide-fold"><summary>書架共用行前清單 <span class="guide-count">'+a.filter(x=>x.done).length+' / '+a.length+'</span></summary><div class="tf-task-list">'+a.map((x,i)=>'<div><label><input type="checkbox" '+(x.done?'checked':'')+' onchange="tfKyushuCheckTask('+i+',this.checked)"> '+tfEsc(x.title)+'</label><button class="exp-rm" onclick="tfKyushuDeleteTask('+i+')">刪除</button></div>').join('')+'</div><form class="tf-inline-form" onsubmit="tfKyushuAddTask(event)"><input name="title" required aria-label="待辦內容" placeholder="新增待辦"><button type="submit">加入</button></form></details>'}
+function tfKyushuNotes(){let text='';try{text=JSON.parse(localStorage.getItem('tf_reader:'+TF_KYUSHU_ID+':notes')||'""')}catch{}return '<details class="guide-fold"><summary>私人旅行備忘</summary><textarea rows="5" aria-label="私人旅行備忘" style="width:100%" oninput="tfKyushuSaveNotes(this.value)">'+tfEsc(text)+'</textarea></details>'}
+function tfKyushuSaveNotes(text){try{localStorage.setItem('tf_reader:'+TF_KYUSHU_ID+':notes',JSON.stringify(text))}catch{}}

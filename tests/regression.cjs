@@ -8,7 +8,7 @@ function makeCtx(href=root,store=storage){
  const doc={title:'',getElementById:el,querySelector:q=>el(q==='#root'?'root':q),querySelectorAll:()=>[],documentElement:{dataset:{theme:'light'},style:{setProperty(){}},outerHTML:''},head:el('head'),body:el('bodyelem'),currentScript:{src:root+'core/loader.js'},createElement:el,addEventListener(){},removeEventListener(){}};
  const loc=new URL(href);loc.replace=url=>events.push(['navigate',String(url)]);loc.reload=()=>events.push(['reload']);
  const local={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};
- const context=vm.createContext({document:doc,localStorage:local,location:loc,URL,URLSearchParams,Date,Intl,crypto:require('crypto').webcrypto,console,navigator:{onLine:false},matchMedia:()=>({matches:false}),setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){},addEventListener(){},removeEventListener(){},scrollTo(){},scrollBy(){},innerWidth:390,alert:m=>errs.push(m),prompt:()=>null,performance:{now:()=>0},TFLoader:{root:new URL(root),map:()=>Promise.resolve(),script:()=>Promise.resolve(),exportReader:()=>Promise.resolve('snapshot')},fetch:async()=>{throw Error('offline')},Blob});
+ const context=vm.createContext({document:doc,localStorage:local,location:loc,URL,URLSearchParams,Date,Intl,crypto:require('crypto').webcrypto,console,navigator:{onLine:false},matchMedia:()=>({matches:false}),setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){},addEventListener(){},removeEventListener(){},scrollTo(){},scrollBy(){},innerWidth:390,alert:m=>errs.push(m),prompt:()=>null,confirm:()=>true,performance:{now:()=>0},TFLoader:{root:new URL(root),url:p=>new URL(p,root).href,map:()=>Promise.resolve(),script:()=>Promise.resolve(),exportReader:()=>Promise.resolve('snapshot')},fetch:async()=>{throw Error('offline')},Blob});
  context.window=context;context.globalThis=context;context.els=els;context.el=el;
  return context
 }
@@ -17,7 +17,7 @@ const c=makeCtx();run(c,'trips/seed.js');run(c,'core/state.js');
 // verify actual original app boot, source seed, and direct internal links
 run(c,'core/app.js');const profile=JSON.parse(storage.get('travel_fragments_v86_atlas'));console.log('root',profile.trips.map(x=>[x.id,x.body.items.length]));
 assert.deepStrictEqual(profile.trips.map(x=>x.body.items.length),[25,25,62,0]);
-assert(c.el('root').innerHTML.includes('reader/kyushu.html?trip=first-kyushu'));
+assert(c.el('root').innerHTML.includes('reader/index.html?trip=first-kyushu'));
 assert(!c.el('root').innerHTML.includes('href="https://moose840827.github.io/kyushu_winter/'));
 assert.equal(profile.trips[2].body.kyushuPlanB.length,9);
 assert(profile.trips[2].body.items.every(x=>x.kyushuRef!==undefined));
@@ -28,7 +28,7 @@ let old=JSON.parse(JSON.stringify(profile));old.trips.forEach(t=>{delete t.body.
 legacy.old=old;vm.runInContext('TFState.migrate(old);TFState.save(old);TFState.migrate(old);TFState.save(old)',legacy);
 let migrated=JSON.parse(legacy.localStorage.getItem('travel_fragments_v86_atlas'));assert.equal(migrated.trips[2].body.expenses.length,1);assert.equal(migrated.trips[2].body.expenses[0].day,'D1');assert.equal(migrated.trips[2].body.expCfg.rate,.22);assert.equal(migrated.trips[0].body.expenses.length,1);console.log('legacy migration idempotent');
 for(const id of ['hongkong-01','bangkok-02','busan-spring']){
- let r=makeCtx(root+'reader/index.html?trip='+id);run(r,'core/state.js');run(r,'core/reader-bootstrap.js');run(r,'core/reader.js');
+ let r=makeCtx(root+'reader/index.html?trip='+id);run(r,'core/state.js');run(r,'trips/catalog.js');run(r,'trips/packs/'+id+'.js');run(r,'core/reader-bootstrap.js');run(r,'core/companion.js');run(r,'core/reader-base.js');run(r,'core/reader-extras.js');run(r,'core/reader.js');
  const t=profile.trips.find(x=>x.id===id);assert.equal((r.el('tabs').innerHTML.match(/<button /g)||[]).length,t.body.days);
  for(let d=0;d<t.body.days;d++){vm.runInContext('go(0,'+d+')',r);assert.equal((r.el('body').innerHTML.match(/id="entry-/g)||[]).length,t.body.items.filter(v=>v.day===d).length)}
  vm.runInContext('go(2)',r);assert(r.el('body').innerHTML.includes('預約管理'));
@@ -41,15 +41,105 @@ for(const id of ['hongkong-01','bangkok-02','busan-spring']){
 }
 // edit actual persisted Kyushu row title/note and add unknown place: original refs must still be retained.
 let edited=JSON.parse(storage.get('travel_fragments_v86_atlas'));let b=edited.trips[2].body;b.items[0].title='已編輯航班';b.items[0].note='更新測試';b.items.push({id:'new',day:0,title:'新增景點',place:'未定位地點',note:'<script>安全</script>',start:'22:30',end:'',type:'景點'});storage.set('travel_fragments_v86_atlas',JSON.stringify(edited));
-let k=makeCtx(root+'reader/kyushu.html?trip=first-kyushu');run(k,'core/state.js');run(k,'trips/kyushu.js');run(k,'core/kyushu-sync.js');run(k,'core/kyushu-reader.js');
-assert(k.el('body').innerHTML.replaceAll('\u2060','').includes('已編輯航班'));assert(k.el('body').innerHTML.includes('更新測試'));assert(k.el('body').innerHTML.replaceAll('\u2060','').includes('新增景點'));assert(!k.el('body').innerHTML.includes('<script>安全</script>'));
-assert.equal(vm.runInContext('rows.slice(0,6).flat().length',k),63);assert.equal(vm.runInContext('rows[6].length',k),9);assert.equal(vm.runInContext('rows[0][0][3].length',k),2);
+let k=makeCtx(root+'reader/index.html?trip=first-kyushu');for(const f of ['core/state.js','trips/catalog.js','trips/packs/first-kyushu.js','core/reader-bootstrap.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/reader.js'])run(k,f);
+assert(k.el('body').innerHTML.includes('已編輯航班'));assert(k.el('body').innerHTML.includes('更新測試'));assert(k.el('body').innerHTML.includes('新增景點'));assert(!k.el('body').innerHTML.includes('<script>安全</script>'));
+assert.equal(vm.runInContext('baseAll.length',k),63);assert.equal(vm.runInContext('planFor(2).rows.length',k),9);assert.equal(vm.runInContext('locations(baseAll[0]).length',k),2);
 for(let d=0;d<6;d++){vm.runInContext('go(0,'+d+')',k);assert.equal((k.el('body').innerHTML.match(/id="entry-/g)||[]).length,b.items.filter(v=>v.day===d).length)}
-vm.runInContext('go(0,2);plan=1;render()',k);assert.equal((k.el('body').innerHTML.match(/id="entry-/g)||[]).length,9);
-vm.runInContext('go(2)',k);assert(k.el('body').innerHTML.includes('書架同步預約及交通'));
-vm.runInContext('go(3)',k);assert(k.el('body').innerHTML.includes('A6 旅行手冊'));assert(k.el('body').innerHTML.includes('../assets/pdf/九州冬旅_A6小冊子_閱讀版.pdf'));
-vm.runInContext('saveExpCfg(0.23,2);TFState.saveExpenses(TF_KYUSHU_ID,[{id:"k",date:"12/28",item:"午餐",cur:"JPY",amt:2000,payer:"甲"}])',k);
+vm.runInContext('go(0,2);setPlan(2,1)',k);assert.equal((k.el('body').innerHTML.match(/id="entry-/g)||[]).length,9);
+vm.runInContext('go(2)',k);assert(k.el('body').innerHTML.includes('原始預約詳細紀錄'));
+vm.runInContext('go(3)',k);assert(k.el('body').innerHTML.includes('A6 旅行手冊'));assert(k.el('body').innerHTML.includes('原版 A6 閱讀 PDF'));
+vm.runInContext('write("rate",0.23);TFState.saveExpenses(payload.id,[{id:"k",date:"12/28",item:"午餐",cur:"JPY",amt:2000,payer:"甲"}])',k);
 let kb=JSON.parse(storage.get('travel_fragments_v86_atlas')).trips.find(t=>t.id==='first-kyushu').body;assert.equal(kb.expenses[0].day,'D3');assert.equal(kb.expCfg.rate,.23);
-assert.equal(vm.runInContext("d=0;plan=0;buildStops().some(x=>x.title==='新增景點')",k),false);
-console.log('Kyushu full rows, alternate plan, 2-place link preserved, booking, PDF, task/expense state and new unknown geocode passed');
+assert.equal(vm.runInContext("pointFor(baseAll.find(x=>x.title==='新增景點'))",k),null);
+assert.equal(vm.runInContext('RD.placeIndex.length',k),62);assert(vm.runInContext('RD.guides["day:2"].includes("直升機")',k));
+console.log('Kyushu universal reader: rows, Plan B, saved edits, multi-location, bookings, original PDFs, expense migration, unknown location passed');
 console.log('PASS');
+
+// V91: enhanced workflows, persistence and per-trip isolation.
+const h=makeCtx(root+'reader/index.html?trip=hongkong-01');
+for(const f of ['core/state.js','trips/catalog.js','trips/packs/hongkong-01.js','core/reader-bootstrap.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/reader.js'])run(h,f);
+const R=expr=>vm.runInContext(expr,h);
+const originalCount=R('baseAll.length'),base0=R('baseAll.filter(v=>v.day===0).length');
+h.prompt=()=> '雨天室內備案';
+R('createPlan(0);setPlan(0,1)');
+assert.equal(R('byDay(0).length'),base0);
+assert.equal(R('baseAll.length'),originalCount);
+R('savePlanForm({preventDefault(){},target:{name:{value:"雨天備案"},rows:{value:"09:30 | 10:30 | 景點 | 室內測試 | 測試地點 | 備案備註"}}},0)');
+assert.equal(R('byDay(0).length'),1);
+assert.equal(R('byDay(0)[0].title'),'室內測試');
+assert.equal(R('baseAll.length'),originalCount);
+R('setPlan(0,0)');
+assert.equal(R('byDay(0).length'),base0);
+R('changeDetails(r=>{r.locations={[rowKey(baseAll[0])]:[{name:baseAll[0].place||baseAll[0].title,coords:[22.3,114.1]},{name:"周邊測試",coords:[22.31,114.12]}]}})');
+assert.equal(R('locations(baseAll[0]).length'),2);
+assert.equal(R('pointFor(baseAll[0])[0]'),22.3);
+R('setBooking(0,"pending")');
+assert.equal(R('bookingStatus(baseAll[0])'),'pending');
+R('saveGuide({preventDefault(){},target:{content:{value:"<script>驗證</script>\\nhttps://example.org"}}},"day:0")');
+assert(!h.el('body').innerHTML.includes('<script>驗證</script>'));
+R('addTask({preventDefault(){},target:{title:{value:"確認護照"}}});checkTask(taskList().length-1,true)');
+assert.equal(R('taskList().at(-1).done'),true);
+const stored=JSON.parse(storage.get('travel_fragments_v86_atlas'));
+const hk=stored.trips.find(x=>x.id==='hongkong-01'),bkk=stored.trips.find(x=>x.id==='bangkok-02');
+assert.equal(hk.body.readerDetails.plans[0].rows.length,1);
+assert.equal(hk.body.readerDetails.guides['day:0'].includes('驗證'),true);
+assert(bkk.body.readerDetails.guides['day:0'].includes('Shama'));assert(!bkk.body.readerDetails.plans[0]);
+assert.equal(hk.body.items.length,25);
+const sum=R('TFCompanion.summarize([{cur:"HKD",amount:100,payer:"甲"},{cur:"TWD",amount:100,payer:"乙"}],"HKD",4,2)');
+assert.equal(sum.total,500);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(sum.transfers)),[{from:'乙',to:'甲',amount:150}]);
+assert(R('TFCompanion.summarize([{cur:"HKD",amount:10,payer:"共同"}],"HKD",4,2).reason.includes("共同")'));
+assert(R('TFCompanion.summarize([{cur:"KRW",amount:100,payer:"甲"}],"HKD",4,2).missing'));
+assert(R('TFCompanion.summarize([{cur:"HKD",amount:10,payer:"甲"}],"HKD",0,2).missing'));
+run(h,'core/booklet.js');
+assert.deepStrictEqual(JSON.parse(R('JSON.stringify(TFBooklet.spreads(8))')),[[8,1],[2,7],[6,3],[4,5]]);
+assert.equal(R('TFCompanion.arcPoints([22.3,114.1],[22.31,114.12]).length'),29);
+assert(R('TFCompanion.kmBetween([22,114],[22.1,114])')>10);
+assert.equal(R('TFCompanion.parsePoint("95,114")'),null);
+assert.equal(R('TFCompanion.parsePoint("22.3，114.1")[0]'),22.3);
+const sect=R('TFBooklet.sections({body:b,days:N,base:baseAll,alternatives:all.filter(x=>x._alt),guides:RD.guides,plans:RD.plans,date:iso,dayTitle,locations,palette})');
+assert(sect.some(x=>x.key.includes('PLAN B')));
+assert(sect.some(x=>x.key==='PLACES'));
+assert(sect.some(x=>x.key.includes('ROUTE')));
+assert(sect.some(x=>x.key==='STAMPS'));
+const h2=makeCtx(root+'reader/index.html?trip=hongkong-01');for(const f of ['core/state.js','trips/catalog.js','trips/packs/hongkong-01.js','core/reader-bootstrap.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/reader.js'])run(h2,f);
+assert.equal(vm.runInContext('planFor(0).rows[0].title',h2),'室內測試');
+assert.equal(vm.runInContext('bookingStatus(baseAll[0])',h2),'pending');
+assert.equal(vm.runInContext('taskList().at(-1).title',h2),'確認護照');
+console.log('V91 plans, data persistence, isolation, multi-location, booking status, guide escaping, task synchronization, safe settlement, route geometry and booklet section/imposition tests passed');
+
+// V96: initial booking lists and selected state consistency against original V95 seeds.
+for(const [id,expected] of [['hongkong-01',6],['bangkok-02',11],['first-kyushu',14],['busan-spring',0]]){
+ const fresh=new Map([['travel_fragments_v86_atlas',JSON.stringify(profile)]]);
+ const r=makeCtx(root+'reader/index.html?trip='+id,fresh);
+ for(const f of ['core/state.js','trips/catalog.js','trips/packs/'+id+'.js','core/reader-bootstrap.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/reader.js'])run(r,f);
+ const evalR=x=>vm.runInContext(x,r);
+ const entries=JSON.parse(evalR('JSON.stringify(bookingEntries().map(v=>({title:v._stay?.name||v.title,kind:v._stay?"stay":managedKind(v),status:bookingStatus(v),day:v.day,alt:v._alt})))'));
+ assert.equal(entries.length,expected,id+': '+JSON.stringify(entries));
+ assert(entries.every(x=>!x.alt),id+' A/B duplicate');
+ assert.equal(entries.filter(x=>x.kind==='stay').length,id==='hongkong-01'?1:id==='bangkok-02'?3:id==='first-kyushu'?4:0);
+ assert(!entries.some(x=>/入境|領取行李|回飯店取行李|退房|加油|划船報到|地下鐵返回|出發前往 BKK 機場/.test(x.title)));
+ evalR('go(2)');assert(r.el('body').innerHTML.includes('全部 '+expected));
+ const cardCount=(r.el('body').innerHTML.match(/class="bk-row |class="bk-stay-wrap"/g)||[]).length;
+ assert.equal(cardCount,expected,'exactly one card per reservation');
+ if(id==='first-kyushu'){
+   assert.equal(entries.filter(x=>x.status==='confirmed').length,10);
+   assert.equal(entries.filter(x=>x.status==='pending').length,2);
+   assert.equal(entries.filter(x=>x.status==='onsite').length,2);
+   evalR('setBookingFilter("pending")');assert.equal((r.el('body').innerHTML.match(/class="bk-row /g)||[]).length,2);
+   assert(r.el('body').innerHTML.includes('ARIAir 直升機'));assert(r.el('body').innerHTML.includes('高千穗峽划船'));
+ }
+ if(id==='hongkong-01'){
+   const initial=evalR('baseAll.length');
+   evalR('setBookingKind(1,"other")');assert.equal(evalR('bookingEntries().length'),expected+1);
+   evalR('setBooking(1,"confirmed");write("code:"+rowKey(all[1]),"local-test");setBookingKind(1,"none")');assert.equal(evalR('bookingEntries().length'),expected);
+   assert.equal(evalR('read("code:"+rowKey(all[1]),"")'),'local-test');assert.equal(evalR('baseAll.length'),initial);
+   evalR('setBookingKind(1,"other")');assert.equal(evalR('bookingStatus(all[1])'),'confirmed');
+   evalR('setBookingKind(1,"none")');
+   const stay=evalR('bookingStayEntries()[0]._i');evalR('setBooking('+stay+',"confirmed")');
+   assert.equal(evalR('bookingStatus(bookingStayEntries()[0])'),'confirmed');
+ }
+ evalR('go(1,0)');assert(r.el('tabs').innerHTML.includes('aria-pressed="true"'));
+ if(id==='first-kyushu')assert(r.el('tabs').innerHTML.includes('12/26'));
+ console.log('V96',id,expected,'unique managed entries; filter/date selection/preservation passed');
+}

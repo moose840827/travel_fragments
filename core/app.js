@@ -95,8 +95,6 @@
      WEB_EDITIONS covers books saved before webUrl existed in local data. */
   const webEditionOf = trip => {
     if (!trip || !trip.body) return '';
-    if (trip.id === 'first-kyushu' && trip.body.start==='2026-12-26' && Number(trip.body.days)===6) return 'reader/kyushu.html?trip=' + encodeURIComponent(trip.id);
-    if (trip.body.webUrl && !String(trip.body.webUrl).includes('moose840827.github.io/kyushu_winter/')) return trip.body.webUrl;
     return 'reader/index.html?trip=' + encodeURIComponent(trip.id);
   };
   const themeNow = () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
@@ -320,7 +318,7 @@
     }
     const artHTML = x.customCover
       ? `<img src="${x.customCover}" alt="${esc(x.name)} 封面">`
-      : coverArtSVG(x);
+      : ([1,2,4].includes(Number(x.vol)) ? `<img src="assets/covers/${({1:'hongkong',2:'bangkok',4:'busan'})[Number(x.vol)]}.svg" alt="${esc(x.name)} 封面插畫">` : coverArtSVG(x));
     return `<div class="front" style="${binding(x)}">
       <div class="edition">
         <small>TRAVEL / FRAGMENTS</small>
@@ -658,7 +656,7 @@
     return bytes;
   };
   async function encodeShare(t) {
-    const json = JSON.stringify(shareSnapshot(t));
+    const snap=shareSnapshot(t);try{if(!window.TFTripCatalog)await TFLoader.script('trips/catalog.js');await TFTripCatalog.load(t.id);TFTripCatalog.apply(snap.body,t.id)}catch(e){console.warn('Destination reference pack unavailable',e)}const json = JSON.stringify(snap);
     if (window.CompressionStream) {
       const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'));
       return 'g.' + b64url(await new Response(stream).arrayBuffer());
@@ -913,6 +911,10 @@
       }).join('') || '<p style="padding:20px 0">這天還沒安排活動，可以點右上角「新增行程」或「匯入」。</p>';
 
       if (canEdit() && tab === '行程') h += `<form class="quickAdd" onsubmit="return TF.quickAdd(event)"><input name="time" placeholder="09:30" inputmode="numeric" aria-label="時間"><input name="title" placeholder="快速新增：地點或活動，Enter 加入" required aria-label="快速新增"><button type="submit" class="primary">加入</button></form>`;
+      if (b.readerDetails?.plans?.[day]) {
+        const bp=b.readerDetails.plans[day];
+        h += `<details><summary>${esc(bp.name)}（${bp.rows?.length||0} 筆）</summary>${(bp.rows||[]).map(a=>`<p>${esc((a.start||'')+' '+a.title)}</p>`).join('')}<a href="${esc(webUrlWithTheme(T))}">開啟隨行版編輯 B 備案</a></details>`;
+      }
       if (day === 2 && b.alt?.length) {
         h += `<details><summary>阿蘇天候備案</summary>${b.alt.map(a => `<p>${esc(a.start + ' ' + a.title)}</p>`).join('')}</details>`;
       }
@@ -1488,6 +1490,8 @@
 
   function loc(v) {
     const q = (v.place || v.title || '').trim();
+    const detail=b?.readerDetails, explicit=detail?.locations?.[v.id]?.[0], xyz=explicit?.name===q&&explicit.coords?explicit.coords:detail?.coordinates?.[q];
+    if(Array.isArray(xyz)&&xyz.length===2&&xyz.every(Number.isFinite)&&Math.abs(xyz[0])<=90&&Math.abs(xyz[1])<=180)return [v.title,q,...xyz];
     const pair = q.match(/^(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)$/);
     if (pair && Math.abs(+pair[1]) <= 90 && Math.abs(+pair[2]) <= 180) return [v.title, q, +pair[1], +pair[2]];
     return points.find(p => p[1] === q || p[0] === q || q.includes(p[0]));
@@ -1514,87 +1518,11 @@
 
   /* === Print Booklet (A6 & A4 4-up Duplex Imposition) === */
   function book() {
-    const cfg = b.bookCfg || { notes: true, place: true, quickref: true };
-    const dayPages = Array.from({ length: b.days }, (_, i) => {
-      const list = items(i);
-      return `<section class="sheet bookPage">
-        <small>DAY ${String(i + 1).padStart(2, '0')}　/　${date(i)}</small>
-        <h3 class="bookDayTitle" title="點一下改當日主題" onclick="TF.dayTheme(${i})">${esc((b.dayThemes && b.dayThemes[i]) || (list[0] ? list[0].title : '自由活動'))}</h3>
-        ${list.map(a => `<div class="bookRow"><b>${esc(a.start || '—')}${a.end ? '–' + esc(a.end) : ''}</b><span><strong>${esc(a.title)}</strong>${cfg.place && a.place && a.place !== a.title ? `<em>${esc(a.place)}</em>` : ''}${cfg.notes && a.note ? `<p>${esc(a.note)}</p>` : ''}</span></div>`).join('') || '<p>本日無排定行程</p>'}
-      </section>`;
-    }).join('');
-    const reserved = b.items.filter(v => v.lock || v.type === '預約' || v.type === '交通' || v.type === '住宿');
-    const quick = cfg.quickref ? `<section class="sheet bookPage"><small>QUICK REFERENCE</small><h3 class="bookDayTitle">預約速查</h3>${reserved.map(v => `<div class="bookRow"><b>D${v.day + 1} ${esc(v.start || '')}</b><span><strong>${esc(v.title)}</strong>${cfg.notes && v.note ? `<p>${esc(v.note)}</p>` : ''}</span></div>`).join('') || '<p>尚無預約項目</p>'}</section>` : '';
-    const pageCount = 1 + b.days + (cfg.quickref ? 1 : 0) + 1;
-    const opt = (key, label) => `<button type="button" class="${cfg[key] ? 'on' : ''}" onclick="TF.bookOpt('${key}')">${cfg[key] ? '✓ ' : ''}${label}</button>`;
-    return `<div class="bookStudio noprint">
-      <h2>手冊產出</h2>
-      <p>依行程資料自動編排 A6 小冊：封面切片 → 每日行程 → 預約速查 → 封底。改行程，手冊即時跟著變。預估 ${pageCount} 頁（自己印拼版 ${Math.ceil(pageCount / 4)} 張 A4 雙面）。</p>
-      <div class="bookOpts">${opt('notes', '放備註')}${opt('place', '放地點')}${opt('quickref', '預約速查頁')}</div>
-      <div class="btnRow">
-        ${btn('A6 列印／另存 PDF', 'window.print()', 'primary')}
-        ${btn('A4 自己印拼版', 'TF.imposeConfirm()', 'border')}
-        ${btn('發佈獨立手冊 HTML', 'TF.publishBook()', 'border')}
-        ${webEditionOf(T) ? btn('開啟網頁版', `window.open('${webEditionOf(T)}','_blank')`, 'border') : ''}
-      </div>
-    </div>
-    <div class="printcover">${face(b)}</div>
-    ${dayPages}${quick}
-    <section class="sheet bookPage bookBack"><small>TRAVEL FRAGMENTS</small><h3 class="bookDayTitle">${esc(b.name)}</h3><p>VOL. ${vol(b)} · ${span(b)}</p><img alt="TRIP WEB QR" width="120" height="120" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(new URL(webEditionOf(T) || './',TFLoader.root.href).href)}"><p><small>TRIP WEB</small></p></section>`;
+    const url=webUrlWithTheme(T)+'&view=book';
+    return `<div class="bookStudio noprint"><h2>精裝旅行手冊</h2><p>使用共用 A6 閱讀及 A4 含 3 mm 出血拼版引擎；依目前行程動態編排。</p><div class="btnRow"><a class="primary" href="${esc(url)}">開啟閱讀／印刷工作室</a>${btn('發佈獨立手冊 HTML','TF.publishBook()','border')}</div><div class="bookOpts">${Array.from({length:b.days},(_,i)=>btn('D'+(i+1)+' 主題','TF.dayTheme('+i+')','border')).join('')}</div></div>`;
   }
-
-  function imposeConfirm() {
-    confirmModal(
-      'A4 雙面拼版列印',
-      '請在列印視窗設定：A4 直式、雙面長邊翻頁、100% 比例、無邊界、關閉頁首頁尾。裁成四份後依頁碼疊放即可裝訂成 A6 小冊。',
-      impose,
-      '開始拼版列印'
-    );
-  }
-
-  function impose() {
-    const holder = document.createElement('div');
-    holder.className = 'proof';
-    document.body.append(holder);
-    const pages = [];
-    function add(html) {
-      const s = document.createElement('section');
-      s.className = 'piece';
-      s.innerHTML = html;
-      holder.append(s);
-      pages.push(s);
-      return s;
-    }
-    add(face(b)).classList.add('piececover');
-    for (let i = 0; i < b.days; i++) {
-      const h = `<small>DAY ${i + 1}　/　${date(i)}</small>`;
-      let s = add(h);
-      for (const a of items(i)) {
-        const row = document.createElement('div');
-        row.textContent = [a.start, a.end, a.title, a.note].filter(Boolean).join('　');
-        s.append(row);
-        if (s.scrollHeight > s.clientHeight) {
-          s = add(h + '　續');
-          s.append(row);
-        }
-      }
-    }
-    pages.forEach((s, i) => s.insertAdjacentHTML('beforeend', '<em>' + String(i + 1).padStart(2, '0') + '</em>'));
-    while (pages.length % 8) add('');
-    for (let j = 0; j < pages.length; j += 8) {
-      for (const order of [[0, 2, 4, 6], [3, 1, 7, 5]]) {
-        const sheet = document.createElement('div');
-        sheet.className = 'paper';
-        holder.append(sheet);
-        order.forEach(i => sheet.append(pages[j + i]));
-      }
-    }
-    const st = document.createElement('style');
-    st.textContent = '@page{size:A4 portrait;margin:0} @media print{body>main{display:none!important}.proof{position:static!important}}';
-    holder.append(st);
-    window.addEventListener('afterprint', () => holder.remove(), { once: true });
-    window.print();
-  }
+  function imposeConfirm(){window.open(webUrlWithTheme(T)+'&view=book','_blank')}
+  function impose(){imposeConfirm()}
 
   /* === Forms & CRUD === */
   const zones = ['Asia/Taipei', 'Asia/Hong_Kong', 'Asia/Tokyo', 'Asia/Seoul', 'Asia/Bangkok', 'Europe/Paris', 'Europe/London', 'America/New_York', 'Australia/Melbourne', 'Africa/Casablanca'];
@@ -2405,7 +2333,7 @@
     if (reader) {
       const t = me.trips.find(t => t.id === reader);
       if (t) {
-        const url = t.id === 'first-kyushu' && t.body.start==='2026-12-26' && Number(t.body.days)===6 ? 'reader/kyushu.html' : 'reader/index.html';
+        const url = 'reader/index.html';
         location.replace(url + '?trip=' + encodeURIComponent(t.id) + '&theme=' + themeNow());
         return;
       }

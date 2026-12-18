@@ -529,3 +529,13 @@ html[data-theme="dark"] dialog#codeDialog .dlg-del{background:#3b2c2b;color:#ffc
   .tabs button{padding:7px 4px;font-size:13px}
 }
 @media (max-width:680px){input,select,textarea{font-size:16px !important}}
+
+/* V91 shared companion panels */
+.tf-status {font:inherit;font-size:13px;max-width:125px;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);flex:none}
+.tf-settle{margin:12px 0;padding:10px 14px;background:var(--mist);box-shadow:none;border:1px solid var(--line)}
+.tf-settle-rows{display:grid;gap:6px;margin:10px 0}.tf-settle-rows>div{display:flex;justify-content:space-between;gap:12px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.tf-wx h3{margin:16px 0 8px}.tf-wx-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.tf-wx-grid>div{display:flex;align-items:center;flex-direction:column;gap:2px;border-radius:9px;background:var(--mist);padding:7px 2px;font-size:11px;line-height:1.4}.tf-wx-grid>div>b{font-size:19px}.tf-wx-grid .on{background:var(--blue);color:#fff}.tf-wx-grid small{font-size:10px}
+.tf-task-list>div{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}.tf-task-list label{min-width:0;overflow-wrap:anywhere;flex:1}.tf-inline-form{display:flex;gap:8px;margin:12px 0 0}.tf-inline-form input{flex:1;min-width:0}
+@media(max-width:520px){.tf-wx-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tf-status{max-width:110px}.bk-hotel{flex-wrap:wrap}.bk-hotel>div:nth-child(2){flex:1;min-width:140px}.tf-settle-rows>div{font-size:14px}}
+
+.tf-inline-form input,.tf-task-list~form input{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}

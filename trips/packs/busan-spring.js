@@ -1,0 +1,1 @@
+window.TFTripPacks??={};window.TFTripPacks["busan-spring"]={"version":1,"cover":"busan","center":[35.1796,129.0756],"weather":[{"name":"釜山","coords":[35.1796,129.0756]}],"guides":{},"places":[],"sub":{}};

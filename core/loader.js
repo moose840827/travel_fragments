@@ -7,14 +7,18 @@ function css(p){let k='c:'+p;if(cache.has(k))return cache.get(k);let promise=new
 function map(){return window.L?Promise.resolve():Promise.all([css('assets/vendor/leaflet.css'),script('assets/vendor/leaflet.js')])}
 async function text(p){const r=await fetch(url(p));if(!r.ok)throw Error('Unable to load '+p);return r.text()}
 async function exportReader(data){
-const [shell,base,extra,mapCss,mapJs,reader]=await Promise.all(['reader/index.html','styles/reader.css','styles/reader-generic.css','assets/vendor/leaflet.css','assets/vendor/leaflet.js','core/reader.js'].map(text));
+if(window.TFLoader){if(!window.TFTripCatalog)await script('trips/catalog.js');await TFTripCatalog.load(data.id);TFTripCatalog.apply(data.body,data.id);data.center=data.body.readerDetails?.center||data.center;if(!data.coverData&&!data.body.customCover){const key=data.body.readerDetails?.cover||'generic';try{const r=await fetch(url('assets/covers/'+(['hongkong','bangkok','kyushu','busan'].includes(key)?key:'generic')+'.svg'));if(r.ok){const blob=await r.blob();data.coverData=await new Promise((resolve,reject)=>{const f=new FileReader();f.onload=()=>resolve(f.result);f.onerror=reject;f.readAsDataURL(blob)})}}catch{}}}
+const [shell,base,extra,v95,mapCss,mapJs,companion,readerBase,readerExtras,booklet,reader]=await Promise.all(['reader/index.html','styles/reader.css','styles/reader-generic.css','styles/reader-v95.css','assets/vendor/leaflet.css','assets/vendor/leaflet.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/booklet.js','core/reader.js'].map(text));
+const safeScript=s=>'<script>'+s.replace(/<\/script/gi,'<\\/script')+'</script>';
 return shell
-.replace('<link rel="stylesheet" href="../styles/reader.css">',()=>'<style>'+mapCss+base+extra+'</style>')
+.replace('<link rel="stylesheet" href="../styles/reader.css">',()=>'<style>'+mapCss+base+extra+v95+'</style>')
 .replace('<link rel="stylesheet" href="../styles/reader-generic.css">','')
+.replace('<link rel="stylesheet" href="../styles/reader-v95.css">','')
 .replace('<link rel="manifest" href="../manifest.webmanifest">','')
-.replace(/<script src="\.\.\/core\/(state|loader|reader-bootstrap)\.js"><\/script>/g,'')
+.replace(/<script src="\.\.\/core\/(state|loader)\.js"><\/script>/g,'')
 .replace('<script type="application/json" id="trip-data"></script>',()=>'<script type="application/json" id="trip-data">'+JSON.stringify(data).replace(/</g,'\\u003c')+'</script>')
-.replace('<script src="../core/reader.js"></script>',()=>'<script>'+mapJs+'</script><script>'+reader+'</script>');
+.replace('<script src="../core/reader-start.js"></script>',()=>[mapJs,companion,readerBase,readerExtras,booklet,reader].map(safeScript).join(''));
+
 }
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register(url('sw.js'),{scope:root.href}).catch(e=>console.warn('Offline setup unavailable',e));
 window.TFLoader={root,url,script,css,map,text,exportReader};
