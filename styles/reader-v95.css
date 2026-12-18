@@ -109,3 +109,8 @@ html[data-theme="dark"] .entry.locked .tag{background:var(--tf-selected-bg);colo
 @media(max-width:700px){.stop b{display:block}.stop .tag,.stop .nowtag{display:inline-block;margin-top:6px}}
 html[data-theme="dark"] .tabs button{background:var(--mist);color:var(--ink)}
 html[data-theme="dark"] .tabs .on{background:var(--tf-selected-bg);color:var(--tf-selected-fg)}
+
+/* V103: filled-button shadow follows the book theme colour,
+   not a hard-coded Kyushu-blue glow (geometry unchanged). */
+.solid{box-shadow:0 10px 22px -10px color-mix(in srgb,var(--blue) 55%,transparent)!important}
+html[data-theme="dark"] .solid{box-shadow:0 10px 22px -10px color-mix(in srgb,var(--blue) 65%,transparent)!important}

@@ -49,7 +49,7 @@
     background: var(--blue);
     color: #fff;
     padding: 11px 20px;
-    box-shadow: 0 3px 10px rgba(0, 79, 240, .18);
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--blue) 18%, transparent);
   }
   .primary:hover { background: var(--blue-dark); color: #fff; }
   .danger { color: #b42318; border: 1px solid #f2c6c2; background: #fff5f5; }
@@ -821,7 +821,7 @@
     flex: none;
   }
   .days b { letter-spacing: .07em; font: 700 11.5px/1.7 Arial, sans-serif; display: block; }
-  .days .primary { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 3px 10px rgba(0, 79, 240, .18); }
+  .days .primary { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 3px 10px color-mix(in srgb, var(--blue) 18%, transparent); }
 
   .reading article {
     grid-template-columns: 92px minmax(0, 1fr) auto;
@@ -1455,7 +1455,7 @@
     .title:not(.tripTitle) > button.primary {
       position: fixed; right: 16px; bottom: 20px; z-index: 40;
       padding: 13px 20px; font-size: 15px; border-radius: 999px;
-      box-shadow: 0 10px 24px rgba(11, 68, 201, .35);
+      box-shadow: 0 10px 24px rgba(31, 41, 55, .28);
     }
     /* Editor title + commands */
     .tripTitle { flex-direction: column; align-items: stretch; gap: 10px; margin: 14px 0 10px; }
@@ -1599,3 +1599,11 @@ html[data-theme="dark"] .cta button,html[data-theme="dark"] .cta a{background:#2
 html[data-theme="dark"] .rail{background:linear-gradient(125deg,#1d2127 21%,#22262d 22% 38%,#1a1e24 39%);border-bottom:10px solid #2b3038;box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
 html[data-theme="dark"] .shelfNum{color:#9aa7b8}
 @media(max-width:680px){.catalog .cta{padding-right:72px}}
+
+/* V103: FAB + absolutely centred (hide label span, SVG block);
+   neutral cool-grey shadow, no blue glow on the shelf. */
+@media(max-width:680px){
+  .title:not(.tripTitle) > button.primary{display:flex;align-items:center;justify-content:center;line-height:0}
+  .title:not(.tripTitle) > button.primary span{display:none}
+  .title:not(.tripTitle) > button.primary svg{display:block;margin:0;flex:none}
+}
