@@ -109,7 +109,7 @@ assert.equal(vm.runInContext('taskList().at(-1).title',h2),'確認護照');
 console.log('V91 plans, data persistence, isolation, multi-location, booking status, guide escaping, task synchronization, safe settlement, route geometry and booklet section/imposition tests passed');
 
 // V96: initial booking lists and selected state consistency against original V95 seeds.
-for(const [id,expected] of [['hongkong-01',6],['bangkok-02',11],['first-kyushu',14],['busan-spring',0]]){
+for(const [id,expected] of [['hongkong-01',6],['bangkok-02',10],['first-kyushu',14],['busan-spring',0]]){
  const fresh=new Map([['travel_fragments_v86_atlas',JSON.stringify(profile)]]);
  const r=makeCtx(root+'reader/index.html?trip='+id,fresh);
  for(const f of ['core/state.js','trips/catalog.js','trips/packs/'+id+'.js','core/reader-bootstrap.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/reader.js'])run(r,f);

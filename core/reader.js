@@ -63,7 +63,7 @@ function togglePlay(){if(playing){stopPlay();return}if(!route.length)return;if(s
 let bookingFilter='all';
 function setBookingFilter(s){if(s==='all'||Object.hasOwn(TFCompanion.statusLabels,s)){bookingFilter=s;render()}}
 function bookingView(){
- const a=bookingEntries(),counts={confirmed:0,pending:0,onsite:0,record:0};
+ const a=bookingEntries(),counts={confirmed:0,pending:0,cancelled:0,onsite:0,record:0};
  a.forEach(x=>counts[bookingStatus(x)]++);
  const active=a.filter(v=>bookingFilter==='all'||bookingStatus(v)===bookingFilter);
  const row=v=>'<div class="bk-row '+(bookingStatus(v)==='pending'?'warn':'')+'"><div class="bk-date">'+short(v.day)+'<br>'+esc(v.start||'')+(v._alt?' · B':'')+'</div><div class="bk-content"><b>'+esc(v.title)+'</b><span>'+esc(v.note||v.place||'尚無備註')+'</span><div class="links">'+codeChip(v)+placeLink(v,'地圖')+'</div></div><div class="bk-controls">'+statusSelect(v)+'<button class="bk-remove" onclick="setBookingKind('+v._i+',\'none\')">移出管理</button></div></div>';
@@ -73,7 +73,7 @@ function bookingView(){
   const list=active.filter(v=>(v._stay?'stay':managedKind(v))===k);
   return list.length?'<h3 class="bk-sec">'+name+' <small>'+list.length+' 項</small></h3><div class="bk-list">'+list.map(k==='stay'?lodging:row).join('')+'</div>':'';
  }).join('');
- return '<div class="card bk-head"><div class="day">BOOKINGS</div><h2>預約管理</h2><p class="sub">只顯示需管理的票券、住宿與預約活動。行程鎖定不代表已預約；未有證據的狀態顯示「未標記」。B 備案的相同服務不重複列出。</p><div class="opts tf-booking-filters" role="group" aria-label="篩選預約狀態">'+filterButtons+'</div></div>'+(sections||'<div class="card"><p class="sub">'+(a.length?'此狀態沒有預約項目。':'尚無需管理的預約。可從下方手動納入行程。')+'</p></div>')+bookingEditor()+checklist()+bookingReference();
+ return '<div class="card bk-head"><div class="day">BOOKINGS</div><h2>預約管理</h2><p class="sub">只顯示需管理的票券、住宿與預約活動。行程鎖定不代表已預約；未有證據的狀態顯示「狀態未確認」。B 備案的相同服務不重複列出。</p><div class="opts tf-booking-filters" role="group" aria-label="篩選預約狀態">'+filterButtons+'</div></div>'+(sections||'<div class="card"><p class="sub">'+(a.length?'此狀態沒有預約項目。':'尚無需管理的預約。可從下方手動納入行程。')+'</p></div>')+bookingEditor()+checklist()+bookingReference();
 }
 function bookingReference(){if(!referenceCurrent()||!RD.reference)return '';return '<details class="guide-fold tf-reference"><summary>原始預約詳細紀錄</summary><p class="sub">原始旅行內容供參考；最新狀態請看上方，私人憑證不匯出。</p>'+guideText(RD.reference)+'</details>'+((RD.pending||[]).length?'<details class="guide-fold"><summary>原始待辦速查</summary>'+RD.pending.map((x,i)=>'<p><label><input type="checkbox" '+(read('reference-task:'+i,false)?'checked':'')+' data-key="reference-task:'+i+'" onchange="write(this.dataset.key,this.checked)"> '+esc(x.join('｜'))+'</label></p>').join('')+'</details>':'')}
 const currency=live&&window.TFState?(TFState.trip(payload.id)?.body.expCfg?.cur||TFState.currency(b)):({香港:'HKD',泰國:'THB',日本:'JPY',韓國:'KRW',台灣:'TWD',法國:'EUR',英國:'GBP',美國:'USD'}[b.country]||'TWD');

@@ -10,7 +10,7 @@ assert(!bk.includes('emblem'),'no landmark emblem');
 assert(bk.includes('fill="currentColor"')&&bk.includes('color="${ink}"'),'logo brand color');
 assert(bk.includes('TRAVEL')&&bk.includes('FRAGMENTS')&&bk.includes('旅 行 切 片')&&bk.includes('TRIP WEB'),'back fixed elements');
 assert(fs.readFileSync('core/app.js','utf8').includes(pts),'shelf same logo path');
-assert(fs.readFileSync('sw.js','utf8').includes('tf-v107-core-1'));
+assert(fs.readFileSync('sw.js','utf8').includes('tf-v108-core-1'));
 assert(fs.readFileSync('sw.js','utf8').includes('assets/brand/travel-fragments-logo-adaptive.svg'));
 // four books: logo color == spine color (both ${ink}), same geometry
 for(const k of ['hongkong','bangkok','kyushu','busan'])assert(bk.includes(k+':{'),'design '+k);

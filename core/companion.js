@@ -5,8 +5,8 @@ const num=x=>Number(x), fmt=x=>Math.round(x).toLocaleString('zh-TW');
 const validPoint=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180;
 function parsePoint(s){const m=String(s||'').trim().match(/^(-?\d+(?:\.\d+)?)\s*[,，]\s*(-?\d+(?:\.\d+)?)$/);const p=m?[+m[1],+m[2]]:null;return validPoint(p)?p:null}
 // V96: reservation relevance is independent of itinerary type, time lock and status.
-const statusLabels={confirmed:'已確認',pending:'待確認',onsite:'現場安排',record:'未標記'};
-const bookingKinds={transport:'交通票券／租車',stay:'住宿預訂',activity:'活動與門票',other:'其他預約'};
+const statusLabels={confirmed:'已確認',pending:'待預約',cancelled:'已取消',onsite:'現場安排',record:'狀態未確認'};
+const bookingKinds={transport:'交通票券／租車',stay:'住宿預訂',dining:'餐飲預訂',ticket:'門票',activity:'活動與體驗',other:'其他預約'};
 const booked=/已(?:成功)?(?:預約|訂位|訂房|訂票|訂妥|購票|付款|出票|確認預訂|確認預約)|預約完成|訂位成功|確認訂單|confirmed booking|booking confirmed/i;
 const pending=/待(?:預約|訂位|訂房|購票|訂票|確認(?:預約|訂單|時段|座位|票券|價格))|(?:暫定|未完成|未|尚未|需|需要|須|要|建議|提前|另行|事先)(?:[，、 ]*依實際)?[，、 ]*(?:預約|訂位|訂房|購票|訂票)|預約(?:待確認|中|尚未確認|時段待定)|依實際預約時段|候補(?:座位|名單|票券)?|reservation pending/i;
 const onsite=/現場(?:購票|買票|購買|安排|預約|抽號碼牌|付費)|當[日天](?:現場)?(?:購票|買票|購買)|先抽號碼牌|walk[ -]?in/i;
@@ -28,11 +28,12 @@ function bookingKind(v){
  const transportService=/ASO BOY|KAWASEMI YAMASEMI|觀光列車|指定席|預約.{0,8}(?:車票|列車|船票|接送)|搭船前往沙美島|離開沙美島返回曼谷|渡輪|船票/i.test(title);
  if(flight||rental||transportService)return 'transport';
  if(type==='住宿')return 'stay';
- const reservationEvidence=booked.test(text)||pending.test(text)||onsite.test(text)||/(?:^|[（(、，；\s])預約\s*\d{1,2}:\d{2}/.test(title);
+ const reservationEvidence=booked.test(text)||pending.test(text)||/(?:^|[（(、，；\s])預約\s*\d{1,2}:\d{2}/.test(title);
  if(type==='預約')return 'activity';
  // A ticketed main attraction, not related transit, shopping or its evening show.
- if(/^(?:全天)?(?:香港)?迪士尼樂園$|^山頂纜車\s*[→➜]|精油按摩|按摩與參觀|^柳川冬季暖爐舟$/.test(title))return 'activity';
- if(reservationEvidence)return type==='交通'?'transport':type==='景點'||type==='餐飲'?'activity':'other';
+ if(/^(?:全天)?(?:香港)?迪士尼樂園$|^山頂纜車\s*[→➜]/.test(title))return 'ticket';
+ if(/精油按摩|按摩與參觀|^柳川冬季暖爐舟$/.test(title)&&!onsite.test(text))return 'activity';
+ if(reservationEvidence)return type==='交通'?'transport':type==='餐飲'?'dining':type==='景點'?'ticket':'other';
  return null;
 }
 const isBooking=v=>bookingKind(v)!==null;
