@@ -2223,6 +2223,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .worldStage { aspect-ratio: auto; height: 320px; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; }
     .worldStage svg { width: 240%; height: auto; max-width: none; }
   }
+
+  .shareBanner.backupLine { padding: 7px 8px 7px 14px; font-size: 13px; gap: 8px; margin: 8px 0; align-items: center; }
+  .shareBanner.backupLine span { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shareBanner.backupLine button { padding: 6px 12px; font-size: 13px; flex: 0 0 auto; }
 </style>
 </head>
 <body>
@@ -2411,8 +2415,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const ageDays = at ? (Date.now() - Date.parse(at)) / 86400000 : Infinity;
     if (ageDays < 14) return '';
     try { const d = +localStorage.getItem('tf_backup_dismiss') || 0; if (Date.now() - d < 7 * 86400000) return ''; } catch {}
-    const when = at ? `上次備份 ${at.slice(0, 10)}，已超過兩週。` : '尚未備份過。';
-    return `<div class="shareBanner" role="note"><span><strong>編輯資料只存在這台瀏覽器。</strong>${when}清快取或換裝置會遺失，請下載完整備份保存。</span>${btn('立即備份', 'TF.backup()', 'primary')}<button type="button" aria-label="關閉提醒" onclick="TF.dismissBackup()">✕</button></div>`;
+    const when = at ? `上次備份 ${at.slice(0, 10)}` : '尚未備份';
+    return `<div class="shareBanner backupLine" role="note"><span>${when}，資料只存在這台瀏覽器</span>${btn('立即備份', 'TF.backup()', 'primary')}<button type="button" aria-label="關閉提醒" onclick="TF.dismissBackup()">✕</button></div>`;
   }
 
   function download(name, data, type = 'application/json') {
