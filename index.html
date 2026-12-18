@@ -2246,6 +2246,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   .bookDayTitle { cursor: pointer; }
   .bookBack img { display: block; margin: 16px 0 6px; }
+
+  .moveBtns button { min-height: 36px; min-width: 36px; font-size: 15px; }
+  .stopCard select { font-size: 13px; padding: 6px 4px; max-width: 64px; }
 </style>
 </head>
 <body>
@@ -3259,7 +3262,7 @@ ${'</scr'+'ipt>'}</body></html>`;
             <a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=${q}">${art.Navigation} ${esc(v.place || '搜尋地點')} ↗</a>
             ${tab === '地圖' && last ? `<br><a target="_blank" rel="noreferrer" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(last.place || last.title)}&destination=${q}">由上一站出發 ↗</a>` : ''}
           </div>
-          ${canEdit() ? `<span class="moveBtns"><button type="button" aria-label="上移" onclick="TF.nudge(${idx},-1)">↑</button><button type="button" aria-label="下移" onclick="TF.nudge(${idx},1)">↓</button></span>` + action('編輯', 'TF.edit(' + idx + ')', 'Pencil', 'iconOnly') : ''}
+          ${canEdit() ? `<span class="moveBtns"><button type="button" aria-label="上移" onclick="TF.nudge(${idx},-1)">↑</button><button type="button" aria-label="下移" onclick="TF.nudge(${idx},1)">↓</button></span><select aria-label="移至別天" onchange="TF.moveDay(${idx},this.value)"><option value="">移天</option>${Array.from({length:b.days},(_,n)=>n===day?'':`<option value="${n}">D${n+1}</option>`).join('')}</select>` + action('編輯', 'TF.edit(' + idx + ')', 'Pencil', 'iconOnly') : ''}
         </article>`;
       }).join('') || '<p style="padding:20px 0">這天還沒安排活動，可以點右上角「新增行程」或「匯入」。</p>';
 
@@ -4065,7 +4068,7 @@ ${'</scr'+'ipt>'}</body></html>`;
 
   function edit(i) {
     const v = i >= 0 ? b.items[i] : { day, type: '景點', title: '', start: '', end: '', place: '', note: '', lock: false };
-    const dayOpts = Array.from({ length: b.days }, (_, n) => `D${n + 1} · ${date(n)}`);
+    const dayOpts = Array.from({ length: b.days }, (_, n) => `D${n + 1} · ${date(n).slice(5)}`);
     pop(
       i < 0 ? '新增一站' : '編輯行程',
       field('名稱', 'title', v.title, 'text', 'required') +
@@ -4078,7 +4081,7 @@ ${'</scr'+'ipt>'}</body></html>`;
       field('地點或地址', 'place', v.place, 'text', 'placeholder="可輸入地點名稱或 緯度,經度"') +
       field('備註（旅伴可見）', 'note', v.note) +
       `<label class="check"><input type="checkbox" name="lock" ${v.lock ? 'checked' : ''}> 鎖定時間及日期</label>` +
-      (i >= 0 && !v.lock ? `<div class="btnRow">${btn('刪除此站', `TF.deleteStop(${i})`, 'danger')}</div>` : ''),
+      (i >= 0 ? `<div class="btnRow">${btn('刪除此站', `TF.deleteStop(${i})`, 'danger')}</div>` : ''),
       x => {
         x.type = types[x.type];
         x.day = +x.day;
@@ -4361,6 +4364,7 @@ ${'</scr'+'ipt>'}</body></html>`;
       const tmpE = a.end; a.end = other.end; other.end = tmpE;
       persist(); draw();
     },
+    moveDay: (idx, d) => { if (d === '') return; b.items[idx].day = +d; persist(); draw(); },
     quickAdd: e => {
       e.preventDefault();
       const f = e.target;
