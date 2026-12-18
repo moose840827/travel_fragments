@@ -2235,6 +2235,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
     .title:not(.tripTitle) > button.primary svg { width: 26px; height: 26px; }
   }
+
+  .worldStage { scrollbar-width: none; }
+  .worldStage::-webkit-scrollbar { display: none; }
 </style>
 </head>
 <body>
@@ -2654,7 +2657,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     return `<section class="atlas" aria-label="旅遊國家足跡地圖">
       <div class="atlasHead">
         <div>
-          <small>TRAVEL ATLAS · 旅遊足跡地圖</small>
+          <small>TRAVEL ATLAS · 旅遊足跡地圖（左右滑動）</small>
           <h2>已收藏的旅行國家</h2>
         </div>
         <div class="atlasStats">
@@ -3217,6 +3220,10 @@ ${'</scr'+'ipt>'}</body></html>`;
 
     if (!b) {
       root.innerHTML = h + library();
+      requestAnimationFrame(() => {
+        const stage = document.querySelector('.worldStage');
+        if (stage && window.innerWidth <= 680) stage.scrollLeft = stage.scrollWidth * 0.58;
+      });
       return;
     }
 
