@@ -51,7 +51,7 @@
 
   /* === User's Geometric Ridge / Open-Book Brand Mark === */
   const BRAND_SVG = `<svg viewBox="0 0 80 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <polygon points="2,24 27,12 40,2 53,11 78,24 56,19 42,12 31,19" fill="#004ff0"/>
+    <polygon points="2,24 27,12 40,2 53,11 78,24 56,19 42,12 31,19" fill="currentColor"/>
   </svg>`;
 
   /* === Lucide-style Inline SVG Icons === */
@@ -882,6 +882,13 @@
   function draw() {
     root.className = b ? ('reading' + (quickMode && tab === '行程' ? ' quickmode' : '')) : 'home';
     root.style.cssText = b ? binding(b) : '';
+    { const st=document.documentElement.style;
+      if(b){const c=ink(b),mix=(base,p)=>{const a=c.slice(1).match(/../g).map(x=>parseInt(x,16)),d=base.slice(1).match(/../g).map(x=>parseInt(x,16));return '#'+a.map((v,i)=>Math.round(v*p+d[i]*(1-p)).toString(16).padStart(2,'0')).join('')};
+        const dark=themeNow()==='dark';
+        st.setProperty('--blue',dark?mix('#ffffff',.65):c);
+        st.setProperty('--blue-dark',mix('#000000',.72));
+        st.setProperty('--mist',dark?mix('#292524',.22):mix('#faf8f4',.12));
+      } else {['--blue','--blue-dark','--mist'].forEach(k=>st.setProperty(k,''));} }
     let h = mast();
 
     if (!b) {

@@ -55,3 +55,31 @@ html[data-theme="dark"] .mapmeta{color:#b1c2e4!important}
 /* Selected/filled accent: foreground follows contrast-checked variable */
 .tabs .on,.opts .on,nav .on,.solid,.stopchip.on,.stopchip.on small,.stopchip.on b,.bk-nights span,.exp-form button,.book-actions button,.book-actions button span,.dlg-save,.maptools button.on,.pin span,.vehiclelabel,.nowbtn,.nowtag{color:var(--tf-selected-fg,#fff)}
 .tf-source a,.leaflet-tooltip,.leaflet-bar a{color:var(--deep)}
+
+/* V100: on light representative-colour surfaces (--mist cards/panels),
+   titles/main text use the darkened representative colour (--deep,
+   contrast-checked >=4.5:1 on the tint) instead of navy ink, so e.g.
+   Hong Kong's pale-pink booking cards read in deep red. Small body
+   text keeps the navy/muted hierarchy; filled selected states keep
+   their contrast-checked foreground (never red-on-red). */
+html:not([data-theme="dark"]) :is(.bk-row b,.bk-hotel h3,.bk-card h3,.bk-st,.entry.locked .stop b,.exp-item,.bookletpanel h3,.tf-plan-row label){color:var(--deep)}
+/* V100 AA fixes (WCAG AA: normal text >=4.5:1, large >=3:1, UI >=3:1):
+   generic links use --deep on the tint (accent itself fails on white
+   for HK red 4.45 / Bangkok yellow 2.07); selected stop-card sub text
+   follows the contrast-checked selected foreground; active map pin
+   sits on warm brown, where white is 5.19:1. */
+a{color:var(--deep)}
+.stopchip.on span{color:var(--tf-selected-fg,#fff)}
+.pin.active span{color:#fff!important}
+.mapdetail .links a{color:var(--deep);border-color:var(--deep)}
+html[data-theme="dark"] .mapdetail .links a{color:#a9c3ff;border-color:#354c83}
+/* V100 dark tone: Kyushu dark tokens are the baseline (paper #141d32,
+   card #202d49, ink #f3f6ff); only the representative hue changes.
+   Selected fill = lightened representative, its foreground and the
+   dark --deep/--mist are generated per book and AA-checked in JS. */
+html[data-theme="dark"] :is(.tabs .on,nav .on,.solid,.opts .on,.book-actions button:not(.secondary),.tf-booking-filters button.on,.exp-form button,.dlg-save){background:var(--tf-selected-bg,#2f5fd0);color:var(--tf-selected-fg,#fff)}
+html[data-theme="dark"] :is(.series-no,.bk-nights span,.pin span,.playmain){color:var(--tf-accent-fg,#fff)}
+html[data-theme="dark"] .pin.active span{color:#fff!important}
+html[data-theme="dark"] .stopchip.on,html[data-theme="dark"] .stopchip.on :is(small,b,span){color:var(--tf-deep-on-light,#1641a6)}
+html[data-theme="dark"] .entry.locked .tag{background:var(--tf-selected-bg,#2f5fd0);color:var(--tf-selected-fg,#fff)}
+html[data-theme="dark"] body :is(.series-no,.bk-nights span,.pin span,.playmain){color:var(--tf-accent-fg,#fff)!important}
