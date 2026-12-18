@@ -2227,6 +2227,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .shareBanner.backupLine { padding: 7px 8px 7px 14px; font-size: 13px; gap: 8px; margin: 8px 0; align-items: center; }
   .shareBanner.backupLine span { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .shareBanner.backupLine button { padding: 6px 12px; font-size: 13px; flex: 0 0 auto; }
+
+  @media (max-width: 680px) {
+    .title:not(.tripTitle) > button.primary {
+      width: 56px; height: 56px; padding: 0; border-radius: 50%;
+      display: grid; place-items: center; font-size: 0;
+    }
+    .title:not(.tripTitle) > button.primary svg { width: 26px; height: 26px; }
+  }
 </style>
 </head>
 <body>
