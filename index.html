@@ -3002,11 +3002,30 @@ h1{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,B
 .stop h3{margin:0 0 4px;font-size:16px}.stop p{margin:0;color:var(--muted);font-size:13px}
 .stop a{color:var(--c);font-size:13px;text-decoration:none}
 footer{color:var(--muted);font-size:12px;margin-top:36px;text-align:center}
+.hero{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:34px 26px 28px;margin:14px 0}
+.hero:before{content:'';position:absolute;right:-150px;top:-90px;width:300px;height:300px;background:var(--c);opacity:.92;transform:rotate(24deg);border-radius:36px}
+.hero:after{content:'';position:absolute;right:44px;bottom:-110px;width:190px;height:190px;background:var(--c);opacity:.28;transform:rotate(-18deg);border-radius:28px}
+.hero>*{position:relative;z-index:1}
+.hero .vol{font-weight:800;letter-spacing:.18em;color:var(--c);font-size:13px}
+.hero h1{font-size:clamp(40px,9vw,68px);margin:8px 0 6px;line-height:1.05}
+.tabs{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 18px;cursor:pointer;font-weight:700}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.nowNext{background:var(--c);color:#fff;border-radius:16px;padding:16px 18px;margin:12px 0}
+.nowNext small{opacity:.85;letter-spacing:.14em;font-weight:700}
+.nowNext b{display:block;font-size:19px;margin:4px 0}
+.stop{position:relative}
+.stop .no{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+body.quick .stop p,body.quick .stop a{display:none}
+body.quick .stop{padding:10px 14px}
+.tag{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--muted);margin-left:8px}
+
 </style></head><body><div class="wrap">
 <header><a class="back" href="https://moose840827.github.io/travel_fragments/">← 旅行書架</a><span class="sub">TRAVEL FRAGMENTS · VOL. ${vol(b)}</span></header>
-<h1>${title}</h1>
-<div class="sub" id="meta"></div><div class="bar"></div>
+<section class="hero"><div class="vol">VOL. ${vol(b)} · TRAVEL FRAGMENTS</div><h1>${title}</h1><div class="sub" id="meta"></div></section>
 <div class="wx" id="wx"></div>
+<nav class="tabs" id="tabs"></nav>
+<div id="nowNext"></div>
 <div class="days" id="days"></div>
 <div id="map"></div>
 <main id="list"></main>
@@ -3017,13 +3036,29 @@ ${'<scr'+'ipt>'}
 const SNAP=${data};const B=SNAP.body;let day=0,map=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const dstr=i=>{const d=new Date(B.start+'T00:00:00');d.setDate(d.getDate()+i);return d.toISOString().slice(0,10)};
+const dstr=i=>{const d=new Date(B.start+'T00:00:00');d.setDate(d.getDate()+i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 $('meta').textContent=B.start+' 起 · '+B.days+' 天 · '+(B.country||'');
+let tab='行程';function setTab(t){tab=t;render()}
 function render(){
+  $('tabs').innerHTML=['行程','地圖','預約'].map(t=>'<button data-t="'+t+'" class="'+(t===tab?'on':'')+'" onclick="setTab(this.dataset.t)">'+t+'</button>').join('')+'<button onclick="document.body.classList.toggle(this.dataset.q)" data-q="quick">速覽</button>';
+  const today=new Date().toLocaleDateString('sv-SE');
+  const di=Math.round((Date.parse(today)-Date.parse(B.start))/86400000);
+  if(di>=0&&di<B.days){
+    const now=new Date().toTimeString().slice(0,5);
+    const a=B.items.filter(x=>x.day===di).sort((x,y)=>(x.start||'').localeCompare(y.start||''));
+    const cur=[...a].reverse().find(x=>(x.start||'')<=now);
+    const nxt=a.find(x=>(x.start||'')>now);
+    $('nowNext').innerHTML='<div class="nowNext"><small>NOW · DAY '+(di+1)+'</small><b>'+esc(cur?cur.title:'尚未開始')+'</b>'+(nxt?'<span>接著 '+esc(nxt.start)+' '+esc(nxt.title)+'</span>':'<span>今天行程結束</span>')+'</div>';
+  } else $('nowNext').innerHTML='';
+  $('days').style.display=tab==='預約'?'none':'flex';
   $('days').innerHTML=Array.from({length:B.days},(_,i)=>'<button class="'+(i===day?'on':'')+'" onclick="day='+i+';render()">DAY '+(i+1)+' '+dstr(i).slice(5).replace('-','/')+'</button>').join('');
-  const a=B.items.filter(x=>x.day===day).sort((x,y)=>(x.start||'').localeCompare(y.start||''));
-  $('list').innerHTML=a.map(v=>'<article class="stop"><time>'+esc(v.start||'待定')+'<em>'+esc(v.end||'')+'</em></time><div><h3>'+esc(v.title)+'</h3><p>'+esc(v.note||'')+'</p>'+(v.place?'<a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.place)+'">'+esc(v.place)+' ↗</a>':'')+'</div></article>').join('')||'<p>這天還沒安排活動。</p>';
-  drawMap(a);
+  let a;
+  if(tab==='預約'){a=B.items.filter(x=>['預約','交通','住宿'].includes(x.type)).sort((x,y)=>x.day-y.day||(x.start||'').localeCompare(y.start||''));}
+  else a=B.items.filter(x=>x.day===day).sort((x,y)=>(x.start||'').localeCompare(y.start||''));
+  $('map').style.display=tab==='地圖'?'block':'none';
+  $('list').style.display=tab==='地圖'?'none':'block';
+  $('list').innerHTML=a.map((v,i)=>'<article class="stop"><span class="no">'+(i+1)+'</span><time>'+esc(v.start||'待定')+'<em>'+esc(v.end||'')+'</em></time><div><h3>'+esc(v.title)+(tab==='預約'?'<span class="tag">DAY '+(v.day+1)+' '+esc(v.type)+'</span>':'')+'</h3><p>'+esc(v.note||'')+'</p>'+(v.place?'<a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.place)+'">'+esc(v.place)+' ↗</a>':'')+'</div></article>').join('')||'<p>這天還沒安排活動。</p>';
+  if(tab==='地圖')drawMap(a);
 }
 async function coords(place){
   const cache=JSON.parse(localStorage.getItem('tf_geocode')||'{}');
@@ -3043,7 +3078,7 @@ async function drawMap(a){
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
   const ll=pts.map(x=>x.c);
   L.polyline(ll,{color:'${color}',weight:3,opacity:.75,dashArray:'6 6'}).addTo(map);
-  pts.forEach(({v,c},i)=>L.circleMarker(c,{radius:9,color:'#fff',weight:2,fillColor:'${color}',fillOpacity:1}).addTo(map).bindPopup('<b>'+(i+1)+'. '+esc(v.title)+'</b><br>'+esc(v.start||'')+' '+esc(v.place||'')));
+  pts.forEach(({v,c},i)=>L.marker(c,{icon:L.divIcon({className:'',html:'<div style="width:26px;height:26px;border-radius:50%;background:${color};color:#fff;border:2px solid #fff;display:grid;place-items:center;font:700 13px sans-serif">'+(i+1)+'</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map).bindPopup('<b>'+(i+1)+'. '+esc(v.title)+'</b><br>'+esc(v.start||'')+' '+esc(v.place||'')));
   map.fitBounds(L.latLngBounds(ll),{padding:[36,36],maxZoom:14});
 }
 async function weather(){
