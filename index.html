@@ -2241,6 +2241,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   .quickAdd button { white-space: nowrap; flex: 0 0 auto; padding: 10px 18px; }
   .leafletStage:empty { min-height: 0; }
+
+  details.aiCard summary { cursor: pointer; font-weight: 700; font-size: 16px; padding: 4px 0; }
 </style>
 </head>
 <body>
@@ -3610,8 +3612,8 @@ ${'</scr'+'ipt>'}</body></html>`;
 
     return `<div class="aiGrid">
       <div>
-        <section class="aiCard">
-          <small>PACE &amp; DIAGNOSTICS · 節奏儀表板</small>
+        <details class="aiCard"><summary>節奏儀表板 · 每日行程密度</summary>
+          <small>PACE &amp; DIAGNOSTICS</small>
           <h2>每日行程密度（點選可聚焦單日）</h2>
           <p>共 ${b.items.length} 站 · ${conflictCount} 項時間警示 · ${gapCount} 個可順遊空檔</p>
           <div class="rhythmBars">
@@ -3621,12 +3623,12 @@ ${'</scr'+'ipt>'}</body></html>`;
               <span class="paceBadge pace-${p.level}">${p.status}</span>
             </button>`).join('')}
           </div>
-        </section>
+        </details>
 
-        <section class="aiCard">
+        <details class="aiCard"><summary>即時健檢清單</summary>
           <div class="row">
             <div>
-              <small>SMART CHECK · 即時健檢清單</small>
+              <small>SMART CHECK</small>
               <h2>${isDayScope ? `D${+aiScope + 1} 提醒` : '整趟時間提醒'}（${filteredIssues.length}）</h2>
             </div>
             ${prev ? btn('復原修改', 'TF.undo()', 'border') : ''}
@@ -3643,7 +3645,7 @@ ${'</scr'+'ipt>'}</body></html>`;
               </div>
             </div>`).join('') : '<p style="padding:10px 0">目前範圍內的所有時間銜接都很順暢，沒有重疊或過短換站！</p>'}
           </div>
-        </section>
+        </details>
       </div>
 
       <div>
