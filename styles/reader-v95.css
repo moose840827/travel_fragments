@@ -29,3 +29,29 @@ html[data-theme] :is(#tabs button[aria-pressed="true"],#nav button[aria-pressed=
 .tf-booking-editor select{width:100%;max-width:100%;min-height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:6px;font:inherit}
 @media(max-width:520px){.bk-controls{flex-direction:row;align-items:center;justify-content:space-between}.bk-stay-controls{flex-wrap:wrap}.bk-stay-controls .bk-controls{flex-direction:row;align-items:center}.tf-booking-filters button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+/* V99: contrast + booking-card layout. Representative colour stays the
+   fill (--blue); text on light tints uses --deep, which reader.js sets
+   to a contrast-checked darkened representative (Bangkok yellow etc.). */
+.tag{background:var(--mist);color:var(--deep)}
+.shelfbtn,.bk-date,.bk-nights b,.stopchip small,.foot button,.codeedit{color:var(--deep)}
+.mapmeta{color:#53617d!important}
+html[data-theme="dark"] .mapmeta{color:#b1c2e4!important}
+.stepbtn{background:var(--mist);color:var(--deep);border:1px solid var(--line)}
+.playmain,.book-primary,.book-arrow{color:var(--tf-selected-fg,#fff)}
+.series-no{color:var(--tf-selected-fg,#fff)}
+.links a,.links button,.codechip{max-width:100%}
+.codechip{white-space:normal;text-align:left}
+@media(max-width:700px){
+ .bk-row{display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:12px;row-gap:10px}
+ .bk-row .bk-date{min-width:0}
+ .bk-row .bk-content{min-width:0}
+ .bk-row .bk-controls{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
+ .bk-row>.mapbtn,.bk-row>.placepair,.bk-row>select{grid-column:2;justify-self:start}
+ .bk-hotel{flex-wrap:wrap}
+ .bk-stay-controls{flex-wrap:wrap;gap:8px}
+ .entry .links a,.entry .links button{white-space:normal}
+}
+/* Selected/filled accent: foreground follows contrast-checked variable */
+.tabs .on,.opts .on,nav .on,.solid,.stopchip.on,.stopchip.on small,.stopchip.on b,.bk-nights span,.exp-form button,.book-actions button,.book-actions button span,.dlg-save,.maptools button.on,.pin span,.vehiclelabel,.nowbtn,.nowtag{color:var(--tf-selected-fg,#fff)}
+.tf-source a,.leaflet-tooltip,.leaflet-bar a{color:var(--deep)}

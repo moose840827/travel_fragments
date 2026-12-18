@@ -131,7 +131,7 @@
   }
   .filterGroup { display: flex; align-items: center; gap: 22px; }
   nav button {
-    color: #68748b;
+    color: #55637a;
     border-radius: 0;
     padding: 10px 2px 12px;
   }
@@ -793,7 +793,7 @@
 
   footer {
     border-top: 1px solid var(--rule);
-    color: #747d8c;
+    color: #5b6779;
     justify-content: space-between;
     margin-top: 32px;
     padding-top: 20px;
