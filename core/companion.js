@@ -37,11 +37,27 @@ function bookingKind(v){
 }
 const isBooking=v=>bookingKind(v)!==null;
 function contrastRatio(a,b){const lum=h=>{const rgb=h.match(/[0-9a-f]{2}/gi).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+const APPROVED={'#e52b32':{accent:'#c1232a',text:'#a91d24',soft:'#f7e0de'},'#e9a900':{accent:'#8a6400',text:'#765400',soft:'#f8efd8'},'#0b44c9':{accent:'#1641a6',text:'#1641a6',soft:'#eaf0fc'},'#004ff0':{accent:'#1641a6',text:'#1641a6',soft:'#eaf0fc'},'#206753':{accent:'#206753',text:'#206753',soft:'#e0e7e2'}};
+function approved(palette){const base=/^#[0-9a-f]{6}$/i.test(palette)?palette.toLowerCase():'#0b44c9';return APPROVED[base]||null}
+function accentOf(palette){const a=approved(palette);if(a)return a.accent;let c=palette;for(let i=0;i<40&&contrastRatio(c,'#ffffff')<4.5;i++)c='#'+c.slice(1).match(/../g).map(x=>Math.floor(parseInt(x,16)*.92).toString(16).padStart(2,'0')).join('');return c}
 function selectionColors(palette,dark=false){
- const base=/^#[0-9a-f]{6}$/i.test(palette)?palette:'#1641a6';
- const bg=dark?'#'+base.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*.65+255*.35).toString(16).padStart(2,'0')).join(''):base;
- const fg=contrastRatio(bg,'#172030')>=4.5?'#172030':contrastRatio(bg,'#FFFFFF')>=4.5?'#FFFFFF':'#000000';
- return {bg,fg,ring:dark?'#EDF2F7':fg};
+ const accent=accentOf(palette);
+ const bg=dark?tint(accent,'#ffffff',.65):accent;
+ const fg=dark?(contrastRatio(bg,'#172030')>=4.5?'#172030':contrastRatio(bg,'#ffffff')>=4.5?'#ffffff':'#000000'):'#ffffff';
+ return {bg,fg,ring:dark?'#edf2f7':fg};
+}
+function readerPalette(palette,dark=false){
+ const brand=/^#[0-9a-f]{6}$/i.test(palette)?palette.toLowerCase():'#0b44c9';
+ const a=approved(brand),accent=a?a.accent:accentOf(brand);
+ if(!dark)return{brand,accent,accentFg:'#ffffff',text:a?a.text:textColor(brand,'#faf9f6'),soft:a?a.soft:tint(brand,'#faf9f6',.12),selectedBg:accent,selectedFg:'#ffffff',time:a?a.text:textColor(brand,'#faf9f6'),dot:accent,timeline:brand==='#0b44c9'?'#91a9dc':tint(brand,'#faf9f6',.35)};
+ const dp=darkPalette(brand),sel=selectionColors(brand,true);
+ return{brand,accent:sel.bg,accentFg:sel.fg,text:dp.deep,soft:dp.mist,selectedBg:sel.bg,selectedFg:sel.fg,time:dp.deep,dot:dp.dot,timeline:dp.timeline,...dp};
+}
+function editorPalette(palette,dark=false){
+ const p=readerPalette(palette,dark);
+ if(!dark)p.soft=approved(p.brand)?p.soft:tint(p.brand,'#faf8f4',.12);
+ else p.soft=tint(p.brand,'#292524',.22);
+ return p;
 }
 function summarize(list,cur,rate,people){
  rate=num(rate);people=Math.max(1,Math.min(100,Math.floor(num(people)||1)));let total=0,foreign=0,unassigned=0,paid=new Map(),missing=false;
@@ -100,5 +116,5 @@ function darkPalette(palette){const base=/^#[0-9a-f]{6}$/i.test(palette)?palette
  const dot=darkTextColor(base,paper);
  let timeline=tint(base,'#8a8a92',.55); if(contrastRatio(timeline,paper)<3)timeline=dot;
  return {paper,surface,mist,line,ink,muted,hero,dot,timeline,deep:darkTextColor(base,mist)}}
-window.TFCompanion={E,validPoint,parsePoint,status,statusLabels,bookingKinds,bookingKind,isBooking,contrastRatio,selectionColors,textColor,darkTextColor,darkPalette,tint,summarize,settlementText,copy,ledger,arcPoints,kmBetween,mode,declutter,weather};
+window.TFCompanion={APPROVED,approved,accentOf,readerPalette,editorPalette,E,validPoint,parsePoint,status,statusLabels,bookingKinds,bookingKind,isBooking,contrastRatio,selectionColors,textColor,darkTextColor,darkPalette,tint,summarize,settlementText,copy,ledger,arcPoints,kmBetween,mode,declutter,weather};
 })();

@@ -228,7 +228,7 @@
     return '亞洲';
   }
 
-  const inks = ['#004ff0', '#206753', '#c55330', '#48557a', '#1d6fa5', '#9e6b78', '#78523d', '#252c37'];
+  const inks = ['#0b44c9', '#206753', '#c55330', '#48557a', '#1d6fa5', '#9e6b78', '#78523d', '#252c37'];
   const ink = x => (/^#[a-f0-9]{6}$/i.test(x?.ink) ? x.ink : inks[x?.color || 0] || inks[0]);
   const cut = x => seasonOf(x).cut;
   const vol = x => String(Number(x?.vol) || 1).padStart(2, '0');
@@ -399,10 +399,10 @@
       const isSelected = placeQuery.trim() === v.name;
       const dimmed = isFiltering && !matchedCountries.has(v.name);
       return `<g class="mapPin" style="${dimmed ? 'opacity:.25' : ''}" onclick="TF.filterByCountry('${esc(v.name)}')" role="button" tabindex="0">
-        <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${isSelected ? '#004ff0' : '#8b97ab'}" stroke-width="1" stroke-dasharray="2 2"/>
+        <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${isSelected ? '#374151' : '#8b97ab'}" stroke-width="1" stroke-dasharray="2 2"/>
         <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${v.color}" fill-opacity=".18"/>
-        <circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.8" fill="${isSelected ? '#004ff0' : v.color}" stroke="#ffffff" stroke-width="1.8"/>
-        <rect class="tagBg" x="${(lx - w / 2).toFixed(1)}" y="${(ly - 11).toFixed(1)}" width="${w}" height="21" rx="10.5" fill="${isSelected ? '#004ff0' : '#1b2536'}"/>
+        <circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.8" fill="${isSelected ? '#374151' : v.color}" stroke="#ffffff" stroke-width="1.8"/>
+        <rect class="tagBg" x="${(lx - w / 2).toFixed(1)}" y="${(ly - 11).toFixed(1)}" width="${w}" height="21" rx="10.5" fill="${isSelected ? '#374151' : '#1b2536'}"/>
         <text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" font-family="'PingFang TC','Noto Sans TC',sans-serif">${esc(text)}</text>
       </g>`;
     }).join('');
@@ -752,7 +752,7 @@
         <div style="margin:10px 0 6px">
           <small style="color:var(--muted)">曾同行過的旅伴（點選快速加入這趟）</small>
           <div class="pastCompanions">
-            ${pool.map(m => `<button type="button" onclick="TF.quickAddCompanion(${idx},'${esc(m.name)}','${esc(m.code)}','${esc(m.color || '#004ff0')}')">＋ ${esc(m.name)}</button>`).join('')}
+            ${pool.map(m => `<button type="button" onclick="TF.quickAddCompanion(${idx},'${esc(m.name)}','${esc(m.code)}','${esc(m.color || '#374151')}')">＋ ${esc(m.name)}</button>`).join('')}
           </div>
         </div>
       ` : ''}
@@ -1877,7 +1877,7 @@
         ],
         share: { mode: 'view', token: 'kyushu03-a8k2' },
         body: {
-          vol: 3, name: '九州冬旅', continent: '亞洲', country: '日本', start: '2026-12-26', days: 6, zone: 'Asia/Tokyo', color: 0, ink: '#004ff0', webUrl: '',
+          vol: 3, name: '九州冬旅', continent: '亞洲', country: '日本', start: '2026-12-26', days: 6, zone: 'Asia/Tokyo', color: 0, ink: '#0B44C9', webUrl: '',
           alt: [{ start: '10:00', title: '阿蘇火山博物館（天候不佳改室內）' }],
           items: KYUSHU_ITEMS.map(x => ({ id: uid(), ...x })),
           tasks: KYUSHU_TASKS.map(x => ({ ...x })),

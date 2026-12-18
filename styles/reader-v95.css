@@ -100,7 +100,7 @@ html[data-theme="dark"] .stop{border-left:2px solid var(--tf-timeline,#8a8a92)}
 html[data-theme="dark"] .entry.locked .stop{border-left:3px solid var(--tf-timeline,#8a8a92)}
 html[data-theme="dark"] .entry:last-child .stop{border-image:linear-gradient(var(--tf-timeline,#8a8a92) 0 36px,transparent 36px) 1}
 html[data-theme="dark"] .entry .stop:before{background:var(--tf-dot,#e88)!important;border-color:var(--tf-dot,#e88)!important;box-shadow:0 0 0 4px var(--surface)}
-html[data-theme="dark"] .entry.now .stop:before{background:var(--warm)!important;border-color:var(--warm)!important}
+html[data-theme="dark"] .entry.now .stop:before{background:var(--tf-now-dot)!important;border-color:var(--tf-now-dot)!important}
 html[data-theme="dark"] .tag{background:var(--mist);color:var(--deep)}
 html[data-theme="dark"] .entry.locked .tag{background:var(--tf-selected-bg);color:var(--tf-selected-fg)}
 /* Title wrapping: keep place names together, tag never squeezes title */

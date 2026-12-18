@@ -9,7 +9,6 @@
     --bg: #f8f9fb;
     --card: #ffffff;
     --mist: #eef1f5;
-    --warm: #e8734b;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -1295,7 +1294,6 @@
     --bg: #171a1f;
     --card: #22262d;
     --mist: #2b3038;
-    --warm: #ffc2a5;
   }
   html[data-theme="dark"] body { background: var(--bg); color: var(--ink-text); }
   html[data-theme="dark"] .brand { color: var(--ink-text); }

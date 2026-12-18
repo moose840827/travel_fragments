@@ -16,6 +16,7 @@ function toDay(b,date){if(/^D\d+$/.test(date||''))return date;for(let i=0;i<b.da
 function migrate(me){
  for(const t of me.trips||[]){
   const b=t.body;if(!b)continue;
+  if(Number(b.vol)===3&&String(b.ink||'').toLowerCase()==='#004ff0')b.ink='#0B44C9';
   b.items=Array.isArray(b.items)?b.items:[];b.tasks=Array.isArray(b.tasks)?b.tasks:[];
   if(t.id==='first-kyushu'){
    const canonical=globalThis.TFSeeds?.KYUSHU_ITEMS||[];
