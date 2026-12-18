@@ -1,14 +1,14 @@
 
   /* === Base & Design Tokens === */
   :root {
-    --blue: #44403a;
-    --blue-dark: #292524;
-    --ink-text: #292524;
-    --muted: #6b6259;
-    --rule: #e3dcd0;
-    --bg: #faf9f6;
+    --blue: #374151;
+    --blue-dark: #1f2937;
+    --ink-text: #1f2937;
+    --muted: #5b6675;
+    --rule: #dde3ea;
+    --bg: #f8f9fb;
     --card: #ffffff;
-    --mist: #f1ece2;
+    --mist: #eef1f5;
     --warm: #e8734b;
   }
   * { box-sizing: border-box; }
@@ -36,7 +36,7 @@
     font-weight: 600;
     transition: background-color .18s, color .18s, transform .2s, box-shadow .2s, border-color .18s;
   }
-  button:hover { color: var(--blue); background: #f1ece2; }
+  button:hover { color: var(--blue); background: #eef1f5; }
   button:active { transform: translateY(1px); }
   button:disabled { opacity: .45; cursor: not-allowed; }
   :is(button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible) {
@@ -44,7 +44,7 @@
     outline-offset: 2px;
   }
   .border { border: 1px solid var(--rule); background: #fff; }
-  .border:hover { border-color: #d8cfc0; background: #faf7f0; color: var(--blue); }
+  .border:hover { border-color: #cbd5e1; background: #f8fafc; color: var(--blue); }
   .primary, .primary:hover {
     background: var(--blue);
     color: #fff;
@@ -88,7 +88,7 @@
   .brand {
     letter-spacing: .12em;
     text-align: left;
-    color: #292524;
+    color: #1f2937;
     padding: 4px 6px 4px 0;
     font: 800 20px/1.25 "PingFang TC", sans-serif;
     gap: 12px;
@@ -131,7 +131,7 @@
   }
   .filterGroup { display: flex; align-items: center; gap: 22px; }
   nav button {
-    color: #57534a;
+    color: #4b5563;
     border-radius: 0;
     padding: 10px 2px 12px;
   }
@@ -141,14 +141,14 @@
     box-shadow: inset 0 -2.5px 0 var(--blue);
   }
   .filter i {
-    background: #f1ece2;
+    background: #eef1f5;
     border-radius: 20px;
     margin-left: 5px;
     padding: 2px 7px;
     font: 600 11px Arial, sans-serif;
     font-style: normal;
   }
-  .filter .active i { background: #f1ece2; color: var(--blue); }
+  .filter .active i { background: #eef1f5; color: var(--blue); }
 
   .shelfModes {
     display: flex;
@@ -161,7 +161,7 @@
     font-size: 12px;
     padding: 5px 11px;
     border-radius: 16px;
-    color: #57534a;
+    color: #4b5563;
     border: 1px solid #e0ded8;
     background: #fff;
     display: inline-flex;
@@ -171,14 +171,14 @@
   .shelfModes button em {
     margin: 0;
     font-size: 11px;
-    color: #78716a;
+    color: #6b7280;
     font-family: Arial, sans-serif;
   }
-  .shelfModes button:hover { border-color: #d8cfc0; color: var(--blue); background: #faf7f0; }
+  .shelfModes button:hover { border-color: #cbd5e1; color: var(--blue); background: #f8fafc; }
   .shelfModes button.on {
-    background: #292524;
+    background: #1f2937;
     color: #fff;
-    border-color: #292524;
+    border-color: #1f2937;
   }
   .shelfModes button.on em { color: rgba(255, 255, 255, .78); }
   .filterBadge {
@@ -187,7 +187,7 @@
     gap: 8px;
     font-size: 12.5px;
     color: var(--blue);
-    background: #f1ece2;
+    background: #eef1f5;
     padding: 3px 10px;
     border-radius: 14px;
   }
@@ -197,7 +197,7 @@
     color: var(--blue);
     border-radius: 10px;
   }
-  .filterBadge button:hover { background: #e7e0d4; }
+  .filterBadge button:hover { background: #e5eaf1; }
 
   .placeFilterBar {
     display: flex;
@@ -216,7 +216,7 @@
     font-size: 12.5px;
     padding: 5px 12px;
     border-radius: 16px;
-    color: #57534a;
+    color: #4b5563;
     border: 1px solid #e0ded8;
     background: #fff;
     display: inline-flex;
@@ -226,10 +226,10 @@
   .placePills button em {
     margin: 0;
     font-size: 11px;
-    color: #78716a;
+    color: #6b7280;
     font-family: Arial, sans-serif;
   }
-  .placePills button:hover { border-color: #d8cfc0; color: var(--blue); background: #faf7f0; }
+  .placePills button:hover { border-color: #cbd5e1; color: var(--blue); background: #f8fafc; }
   .placePills button.on { background: var(--blue); color: #fff; border-color: var(--blue); }
   .placePills button.on em { color: rgba(255, 255, 255, .82); }
   .placeSearch {
@@ -243,7 +243,7 @@
     left: 11px;
     top: 50%;
     transform: translateY(-50%);
-    color: #78716a;
+    color: #6b7280;
     pointer-events: none;
   }
   .placeSearch input {
@@ -260,7 +260,7 @@
     align-items: center;
     font-size: 11px;
     font-weight: 600;
-    color: #57534a;
+    color: #4b5563;
     background: #eeece6;
     padding: 2px 9px;
     border-radius: 12px;
@@ -273,7 +273,7 @@
     background:
       radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0) 60%),
       linear-gradient(121deg, rgba(212, 207, 196, .24) 0 9%, transparent 9.8% 21%, rgba(255, 255, 255, .36) 22% 32%, transparent 33%),
-      linear-gradient(102deg, #ebe8e1, #f6f4ee 68%, #efece5);
+      linear-gradient(102deg, #e8ebef, #f4f6f8 68%, #eceff3);
     border-radius: 14px 14px 0 0;
     grid-template-columns: 58% 42%;
     align-items: center;
@@ -433,7 +433,7 @@
     bottom: calc(100% + 10px);
     left: 50%;
     transform: translateX(-50%) translateY(4px);
-    background: #292524;
+    background: #1f2937;
     color: #fff;
     font: 500 11.5px/1.3 "PingFang TC", sans-serif;
     letter-spacing: .04em;
@@ -552,7 +552,7 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    color: #292524;
+    color: #1f2937;
   }
   .edition .artbox {
     position: absolute;
@@ -579,7 +579,7 @@
     align-items: center;
     gap: 4cqw;
     font: 700 3.8cqw/1.35 Arial, sans-serif;
-    color: #44403a;
+    color: #374151;
   }
   .edition strong {
     background: var(--ink);
@@ -592,7 +592,7 @@
   /* Right Catalog Info Panel */
   .catalog { padding: 30px 28px 30px 14px; }
   .catalog small {
-    color: #44403a;
+    color: #374151;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -610,7 +610,7 @@
     font: 700 clamp(30px, 3.6vw, 48px)/1.28 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
   }
   .catalog > div {
-    color: #57534a;
+    color: #4b5563;
     font-variant-numeric: tabular-nums;
     margin: 8px 0;
     font-size: 14.5px;
@@ -618,7 +618,7 @@
   .catalog .cta { flex-wrap: wrap; margin-top: 24px; gap: 10px; }
   .turn { flex-direction: row-reverse; gap: 16px; }
   .spineBtn { font-size: 14px; border: 1px solid #d9d8d2; background: rgba(255, 255, 255, .75); }
-  .spineBtn:hover { background: #fff; border-color: #d8cfc0; }
+  .spineBtn:hover { background: #fff; border-color: #cbd5e1; }
 
   /* Multi-Row Book Index Grid */
   .pager {
@@ -636,25 +636,25 @@
     font-size: 13px;
     display: flex;
     padding: 9px 12px;
-    color: #57534a;
+    color: #4b5563;
     background: var(--card);
     border: 1px solid #ebe9e2;
     border-radius: 10px;
     text-align: left;
   }
   .pager button:hover {
-    border-color: #d8cfc0;
-    background: #faf7f0;
+    border-color: #cbd5e1;
+    background: #f8fafc;
     color: var(--blue);
   }
   .pager i { width: 6px; height: 26px; border-radius: 1.5px; display: inline-block; flex-shrink: 0; }
   .pager .pMeta { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .pager .pTitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-  .pager .pSub { font-size: 11px; color: #78716a; font-weight: 500; letter-spacing: .04em; }
+  .pager .pSub { font-size: 11px; color: #6b7280; font-weight: 500; letter-spacing: .04em; }
   .pager button[aria-pressed="true"] {
     color: var(--blue);
-    background: #f1ece2;
-    border-color: #d8cfc0;
+    background: #eef1f5;
+    border-color: #cbd5e1;
   }
   .pager button[aria-pressed="true"] .pSub { color: #3d62b5; }
 
@@ -676,7 +676,7 @@
     padding: 16px;
   }
   .tools button:hover {
-    border-color: #d8cfc0;
+    border-color: #cbd5e1;
     background: #fff;
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(18, 45, 99, .06);
@@ -685,13 +685,13 @@
     width: 40px;
     height: 40px;
     color: var(--blue);
-    background: #f1ece2;
+    background: #eef1f5;
     border-radius: 10px;
     place-items: center;
     display: grid;
     flex-shrink: 0;
   }
-  .tools button > svg { color: #78716a; margin-left: auto; flex-shrink: 0; }
+  .tools button > svg { color: #6b7280; margin-left: auto; flex-shrink: 0; }
   .tools em { font-size: 12px; font-weight: 400; margin-top: 2px; }
 
   /* === Visited Countries World Atlas Section === */
@@ -770,8 +770,8 @@
     color: #2c3a52;
   }
   .countryTag:hover {
-    border-color: #d8cfc0;
-    background: #faf7f0;
+    border-color: #cbd5e1;
+    background: #f8fafc;
     color: var(--blue);
   }
   .countryTag.active {
@@ -922,9 +922,9 @@
     cursor: pointer;
     transition: border-color .16s, background-color .16s;
   }
-  .rhythmDay:hover { border-color: #d8cfc0; background: #f2f6ff; }
-  .rhythmDay.selected { border-color: var(--blue); background: #f1ece2; }
-  .rhythmDay b { display: block; font: 700 11px/1.3 Arial, sans-serif; color: #57534a; }
+  .rhythmDay:hover { border-color: #cbd5e1; background: #f2f6ff; }
+  .rhythmDay.selected { border-color: var(--blue); background: #eef1f5; }
+  .rhythmDay b { display: block; font: 700 11px/1.3 Arial, sans-serif; color: #4b5563; }
   .rhythmDay strong { display: block; font: 700 16px/1.4 Arial, sans-serif; color: var(--ink-text); margin: 2px 0; }
   .paceBadge {
     display: inline-block;
@@ -952,7 +952,7 @@
   }
   .issueCard.conflict { border-left-color: #d93829; background: #fff9f8; }
   .issueCard.tight    { border-left-color: #d97706; background: #fffcf5; }
-  .issueCard.gap      { border-left-color: #44403a; background: #f8faff; }
+  .issueCard.gap      { border-left-color: #374151; background: #f8faff; }
   .issueCard.order,
   .issueCard.unscheduled { border-left-color: #6b7280; }
   .issueCard .iBody { min-width: 0; }
@@ -968,9 +968,9 @@
     border-radius: 16px;
     border: 1px solid #dfded9;
     background: #fff;
-    color: #57534a;
+    color: #4b5563;
   }
-  .scopeBar button.on { background: #292524; color: #fff; border-color: #292524; }
+  .scopeBar button.on { background: #1f2937; color: #fff; border-color: #1f2937; }
 
   .aiChips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
   .aiChips button {
@@ -1009,7 +1009,7 @@
     margin: 0;
     font-weight: 500;
   }
-  .importRow.dup { opacity: .65; background: #faf9f6; }
+  .importRow.dup { opacity: .65; background: #f8f9fb; }
   .importRow .irMain { flex: 1; min-width: 0; }
   .importRow .irMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 3px; font-size: 12px; color: var(--muted); }
   .irBadge {
@@ -1032,7 +1032,7 @@
     flex-wrap: wrap;
     margin-top: 8px;
     font-size: 13.5px;
-    color: #57534a;
+    color: #4b5563;
   }
   .avatarStack { display: inline-flex; align-items: center; }
   .avatarDot {
@@ -1072,7 +1072,7 @@
     padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid #e6e4dc;
-    background: #faf9f6;
+    background: #f8f9fb;
   }
   .memberItem .mInfo { min-width: 0; }
   .memberItem .mName { font-weight: 700; font-size: 14px; color: var(--ink-text); }
@@ -1094,7 +1094,7 @@
     padding: 4px 10px;
     border-radius: 14px;
     border: 1px dashed #c2d1f4;
-    background: #faf7f0;
+    background: #f8fafc;
     color: #2b4b8c;
   }
   .pastCompanions button:hover { border-style: solid; border-color: var(--blue); }
@@ -1287,21 +1287,21 @@
     white-space: nowrap;
   }
   html[data-theme="dark"] {
-    --blue: #57534a;
-    --blue-dark: #44403a;
+    --blue: #4b5563;
+    --blue-dark: #374151;
     --ink-text: #f3f6ff;
-    --muted: #c9c0b2;
-    --rule: #44403a;
-    --bg: #1c1917;
-    --card: #292524;
-    --mist: #35302a;
+    --muted: #b8c0cc;
+    --rule: #374151;
+    --bg: #171a1f;
+    --card: #22262d;
+    --mist: #2b3038;
     --warm: #ffc2a5;
   }
   html[data-theme="dark"] body { background: var(--bg); color: var(--ink-text); }
   html[data-theme="dark"] .brand { color: var(--ink-text); }
   html[data-theme="dark"] .brand small,
   html[data-theme="dark"] small,
-  html[data-theme="dark"] a { color: #e7e0d4; }
+  html[data-theme="dark"] a { color: #e5eaf1; }
   html[data-theme="dark"] .border,
   html[data-theme="dark"] .shelfModes button,
   html[data-theme="dark"] .placePills button,
@@ -1324,14 +1324,14 @@
   html[data-theme="dark"] .pager button:hover {
     background: var(--mist);
     color: #ffffff;
-    border-color: #78716a;
+    border-color: #6b7280;
   }
   html[data-theme="dark"] .cabinet {
-    background: linear-gradient(102deg, #211d1a, #292524 68%, #1c1917);
+    background: linear-gradient(102deg, #1d2127, #1f2937 68%, #171a1f);
     box-shadow: inset 0 -24px 36px -30px rgba(0, 0, 0, .55);
   }
   html[data-theme="dark"] .cabinet:after {
-    background: linear-gradient(#44403a 0 2px, #2e2a25 3px, #26221e 100%);
+    background: linear-gradient(#374151 0 2px, #2b3038 3px, #242932 100%);
   }
   html[data-theme="dark"] .shelfNum { color: rgba(196, 213, 255, .42); }
   html[data-theme="dark"] .slot:hover .shelfNum,
@@ -1340,18 +1340,18 @@
   html[data-theme="dark"] .catalog > div,
   html[data-theme="dark"] .companionRow { color: var(--muted); }
   html[data-theme="dark"] .seasonTag,
-  html[data-theme="dark"] .filter i { background: var(--mist); color: #e7e0d4; }
+  html[data-theme="dark"] .filter i { background: var(--mist); color: #e5eaf1; }
   html[data-theme="dark"] .pager button { background: var(--card); border-color: var(--rule); color: var(--ink-text); }
-  html[data-theme="dark"] .pager button[aria-pressed="true"] { background: var(--mist); border-color: #78716a; color: #ffffff; }
+  html[data-theme="dark"] .pager button[aria-pressed="true"] { background: var(--mist); border-color: #6b7280; color: #ffffff; }
   html[data-theme="dark"] .tools button { background: var(--card); border-color: var(--rule); color: var(--ink-text); }
-  html[data-theme="dark"] .tools button i { background: var(--mist); color: #e7e0d4; }
+  html[data-theme="dark"] .tools button i { background: var(--mist); color: #e5eaf1; }
   html[data-theme="dark"] .atlas,
   html[data-theme="dark"] .aiCard { background: var(--card); border-color: var(--rule); }
-  html[data-theme="dark"] .worldStage { background: radial-gradient(circle at 50% 45%, #211d1a 0%, #1c1917 100%); border-color: var(--rule); }
-  html[data-theme="dark"] .worldStage g[fill="#dcd8ce"] { fill: #35302a; stroke: #1c1917; }
-  html[data-theme="dark"] .worldStage g[stroke="#e4e1d8"] { stroke: #2e2a25; }
+  html[data-theme="dark"] .worldStage { background: radial-gradient(circle at 50% 45%, #1d2127 0%, #171a1f 100%); border-color: var(--rule); }
+  html[data-theme="dark"] .worldStage g[fill="#dcd8ce"] { fill: #2b3038; stroke: #171a1f; }
+  html[data-theme="dark"] .worldStage g[stroke="#e4e1d8"] { stroke: #2b3038; }
   html[data-theme="dark"] .shareBanner,
-  html[data-theme="dark"] .box { background: var(--mist); border-color: var(--rule); color: #f5f0e6; }
+  html[data-theme="dark"] .box { background: var(--mist); border-color: var(--rule); color: #f3f4f6; }
   html[data-theme="dark"] input,
   html[data-theme="dark"] select,
   html[data-theme="dark"] textarea,
@@ -1359,7 +1359,7 @@
   html[data-theme="dark"] .memberItem,
   html[data-theme="dark"] .aiPromptBox,
   html[data-theme="dark"] .rhythmDay {
-    background: #211d1a;
+    background: #1d2127;
     border-color: var(--rule);
     color: var(--ink-text);
   }
@@ -1509,8 +1509,8 @@
     .shareBanner { font-size: 12px; padding: 8px 10px; }
     .stopCard > button.iconOnly { display: none; }
   }
-  html[data-theme="dark"] .tripNav { background: #1c1917; border-top-color: #44403a; }
-  html[data-theme="dark"] .moveBtns button, html[data-theme="dark"] .bookOpts button { background: #292524; color: #e8eefc; border-color: #44403a; }
+  html[data-theme="dark"] .tripNav { background: #171a1f; border-top-color: #374151; }
+  html[data-theme="dark"] .moveBtns button, html[data-theme="dark"] .bookOpts button { background: #1f2937; color: #e8eefc; border-color: #374151; }
 
   .filterToggle { display: none; }
   @media (max-width: 680px) {
@@ -1580,6 +1580,5 @@ html[data-theme="dark"] .filter button { background: #16213c; color: #eef2fb; bo
   /* V100 dark AA: primary button white on blue 5.72:1; counts and
      footer small text lightened to >=4.5:1 on dark surfaces. */
   html[data-theme="dark"] .primary,html[data-theme="dark"] a.primary{color:#ffffff}
-  html[data-theme="dark"] .stats b{color:#d6cec0}
+  html[data-theme="dark"] .stats b{color:#cbd5e1}
   html[data-theme="dark"] footer,html[data-theme="dark"] footer span{color:#8b97ab}
-  html[data-theme="dark"] .atlasStats b{color:#d6cec0}
