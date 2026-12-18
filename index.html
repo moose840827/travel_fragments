@@ -2243,6 +2243,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .leafletStage:empty { min-height: 0; }
 
   details.aiCard summary { cursor: pointer; font-weight: 700; font-size: 16px; padding: 4px 0; }
+
+  .bookDayTitle { cursor: pointer; }
+  .bookBack img { display: block; margin: 16px 0 6px; }
 </style>
 </head>
 <body>
@@ -3865,7 +3868,7 @@ ${'</scr'+'ipt>'}</body></html>`;
       const list = items(i);
       return `<section class="sheet bookPage">
         <small>DAY ${String(i + 1).padStart(2, '0')}　/　${date(i)}</small>
-        <h3 class="bookDayTitle">${list[0] ? esc(list[0].title) : '自由活動'}</h3>
+        <h3 class="bookDayTitle" title="點一下改當日主題" onclick="TF.dayTheme(${i})">${esc((b.dayThemes && b.dayThemes[i]) || (list[0] ? list[0].title : '自由活動'))}</h3>
         ${list.map(a => `<div class="bookRow"><b>${esc(a.start || '—')}${a.end ? '–' + esc(a.end) : ''}</b><span><strong>${esc(a.title)}</strong>${cfg.place && a.place && a.place !== a.title ? `<em>${esc(a.place)}</em>` : ''}${cfg.notes && a.note ? `<p>${esc(a.note)}</p>` : ''}</span></div>`).join('') || '<p>本日無排定行程</p>'}
       </section>`;
     }).join('');
@@ -3886,7 +3889,7 @@ ${'</scr'+'ipt>'}</body></html>`;
     </div>
     <div class="printcover">${face(b)}</div>
     ${dayPages}${quick}
-    <section class="sheet bookPage bookBack"><small>TRAVEL FRAGMENTS</small><h3 class="bookDayTitle">${esc(b.name)}</h3><p>VOL. ${vol(b)} · ${span(b)}</p></section>`;
+    <section class="sheet bookPage bookBack"><small>TRAVEL FRAGMENTS</small><h3 class="bookDayTitle">${esc(b.name)}</h3><p>VOL. ${vol(b)} · ${span(b)}</p><img alt="TRIP WEB QR" width="120" height="120" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(webEditionOf(T) || 'https://moose840827.github.io/travel_fragments/')}"><p><small>TRIP WEB</small></p></section>`;
   }
 
   function imposeConfirm() {
@@ -4369,6 +4372,13 @@ ${'</scr'+'ipt>'}</body></html>`;
     },
     toggleFilters: () => { const on = document.body.classList.toggle('showFilters'); document.querySelector('.filterToggle')?.classList.toggle('on', on); },
     dismissBackup: () => { try { localStorage.setItem('tf_backup_dismiss', String(Date.now())); } catch {} draw(); },
+    dayTheme: i => {
+      b.dayThemes = b.dayThemes || [];
+      const v = prompt('當日主題（留空回復自動）', b.dayThemes[i] || '');
+      if (v === null) return;
+      b.dayThemes[i] = v.trim();
+      persist(); draw();
+    },
     bookOpt: key => {
       b.bookCfg = b.bookCfg || { notes: true, place: true, quickref: true };
       b.bookCfg[key] = !b.bookCfg[key];
