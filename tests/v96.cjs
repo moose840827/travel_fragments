@@ -22,5 +22,5 @@ for(const color of ['#E9A900','#004ff0','#E52B32','#206753','#ffffff','#000000',
 }
 const css=fs.readFileSync('styles/reader-v95.css','utf8');
 assert(css.includes('#tabs button[aria-pressed="true"]'));assert(css.includes('#nav button[aria-pressed="true"]'));assert(css.includes('.opts button[aria-pressed="true"]'));assert(!css.includes('--tf-surface'));assert(!css.includes('.entry{padding-block'));
-const sw=fs.readFileSync('sw.js','utf8');assert(/tf-v(?:96|97|98|99|100|101)-core-1/.test(sw));
+const sw=fs.readFileSync('sw.js','utf8');assert(/tf-v(?:96|97|98|99|100|101|102)-core-1/.test(sw));
 console.log('V96 classifier, explicit statuses, contrast and final selected-state CSS PASS');

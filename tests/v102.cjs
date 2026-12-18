@@ -1,0 +1,10 @@
+const fs=require('fs'),assert=require('assert');
+const comp=fs.readFileSync('core/companion.js','utf8');
+assert(comp.includes('darkPalette'),'darkPalette exists');
+const css=fs.readFileSync('styles/reader-v95.css','utf8');
+assert(css.includes('--tf-timeline')&&css.includes('--tf-dot'),'timeline+dot vars');
+const shelf=fs.readFileSync('styles/bookshelf.css','utf8');
+assert(!shelf.includes('#16213c'),'no navy blocks on shelf dark');
+assert(shelf.includes('html[data-theme="dark"] .rail'),'dark rail neutral');
+assert(fs.readFileSync('sw.js','utf8').includes('tf-v102-core-1'));
+console.log('V102 dark hue/timeline/shelf PASS');

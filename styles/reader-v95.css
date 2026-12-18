@@ -83,3 +83,29 @@ html[data-theme="dark"] .pin.active span{color:#fff!important}
 html[data-theme="dark"] .stopchip.on,html[data-theme="dark"] .stopchip.on :is(small,b,span){color:var(--tf-deep-on-light,#1641a6)}
 html[data-theme="dark"] .entry.locked .tag{background:var(--tf-selected-bg,#2f5fd0);color:var(--tf-selected-fg,#fff)}
 html[data-theme="dark"] body :is(.series-no,.bk-nights span,.pin span,.playmain){color:var(--tf-accent-fg,#fff)!important}
+
+/* V102: dark surfaces take the book hue (HK red-brown, not Kyushu navy);
+   timeline line + dot visible in theme colour; tidy title wrapping. */
+html[data-theme="dark"] body{background:var(--paper)}
+html[data-theme="dark"] header,html[data-theme="dark"] nav,html[data-theme="dark"] .tabs{background:var(--paper);border-color:var(--line)}
+html[data-theme="dark"] .card,html[data-theme="dark"] details{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .cover{background:var(--hero-left)}
+html[data-theme="dark"] .cover:after{background:linear-gradient(90deg,var(--hero-left) 0%,var(--hero-left) 32%,transparent 90%)}
+html[data-theme="dark"] p,html[data-theme="dark"] .sub,html[data-theme="dark"] .foot,html[data-theme="dark"] .entry time span,html[data-theme="dark"] .legend,html[data-theme="dark"] .mapmeta,html[data-theme="dark"] .mapbar span,html[data-theme="dark"] .bk-row span,html[data-theme="dark"] .bk-meta{color:var(--muted)}
+html[data-theme="dark"] .links a,html[data-theme="dark"] .mapbtn,html[data-theme="dark"] .bk-chip,html[data-theme="dark"] .bk-pill,html[data-theme="dark"] .codeedit,html[data-theme="dark"] .maptools button,html[data-theme="dark"] .opts button:not(.on),html[data-theme="dark"] .bk-row,html[data-theme="dark"] .bk-hotel,html[data-theme="dark"] .bk-card,html[data-theme="dark"] .bk-st,html[data-theme="dark"] .bookletpanel{background:var(--mist);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .links a,html[data-theme="dark"] .mapjump{color:var(--deep)}
+html[data-theme="dark"] .mapbar,html[data-theme="dark"] .stopchip{background:var(--surface);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .stopchip span{color:var(--muted)}
+html[data-theme="dark"] .stop{border-left:2px solid var(--tf-timeline,#8a8a92)}
+html[data-theme="dark"] .entry.locked .stop{border-left:3px solid var(--tf-timeline,#8a8a92)}
+html[data-theme="dark"] .entry:last-child .stop{border-image:linear-gradient(var(--tf-timeline,#8a8a92) 0 36px,transparent 36px) 1}
+html[data-theme="dark"] .entry .stop:before{background:var(--tf-dot,#e88)!important;border-color:var(--tf-dot,#e88)!important;box-shadow:0 0 0 4px var(--surface)}
+html[data-theme="dark"] .entry.now .stop:before{background:var(--warm)!important;border-color:var(--warm)!important}
+html[data-theme="dark"] .tag{background:var(--mist);color:var(--deep)}
+html[data-theme="dark"] .entry.locked .tag{background:var(--tf-selected-bg);color:var(--tf-selected-fg)}
+/* Title wrapping: keep place names together, tag never squeezes title */
+.stop b{word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
+.stop .tag{white-space:nowrap;vertical-align:2px}
+@media(max-width:700px){.stop b{display:block}.stop .tag,.stop .nowtag{display:inline-block;margin-top:6px}}
+html[data-theme="dark"] .tabs button{background:var(--mist);color:var(--ink)}
+html[data-theme="dark"] .tabs .on{background:var(--tf-selected-bg);color:var(--tf-selected-fg)}

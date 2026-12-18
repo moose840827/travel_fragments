@@ -1566,10 +1566,10 @@
   .stopCard select { font-size: 13px; padding: 6px 4px; max-width: 64px; }
 
 html[data-theme="dark"] .brand, html[data-theme="dark"] .brand b { color: #eef2fb; }
-html[data-theme="dark"] .toolCard, html[data-theme="dark"] .filterRow button { background: #16213c; color: #eef2fb; border-color: #2a3a5f; }
-html[data-theme="dark"] .toolCard small { color: #9db1d8; }
+html[data-theme="dark"] .toolCard, html[data-theme="dark"] .filterRow button { background: #22262d; color: #eef2fb; border-color: #374151; }
+html[data-theme="dark"] .toolCard small { color: #b8c0cc; }
 
-html[data-theme="dark"] .filter button { background: #16213c; color: #eef2fb; border-color: #2a3a5f; }
+html[data-theme="dark"] .filter button { background: #22262d; color: #eef2fb; border-color: #374151; }
 
 /* V98 shared V97 print cover at booklet entry (same source as shelf face) */
 .tf-cover-entry{display:flex;gap:16px;align-items:flex-start}
@@ -1582,3 +1582,20 @@ html[data-theme="dark"] .filter button { background: #16213c; color: #eef2fb; bo
   html[data-theme="dark"] .primary,html[data-theme="dark"] a.primary{color:#ffffff}
   html[data-theme="dark"] .stats b{color:#cbd5e1}
   html[data-theme="dark"] footer,html[data-theme="dark"] footer span{color:#8b97ab}
+
+/* V102 shelf dark: fully cool-neutral, no navy blocks / cream stage;
+   FAB clears the catalog CTA row. */
+html[data-theme="dark"] .cabinet{background:linear-gradient(102deg,#1d2127,#22262d 68%,#171a1f);box-shadow:inset 0 -24px 36px -30px rgba(0,0,0,.55)}
+html[data-theme="dark"] .cabinet:after{background:linear-gradient(#374151 0 2px,#2b3038 3px,#242932 100%)}
+html[data-theme="dark"] .catalog{background:transparent}
+html[data-theme="dark"] .filter button,html[data-theme="dark"] .shelfModes button,html[data-theme="dark"] .filterToggle{background:#22262d;color:#eef2fb;border-color:#374151;border-radius:999px}
+html[data-theme="dark"] .filter button.on,html[data-theme="dark"] .shelfModes button.on,html[data-theme="dark"] .filterToggle.on{background:#374151;color:#fff;border-color:#4b5563}
+html[data-theme="dark"] .filter i{background:#2b3038;color:#cbd5e1}
+html[data-theme="dark"] .cta button,html[data-theme="dark"] .cta a{background:#2b3038;color:#f3f6ff;border-color:#374151}
+@media(max-width:680px){
+  .catalog{padding-bottom:96px}
+  .title:not(.tripTitle) > button.primary{bottom:calc(20px + env(safe-area-inset-bottom));right:16px}
+}
+html[data-theme="dark"] .rail{background:linear-gradient(125deg,#1d2127 21%,#22262d 22% 38%,#1a1e24 39%);border-bottom:10px solid #2b3038;box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
+html[data-theme="dark"] .shelfNum{color:#9aa7b8}
+@media(max-width:680px){.catalog .cta{padding-right:72px}}

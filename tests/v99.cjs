@@ -11,5 +11,5 @@ for(const c of ['#E52B32','#E9A900','#0B44C9','#008F87','#004ff0','#206753']){
   const t=ctx.tc(c);assert(ctx.cr(t,'#F7F0DC')>=4.5,c+' -> '+t+' '+ctx.cr(t,'#F7F0DC'));
 }
 assert(fs.readFileSync('core/reader.js','utf8').includes('TFCompanion.textColor(palette)'));
-assert(fs.readFileSync('sw.js','utf8').includes('tf-v101-core-1'));
+assert(fs.readFileSync('sw.js','utf8').includes('tf-v102-core-1'));
 console.log('V99 contrast text colour / booking grid PASS');
