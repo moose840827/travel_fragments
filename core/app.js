@@ -312,13 +312,24 @@
     </svg>`;
   }
 
+  function coverKeyOf(x) {
+    return ({1:'hongkong',2:'bangkok',3:'kyushu',4:'busan'})[Number(x?.vol)] || 'generic';
+  }
+  function sharedCover(x) {
+    if (!window.TFBookCover) return '';
+    return TFBookCover.markup({body:x, vol:vol(x), days:x.days||1, coverKey:coverKeyOf(x), palette:ink(x), date:i=>days(x,i)});
+  }
   function face(x) {
+    const cover = sharedCover(x);
+    if (cover) {
+      return `<div class="front original" style="${binding(x)}">${cover}<i></i></div>`;
+    }
     if (isKyushuOrig(x)) {
       return `<div class="front original" style="${binding(x)}">${kyushuCoverSVG(x)}<i></i></div>`;
     }
     const artHTML = x.customCover
       ? `<img src="${x.customCover}" alt="${esc(x.name)} 封面">`
-      : ([1,2,4].includes(Number(x.vol)) ? `<img src="assets/covers/${({1:'hongkong',2:'bangkok',4:'busan'})[Number(x.vol)]}.svg" alt="${esc(x.name)} 封面插畫">` : coverArtSVG(x));
+      : coverArtSVG(x);
     return `<div class="front" style="${binding(x)}">
       <div class="edition">
         <small>TRAVEL / FRAGMENTS</small>
@@ -1519,7 +1530,7 @@
   /* === Print Booklet (A6 & A4 4-up Duplex Imposition) === */
   function book() {
     const url=webUrlWithTheme(T)+'&view=book';
-    return `<div class="bookStudio noprint"><h2>精裝旅行手冊</h2><p>使用共用 A6 閱讀及 A4 含 3 mm 出血拼版引擎；依目前行程動態編排。</p><div class="btnRow"><a class="primary" href="${esc(url)}">開啟閱讀／印刷工作室</a>${btn('發佈獨立手冊 HTML','TF.publishBook()','border')}</div><div class="bookOpts">${Array.from({length:b.days},(_,i)=>btn('D'+(i+1)+' 主題','TF.dayTheme('+i+')','border')).join('')}</div></div>`;
+    return `<div class="bookStudio noprint"><div class="tf-cover-entry"><div class="tf-print-cover">${sharedCover(b)}</div><div><h2>精裝旅行手冊</h2><p>使用共用 A6 閱讀及 A4 含 3 mm 出血拼版引擎；依目前行程動態編排。</p></div></div><div class="btnRow"><a class="primary" href="${esc(url)}">開啟閱讀／印刷工作室</a>${btn('發佈獨立手冊 HTML','TF.publishBook()','border')}</div><div class="bookOpts">${Array.from({length:b.days},(_,i)=>btn('D'+(i+1)+' 主題','TF.dayTheme('+i+')','border')).join('')}</div></div>`;
   }
   function imposeConfirm(){window.open(webUrlWithTheme(T)+'&view=book','_blank')}
   function impose(){imposeConfirm()}

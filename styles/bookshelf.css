@@ -1570,3 +1570,10 @@ html[data-theme="dark"] .toolCard, html[data-theme="dark"] .filterRow button { b
 html[data-theme="dark"] .toolCard small { color: #9db1d8; }
 
 html[data-theme="dark"] .filter button { background: #16213c; color: #eef2fb; border-color: #2a3a5f; }
+
+/* V98 shared V97 print cover at booklet entry (same source as shelf face) */
+.tf-cover-entry{display:flex;gap:16px;align-items:flex-start}
+.tf-cover-entry .tf-print-cover{width:118px;flex:none;border:1px solid rgba(16,49,82,.14);border-radius:6px;overflow:hidden;background:#fff}
+.tf-cover-entry .tf-print-cover svg{display:block;width:100%;height:auto}
+.tf-cover-entry>div:last-child{flex:1;min-width:0}
+@media(max-width:700px){.tf-cover-entry .tf-print-cover{width:96px}}

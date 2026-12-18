@@ -1,26 +1,6 @@
-/* === Shared design language with bookshelf (TRAVEL FRAGMENTS) === */
-:root{--radius-card:16px;--radius-btn:999px;--serif:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,sans-serif}
-.cover .title h1{font-family:var(--serif);letter-spacing:.05em}
-.card h2,details summary,.bk-sec{font-family:var(--serif);letter-spacing:.04em}
-.card,details{border-radius:var(--radius-card);box-shadow:none}
-.tabs button,nav button,.opts button,.links a,.mapbtn,.maptools button,.book-actions button,.nowbtn{border-radius:var(--radius-btn)}
-.kicker,.day,.title small{letter-spacing:.14em;text-transform:uppercase}
-
-/* === Mobile compact: fewer layers, shelf content sooner === */
-@media(max-width:700px){
-  header{padding:8px 12px}
-  .cover{height:152px;border-radius:16px}
-  .cover .title h1{font-size:30px;margin:4px 0 6px}
-  .tabs{padding:6px;gap:2px}
-  .tabs button{padding:7px 4px;font-size:13px}
-  .tabs button span{font-size:11px}
-  .card,details{padding:14px;border-radius:14px}
-  .opts button,.links a,.mapbtn{padding:7px 11px;font-size:13px}
-  .entry .stop{padding:10px 12px}
-  nav button{padding:7px 2px;font-size:12px}
-}
-
-
+/* V98: Kyushu original reader CSS restored; representative colour via --blue/--deep only. */
+@font-face{font-family:'Noto Sans TC';src:url(../assets/fonts/noto-tc-1.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Noto Sans TC';src:url(../assets/fonts/noto-tc-2.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
 .stepbtn{width:42px!important;height:42px!important;min-width:42px;min-height:42px;flex:0 0 42px!important;border-radius:50%!important;padding:0!important;display:grid!important;place-items:center;line-height:1}
 .solid{box-shadow:0 10px 22px -10px rgba(21,76,121,.55)!important}
 html[data-theme="dark"] .solid{box-shadow:0 10px 22px -10px rgba(37,111,179,.65)!important}
@@ -430,7 +410,7 @@ html[data-theme="dark"] .tablewrap td{border-color:#202d49}
 
 
 /* V59 — one cobalt family, warm orange, original V40 landscape */
-:root{--blue:var(--blue);--deep:var(--blue);--ink:#172b56;--paper:#faf9f6;--mist:color-mix(in srgb,var(--blue) 12%,#faf9f6);--line:#dce5f6;--muted:#53617d;--warm:#e8734b;--warmink:#a84425;--surface:#fff;--hero-left:#faf9f6}
+:root{--blue:#0b44c9;--deep:#1641a6;--ink:#172b56;--paper:#faf9f6;--mist:color-mix(in srgb,var(--blue) 12%,#faf9f6);--line:#dce5f6;--muted:#53617d;--warm:#e8734b;--warmink:#a84425;--surface:#fff;--hero-left:#faf9f6}
 body{background:var(--paper);color:var(--ink)}header{background:var(--paper);border-color:var(--line)}.brand em,.day{color:var(--deep)}.brand svg circle{fill:var(--warm)}
 .cover{position:relative;background:var(--paper);border-radius:22px;box-shadow:none;min-height:0;isolation:isolate}.cover>svg{display:block;visibility:visible;width:100%;height:auto}.cover:after{background:linear-gradient(90deg,var(--hero-left) 0%,var(--hero-left) 25%,rgba(250,249,246,.83) 38%,rgba(250,249,246,.15) 61%,transparent 76%);z-index:0}.title{z-index:1;max-width:76%;left:5%;color:var(--ink)}.cover .title h1{color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:clamp(36px,5vw,62px);line-height:1.16;letter-spacing:.04em;text-shadow:none;margin:8px 0 10px}.cover .title small,.cover .title #date,.cover .title #date svg{color:var(--deep)}.title small{letter-spacing:.09em;display:flex;align-items:center;gap:8px;font-size:12px}.series-no{display:inline-grid;place-items:center;background:var(--blue);color:white;width:26px;height:26px;font:800 14px Arial;border-radius:0;letter-spacing:0}.cover .title div{gap:5px}
 .tabs{background:var(--paper);border-color:var(--line);box-shadow:none!important}.tabs button{background:transparent;color:var(--ink)}.tabs .on,.opts .on,.solid,nav .on,.maptools button.primary,.maptools button.on,.playmain{background:var(--blue);color:white;box-shadow:none!important}.tabs .on span{color:white}.opts button,.links a,.mapbtn,.maptools button{background:var(--mist);color:var(--deep);border-color:var(--line)}.card,details{background:var(--surface);border:1px solid var(--line);box-shadow:none;border-radius:18px}.tip{background:#fff3e9;border-color:#f0d9c8}.tip h3,.tip p{color:#813f2a}.entry time,.entry:not(.locked) time{color:var(--warmink)}.entry.locked .stop{background:linear-gradient(90deg,var(--mist),transparent 85%);border-left-color:var(--deep)}.entry.locked .tag{background:var(--deep);color:white}.entry.now .stop{background:#fff3e9}.nowtag,.nowbtn{background:var(--warmink);color:white}.warn,.bk-chip.warn,.bk-alert{background:#fff0e4;color:#994321}.codechip{background:#fff6eb;color:#8a492a;border-color:#e2bda6}.day{letter-spacing:.17em}.bk-row.warn{border-left-color:var(--warm)}.book-intro{border-top:4px solid var(--blue)}.book-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.book-actions button{background:var(--blue);color:white;border-radius:10px}.book-actions button.secondary{background:var(--mist);color:var(--deep)}.bk-row,.bk-hotel,.bk-card,.bk-st,.bookletpanel{background:var(--mist);border-color:var(--line)}.bk-chip,.bk-pill{background:var(--mist);color:var(--deep)}.stop:before{background:var(--deep)!important;border-color:var(--deep)!important}.entry.now .stop:before{background:var(--warm)!important;border-color:var(--warm)!important}.progress i{background:var(--blue)}
@@ -539,3 +519,12 @@ html[data-theme="dark"] dialog#codeDialog .dlg-del{background:#3b2c2b;color:#ffc
 @media(max-width:520px){.tf-wx-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tf-status{max-width:110px}.bk-hotel{flex-wrap:wrap}.bk-hotel>div:nth-child(2){flex:1;min-width:140px}.tf-settle-rows>div{font-size:14px}}
 
 .tf-inline-form input,.tf-task-list~form input{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+
+/* V98 alignment with Kyushu original computed values (mobile) */
+body{font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif}
+@media(max-width:700px){
+  header{padding:8px 12px}
+  .tabs{padding:6px;gap:2px}
+  .tabs button span{font-size:11px}
+  .entry .stop{padding:10px 12px 10px 22px}
+}
