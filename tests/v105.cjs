@@ -1,0 +1,14 @@
+const fs=require('fs'),assert=require('assert');
+const tokens=fs.readFileSync('styles/tokens.css','utf8');
+for(const k of ['--tf-font-hero','--tf-size-h2:26px','--tf-radius-capsule:999px','--tf-timeline-time-width:78px','--tf-dot-size:10px'])assert(tokens.includes(k),'token '+k);
+assert(fs.readFileSync('reader/index.html','utf8').includes('styles/tokens.css'));
+assert(fs.readFileSync('index.html','utf8').includes('styles/tokens.css'));
+assert(fs.readFileSync('sw.js','utf8').includes('tf-v105-core-1'));
+assert(fs.readFileSync('sw.js','utf8').includes('styles/tokens.css'));
+const v95=fs.readFileSync('styles/reader-v95.css','utf8');
+assert(/\.pin\.active span\{background:var\(--tf-accent/.test(v95),'pin accent');
+const css=['styles/reader.css','styles/reader-v95.css','styles/reader-generic.css','styles/bookshelf.css'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
+assert(!/\*\s*\{[^}]*word-break:\s*break-all/.test(css),'no global break-all');
+assert(css.includes('tabular-nums'),'tabular time');
+assert(/\.entry\{display:grid;grid-template-columns:78px/.test(css),'timeline column');
+console.log('V105 visual foundation tokens/pin/timeline PASS');

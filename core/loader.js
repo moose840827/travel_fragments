@@ -8,9 +8,10 @@ function map(){return window.L?Promise.resolve():Promise.all([css('assets/vendor
 async function text(p){const r=await fetch(url(p));if(!r.ok)throw Error('Unable to load '+p);return r.text()}
 async function exportReader(data){
 if(window.TFLoader){if(!window.TFTripCatalog)await script('trips/catalog.js');await TFTripCatalog.load(data.id);TFTripCatalog.apply(data.body,data.id);data.center=data.body.readerDetails?.center||data.center;if(!data.coverData&&!data.body.customCover){const key=data.body.readerDetails?.cover||'generic';try{const r=await fetch(url('assets/covers/'+(['hongkong','bangkok','kyushu','busan'].includes(key)?key:'generic')+'.svg'));if(r.ok){const blob=await r.blob();data.coverData=await new Promise((resolve,reject)=>{const f=new FileReader();f.onload=()=>resolve(f.result);f.onerror=reject;f.readAsDataURL(blob)})}}catch{}}}
-const [shell,base,extra,v95,mapCss,mapJs,companion,readerBase,readerExtras,booklet,reader]=await Promise.all(['reader/index.html','styles/reader.css','styles/reader-generic.css','styles/reader-v95.css','assets/vendor/leaflet.css','assets/vendor/leaflet.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/booklet.js','core/reader.js'].map(text));
+const [shell,tokens,base,extra,v95,mapCss,mapJs,companion,readerBase,readerExtras,booklet,reader]=await Promise.all(['reader/index.html','styles/tokens.css','styles/reader.css','styles/reader-generic.css','styles/reader-v95.css','assets/vendor/leaflet.css','assets/vendor/leaflet.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/booklet.js','core/reader.js'].map(text));
 const safeScript=s=>'<script>'+s.replace(/<\/script/gi,'<\\/script')+'</script>';
 return shell
+.replace('<link rel="stylesheet" href="../styles/tokens.css">',()=>'<style>'+tokens+'</style>')
 .replace('<link rel="stylesheet" href="../styles/reader.css">',()=>'<style>'+mapCss+base+extra+v95+'</style>')
 .replace('<link rel="stylesheet" href="../styles/reader-generic.css">','')
 .replace('<link rel="stylesheet" href="../styles/reader-v95.css">','')

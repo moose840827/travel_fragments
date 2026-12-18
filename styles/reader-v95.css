@@ -114,3 +114,6 @@ html[data-theme="dark"] .tabs .on{background:var(--tf-selected-bg);color:var(--t
    not a hard-coded Kyushu-blue glow (geometry unchanged). */
 .solid{box-shadow:0 10px 22px -10px color-mix(in srgb,var(--blue) 55%,transparent)!important}
 html[data-theme="dark"] .solid{box-shadow:0 10px 22px -10px color-mix(in srgb,var(--blue) 65%,transparent)!important}
+
+/* V105: map selected pin follows theme accent, no fixed warm orange (R2) */
+.pin.active span{background:var(--tf-accent,var(--blue));box-shadow:0 0 0 6px color-mix(in srgb,var(--tf-accent,var(--blue)) 24%,transparent),0 10px 20px -7px color-mix(in srgb,var(--tf-accent,var(--blue)) 80%,transparent)}

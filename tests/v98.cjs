@@ -14,5 +14,5 @@ assert(app.includes('function sharedCover'));assert(app.includes('sharedCover(b)
 assert(fs.readFileSync('index.html','utf8').includes('core/booklet.js'));
 assert(fs.readFileSync('core/reader.js','utf8').includes('TFBookCover.markup'));
 assert(fs.readFileSync('core/reader-start.js','utf8').includes("'booklet'"));
-assert(fs.readFileSync('sw.js','utf8').includes('tf-v104-core-1'));
+assert(fs.readFileSync('sw.js','utf8').includes('tf-v105-core-1'));
 console.log('V98 Kyushu-baseline CSS / no V92-V95 overrides / shared cover entry PASS');
