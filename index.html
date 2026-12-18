@@ -4249,8 +4249,88 @@ ${'</scr'+'ipt>'}</body></html>`;
     persist();
   }
 
+
+  const HK_ITEMS = [
+          { day: 0, start: '19:15', end: '21:15', type: '交通', title: '桃園機場 → 香港國際機場', place: '桃園國際機場 T1', note: '準時登機', lock: true },
+          { day: 0, start: '21:30', end: '22:30', type: '交通', title: '入境通關、領行李', place: '香港國際機場', note: '買八達通卡/儲值', lock: true },
+          { day: 0, start: '22:30', end: '23:00', type: '交通', title: '機場 → 西營盤華美達海景酒店', place: '華美達海景酒店 西營盤', note: '機場快線＋港島線 / A11 巴士', lock: true },
+          { day: 0, start: '23:00', end: '', type: '景點', title: '宵夜（九記牛腩 / 蘭芳園）', place: '西營盤', note: '港式深夜美食', lock: false },
+          { day: 1, start: '08:30', end: '09:00', type: '景點', title: '早餐（茶餐廳 / 蓮香樓）', place: '蓮香樓 上環', note: '港式粥品、點心', lock: false },
+          { day: 1, start: '09:30', end: '12:00', type: '景點', title: '文武廟、石板街、置地廣場', place: '文武廟 上環', note: '順逛 Bakehouse 中環店', lock: false },
+          { day: 1, start: '12:30', end: '13:30', type: '景點', title: '午餐（鏞記燒鵝）', place: '鏞記燒鵝 中環', note: '招牌必吃', lock: false },
+          { day: 1, start: '14:00', end: '16:30', type: '景點', title: '銅鑼灣逛街（時代廣場、Fashion Walk）', place: '銅鑼灣', note: '順訪 Hashtag B', lock: false },
+          { day: 1, start: '17:00', end: '19:00', type: '景點', title: '山頂纜車 → 凌霄閣 Sky Terrace', place: '太平山頂', note: '看日景+夜景', lock: false },
+          { day: 1, start: '19:00', end: '20:00', type: '景點', title: '晚餐（The Peak Lookout）', place: '太平山頂', note: '', lock: false },
+          { day: 1, start: '20:00', end: '20:45', type: '預約', title: '張保仔號 幻彩詠香江遊船', place: '中環9號碼頭', note: '含飲品，維港夜景', lock: true },
+          { day: 1, start: '21:00', end: '22:00', type: '景點', title: '尖沙咀海濱 / K11 / 海港城散步', place: '尖沙咀', note: '夜景+購物', lock: false },
+          { day: 2, start: '08:00', end: '08:30', type: '景點', title: '早餐（茶餐廳外帶）', place: '西營盤', note: '', lock: false },
+          { day: 2, start: '09:00', end: '10:15', type: '交通', title: '飯店 → 迪士尼', place: '香港迪士尼樂園', note: '港島線→東涌線→迪士尼線，約1小時15分', lock: true },
+          { day: 2, start: '10:30', end: '20:00', type: '景點', title: '全天迪士尼樂園', place: '香港迪士尼樂園', note: '冰雪奇緣新園區、灰熊山谷、鐵甲奇俠', lock: false },
+          { day: 2, start: '20:30', end: '', type: '景點', title: '煙火/燈光匯演', place: '香港迪士尼樂園', note: '必看重點', lock: false },
+          { day: 2, start: '22:00', end: '', type: '交通', title: '返回西營盤飯店', place: '華美達海景酒店 西營盤', note: '迪士尼線→中環→港島線', lock: true },
+          { day: 3, start: '08:30', end: '09:00', type: '景點', title: '早餐（茶餐廳）', place: '西營盤', note: '退房，行李寄放飯店', lock: false },
+          { day: 3, start: '09:30', end: '11:30', type: '景點', title: '旺角（朗豪坊、波鞋街）', place: '旺角', note: '潮鞋、潮流購物', lock: false },
+          { day: 3, start: '12:00', end: '13:00', type: '景點', title: '午餐（澳洲牛奶公司 / 嘉多娜麵包店）', place: '澳洲牛奶公司 旺角', note: '港式快餐', lock: false },
+          { day: 3, start: '13:30', end: '15:30', type: '景點', title: '尖沙咀（海港城、K11、1881、星光大道）', place: '尖沙咀', note: '最後採買＋拍照；Bakehouse 蛋撻伴手禮', lock: false },
+          { day: 3, start: '15:30', end: '16:30', type: '景點', title: 'M+ 博物館（如時間足夠）', place: 'M+ 博物館 西九龍', note: '當代藝術 / 建築打卡', lock: false },
+          { day: 3, start: '16:30', end: '', type: '交通', title: '回飯店取行李', place: '華美達海景酒店 西營盤', note: '', lock: true },
+          { day: 3, start: '17:00', end: '18:00', type: '交通', title: '飯店 → 機場', place: '香港國際機場', note: '港島線→機場快線，約1小時', lock: true },
+          { day: 3, start: '19:20', end: '21:20', type: '交通', title: '香港 → 台北', place: '桃園國際機場', note: '', lock: true }
+  ];
+  const BKK_ITEMS = [
+          { day: 0, start: '13:50', end: '16:45', type: '交通', title: 'CI835 桃園 → 曼谷', place: '蘇凡納布機場', note: '桃園 T1 出發', lock: true },
+          { day: 0, start: '19:00', end: '', type: '住宿', title: '辦理入住 Shama Yen-akat', place: 'Shama Yen-akat Bangkok', note: 'BTS Chong Nonsi 步行範圍', lock: true },
+          { day: 0, start: '20:00', end: '', type: '景點', title: 'White Wood 精油按摩', place: 'White Wood Green Spa Bangkok', note: '步行前往', lock: false },
+          { day: 0, start: '21:30', end: '', type: '景點', title: '晚餐 Lek Seafood', place: 'Lek Seafood Bangkok', note: '17:00–00:00', lock: false },
+          { day: 1, start: '09:00', end: '12:30', type: '預約', title: 'Sompong 泰式廚藝教室', place: 'Sompong Thai Cooking School Bangkok', note: '已預約上午班', lock: true },
+          { day: 1, start: '14:00', end: '16:30', type: '景點', title: 'Ari 區探索（HIDE.Selected、Nana Coffee）', place: 'Ari Bangkok', note: 'BTS 綠線 Ari 站', lock: false },
+          { day: 1, start: '17:30', end: '19:30', type: '景點', title: 'Dusit Central Park', place: 'Dusit Central Park Bangkok', note: '搭 BTS 避塞車', lock: false },
+          { day: 1, start: '22:00', end: '', type: '景點', title: 'DJ Station', place: 'DJ Station Bangkok', note: '21:00–02:00', lock: false },
+          { day: 2, start: '09:00', end: '', type: '景點', title: '早午餐 Sarnies Bangkok', place: 'Sarnies Bangkok Charoen Krung', note: 'BTS Saphan Taksin', lock: false },
+          { day: 2, start: '10:30', end: '', type: '景點', title: '臥佛寺 Wat Pho 按摩與參觀', place: 'Wat Pho Bangkok', note: '先抽號碼牌', lock: false },
+          { day: 2, start: '13:00', end: '14:00', type: '預約', title: '鼻通 DIY Homprung by Baihor', place: 'Homprung by Baihor Bangkok', note: '已預約', lock: true },
+          { day: 2, start: '14:00', end: '', type: '景點', title: '崧越路散策 Copenn.', place: 'Song Wat Road Bangkok', note: '工業風香氛', lock: false },
+          { day: 2, start: '15:30', end: '19:00', type: '景點', title: 'ICONSIAM（Pañpuri、Siam 1928）', place: 'ICONSIAM Bangkok', note: '碼頭接駁船過河', lock: false },
+          { day: 3, start: '08:00', end: '', type: '交通', title: '出發前往羅勇府 Ban Phe 碼頭', place: 'Ban Phe Pier', note: '車程約 2.5–3 小時', lock: true },
+          { day: 3, start: '13:00', end: '', type: '交通', title: '搭船前往沙美島、入住 Diamond Beach', place: 'Diamond Beach Resort Koh Samet', note: '', lock: true },
+          { day: 3, start: '15:00', end: '', type: '景點', title: '鑽石海灘放空、玩水', place: 'Diamond Beach Koh Samet', note: '', lock: false },
+          { day: 3, start: '19:00', end: '', type: '景點', title: 'Ploy Talay 火舞秀海鮮晚餐', place: 'Ploy Talay Koh Samet', note: '鑽石海灘', lock: false },
+          { day: 4, start: '10:00', end: '', type: '交通', title: '離開沙美島返回曼谷', place: 'Bangkok', note: '', lock: true },
+          { day: 4, start: '14:30', end: '', type: '景點', title: 'Benkoff Cafe 臘腸狗咖啡廳', place: 'Benkoff Cafe Bangkok', note: '通羅', lock: false },
+          { day: 4, start: '16:00', end: '', type: '住宿', title: 'Check-in The Standard', place: 'The Standard Bangkok Mahanakhon', note: '', lock: true },
+          { day: 4, start: '17:00', end: '22:00', type: '景點', title: 'Siam Center 購物', place: 'Siam Center Bangkok', note: 'Odyssey.bkk、Leisure Projects 等', lock: false },
+          { day: 4, start: '22:00', end: '', type: '景點', title: 'Sky Beach 高空酒吧', place: 'Sky Beach Bangkok', note: 'The Standard 78 樓', lock: false },
+          { day: 5, start: '09:00', end: '', type: '景點', title: '飯店早餐、泳池', place: 'The Standard Bangkok Mahanakhon', note: '', lock: false },
+          { day: 5, start: '10:30', end: '', type: '交通', title: '出發前往 BKK 機場', place: '蘇凡納布機場', note: '14:05 CI832', lock: true },
+          { day: 5, start: '14:05', end: '18:40', type: '交通', title: 'CI832 曼谷 → 桃園', place: '桃園國際機場 T1', note: '', lock: true }
+  ];
+  function coreBooks() {
+    return [
+      { id: 'hongkong-01', rev: 1, role: 'owner', members: {}, companions: [], share: { mode: 'private', token: 'hk01-x1' },
+        body: { vol: 1, name: '香港秋旅', continent: '亞洲', country: '香港', start: '2025-10-04', days: 4, zone: 'Asia/Hong_Kong', color: 2, ink: '#E52B32', items: HK_ITEMS.map(x => ({ id: uid(), ...x })), tasks: [], archived: true } },
+      { id: 'bangkok-02', rev: 1, role: 'owner', members: {}, companions: [], share: { mode: 'private', token: 'bkk02-x2' },
+        body: { vol: 2, name: '曼谷沙美島', continent: '亞洲', country: '泰國', start: '2026-02-26', days: 6, zone: 'Asia/Bangkok', color: 3, ink: '#E9A900', items: BKK_ITEMS.map(x => ({ id: uid(), ...x })), tasks: [], archived: true } }
+    ];
+  }
+  function migrateShelf() {
+    let changed = false;
+    const before = me.trips.length;
+    me.trips = me.trips.filter(t => !isDemoTrip(t));
+    if (me.trips.length !== before) changed = true;
+    const core = coreBooks();
+    core.forEach(cb => {
+      if (!me.trips.some(t => Number(t.body.vol) === cb.body.vol)) { me.trips.push(cb); changed = true; }
+    });
+    const busan = me.trips.find(t => Number(t.body.vol) === 4);
+    if (busan && !busan.body.busanCleared) {
+      busan.body.items = []; busan.body.tasks = []; busan.body.busanCleared = true; changed = true;
+    }
+    me.trips.sort((a, b2) => (a.body.vol || 99) - (b2.body.vol || 99));
+    if (changed) persist();
+  }
+
   function seedData(full = true) {
-    const core = [
+    const core = [...coreBooks(),
       {
         id: 'first-kyushu', rev: 1, role: 'owner', members: {},
         companions: [
@@ -4272,32 +4352,13 @@ ${'</scr'+'ipt>'}</body></html>`;
         share: { mode: 'private', token: 'busan04-p9w1' },
         body: {
           vol: 4, name: '釜山春旅', continent: '亞洲', country: '韓國', start: '2027-04-02', days: 5, zone: 'Asia/Seoul', color: 1, ink: '#206753',
-          items: [
-            { id: uid(), day: 0, start: '11:00', end: '14:15', type: '交通', title: '抵達釜山金海國際機場', place: '金海國際機場', note: '搭輕軌轉地鐵往海雲台', lock: true },
-            { id: uid(), day: 0, start: '16:30', end: '18:30', type: '景點', title: '海雲台海灘日落散步', place: '海雲台海水浴場', note: '海雲台傳統市場小吃', lock: false },
-            { id: uid(), day: 1, start: '10:00', end: '12:00', type: '預約', title: '海雲台藍線公園膠囊列車', place: '藍線公園尾浦站', note: '尾浦 → 青沙浦方向', lock: true },
-            { id: uid(), day: 1, start: '17:30', end: '20:00', type: '景點', title: '廣安里大橋夜景與晚餐', place: '廣安里海水浴場', note: '找海景咖啡廳小憩', lock: false }
-          ],
-          tasks: [
-            { title: '搶膠囊列車海景時段票', done: false },
-            { title: '準備 WOWPASS 與 T-money', done: false }
-          ]
+          items: [],
+          tasks: []
         }
       }
     ];
 
-    const extra = [
-      { id: 'kyoto-autumn', vol: 1, name: '京都秋日散步', continent: '亞洲', country: '日本', start: '2025-11-14', days: 5, zone: 'Asia/Tokyo', ink: '#c55330', items: [{ id: uid(), day: 0, start: '14:00', end: '16:30', type: '景點', title: '南禪寺水路閣與永觀堂', place: '南禪寺 京都', note: '楓葉季避開中午人潮', lock: false }] },
-      { id: 'hakodate-winter', vol: 2, name: '函館雪行', continent: '亞洲', country: '日本', start: '2026-01-20', days: 4, zone: 'Asia/Tokyo', ink: '#48557a', items: [{ id: uid(), day: 0, start: '16:30', end: '18:30', type: '景點', title: '函館山百萬夜景纜車', place: '函館山展望台', note: '注意防滑鞋底', lock: false }] },
-      { id: 'setouchi-summer', vol: 5, name: '瀨戶內海跳島', continent: '亞洲', country: '日本', start: '2027-07-11', days: 6, zone: 'Asia/Tokyo', ink: '#1d6fa5', items: [{ id: uid(), day: 0, start: '10:30', end: '13:00', type: '預約', title: '直島地中美術館', place: '地中美術館 直島', note: '需事前線上預約', lock: true }] },
-      { id: 'paris-autumn', vol: 6, name: '巴黎左岸書影', continent: '歐洲', country: '法國', start: '2027-10-12', days: 7, zone: 'Europe/Paris', ink: '#78523d', items: [{ id: uid(), day: 0, start: '10:00', end: '13:00', type: '景點', title: '莎士比亞書店與塞納河畔', place: 'Shakespeare and Company Paris', note: '清晨散步最舒服', lock: false }] },
-      { id: 'iceland-winter', vol: 7, name: '冰島極光公路', continent: '歐洲', country: '冰島', start: '2028-02-08', days: 8, zone: 'Europe/London', ink: '#252c37', items: [{ id: uid(), day: 0, start: '14:00', end: '17:00', type: '預約', title: '藍湖溫泉', place: 'Blue Lagoon Iceland', note: '已預約午後入場', lock: true }] },
-      { id: 'melbourne-spring', vol: 8, name: '墨爾本巷弄咖啡', continent: '大洋洲', country: '澳洲', start: '2028-04-18', days: 6, zone: 'Australia/Melbourne', ink: '#3b6e5c', items: [{ id: uid(), day: 0, start: '09:30', end: '12:00', type: '景點', title: '維多利亞州立圖書館與街區拱廊', place: 'State Library Victoria', note: '', lock: false }] },
-      { id: 'newyork-summer', vol: 9, name: '紐約夏日美術館', continent: '美洲', country: '美國', start: '2028-06-21', days: 7, zone: 'America/New_York', ink: '#a84a3b', items: [{ id: uid(), day: 0, start: '11:00', end: '15:00', type: '預約', title: 'MoMA 現代藝術博物館', place: 'MoMA New York', note: '', lock: true }] },
-      { id: 'seoul-autumn', vol: 10, name: '首爾秋日書屋', continent: '亞洲', country: '韓國', start: '2028-11-04', days: 4, zone: 'Asia/Seoul', ink: '#9e6b78', items: [{ id: uid(), day: 0, start: '13:00', end: '16:00', type: '景點', title: '西村獨立書店與咖啡巡禮', place: '西村 首爾', note: '', lock: false }] },
-      { id: 'morocco-spring', vol: 11, name: '摩洛哥藍城日誌', continent: '非洲', country: '摩洛哥', start: '2029-03-15', days: 7, zone: 'Africa/Casablanca', ink: '#0c56c8', items: [{ id: uid(), day: 0, start: '10:00', end: '13:00', type: '景點', title: '舍夫沙萬藍色山城漫步', place: 'Chefchaouen Morocco', note: '', lock: false }] },
-      { id: 'taipei-winter', vol: 12, name: '台北年末漫遊', continent: '亞洲', country: '台灣', start: '2029-12-29', days: 3, zone: 'Asia/Taipei', ink: '#5c6b7a', items: [{ id: uid(), day: 0, start: '14:00', end: '16:30', type: '景點', title: '大稻埕老屋茶館與迪化街', place: '大稻埕 台北', note: '', lock: false }] }
-    ].map(x => ({ id: x.id, rev: 1, role: 'owner', members: {}, body: { ...x, demo: true, tasks: [] } }));
+    const extra = [];
 
     return {
       name: '私人藏書室主人',
@@ -4743,6 +4804,7 @@ ${'</scr'+'ipt>'}</body></html>`;
       me = seedData(true);
     }
     migrateKyushu();
+    migrateShelf();
     focusBook = me.trips.find(t => t.id === 'first-kyushu')?.id || me.trips[0]?.id;
     openTrip(-1);
     setTimeout(centerShelf, 60);
