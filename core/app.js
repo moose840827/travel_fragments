@@ -681,11 +681,11 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding(v)}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V119</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V120</span></footer>
+    ${visitedAtlas(activeList, isFiltering)}
     <details class="bottomDock">
-      <summary><span>工具與足跡地圖</span><em>匯入・備份・還原・已收藏國家</em></summary>
+      <summary><span>工具</span><em>匯入・備份・還原</em></summary>
       <section class="tools">${tools.map(([n, c, k, l]) => `<button type="button" onclick="${c}"><i>${art[k]}</i><span>${n}<em>${l}</em></span>${art.ChevronRight}</button>`).join('')}</section>
-      ${visitedAtlas(activeList, isFiltering)}
     </details>`;
   }
 
