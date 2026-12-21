@@ -1282,7 +1282,9 @@ const LOGO_POINTS='2,24 27,12 40,2 53,11 78,24 56,19 42,12 31,19';
    logo, consistent with the bookshelf brand mark — do not replace it with
    the volume block. */
 const logoPolygon=()=>`<polygon points="${LOGO_POINTS}" fill="currentColor"/>`;
-const logoMarkup=()=>`<svg viewBox="0 0 52 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="36" cy="12" r="10" fill="currentColor"/><path fill="currentColor" d="M0 35 20 4 32 21 38 15 52 35Z"/><path fill="#fff" d="m12 21 8-12 8 12-8-5Z"/></svg>`;
+/* Brand mark mother graphic = LOGO_POINTS polygon, identical on bookshelf,
+   booklet back cover and brand favicon; only colour/size change. */
+const logoMarkup=()=>`<svg viewBox="0 0 80 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${logoPolygon()}</svg>`;
 const seasonOf=start=>{const m=Number(String(start||'').match(/^\d{4}[-/.](\d{1,2})/)?.[1])||12;return m>=3&&m<=5?{name:'春',cut:12.5}:m>=6&&m<=8?{name:'夏',cut:37.5}:m>=9&&m<=11?{name:'秋',cut:62.5}:{name:'冬',cut:87.5}};
 function urlFor(shelf,id){
  try{const u=new URL(shelf);if(u.protocol!=='https:'||u.username||u.password||/^(localhost|127\.|\[::1\]|0\.0\.0\.0)/i.test(u.hostname)||!id)return '';
