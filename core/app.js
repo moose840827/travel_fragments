@@ -222,7 +222,7 @@
     return '亞洲';
   }
 
-  const inks = ['#0b44c9', '#206753', '#e52b32', '#e9a900', '#e8734b', '#c94f7c', '#792cae', '#0e9594', '#1d6fa5', '#374151'];
+  const inks = ['#0b44c9', '#206753', '#e52b32', '#e9a900', '#4285f4', '#34a853', '#fbbc05', '#ea4335', '#f04e98', '#00b4aa', '#f06414', '#8a4fff'];
   const ink = x => (/^#[a-f0-9]{6}$/i.test(x?.ink) ? x.ink : inks[x?.color || 0] || inks[0]);
   const cut = x => seasonOf(x).cut;
   const vol = x => String(Number(x?.vol) || 1).padStart(2, '0');
@@ -674,7 +674,7 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding(v)}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V136</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V137</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 
