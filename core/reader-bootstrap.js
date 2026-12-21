@@ -1,6 +1,14 @@
 (()=>{
- const id=new URLSearchParams(location.search).get('trip'),origin=TFLoader.root.href,t=TFState.trip(id);
- if(!t){const th=new URLSearchParams(location.search).get('theme');location.replace(new URL('?reader='+encodeURIComponent(id||'')+(th==='dark'||th==='light'?'&theme='+th:''),origin));throw Error('Trip not initialized')}
+ const params=new URLSearchParams(location.search),origin=TFLoader.root.href;
+ const volKey=[...params.keys()].find(k=>/^\d+$/.test(k));
+ const trips=TFState.load()?.trips||[];
+ let t=volKey?trips.find(x=>Number(x.body?.vol)===Number(volKey)):null;
+ if(!t){const id=params.get('trip')||params.get('reader');t=trips.find(x=>x.id===id)||(/\d+/.test(id||'')?trips.find(x=>Number(x.body?.vol)===Number(id)):null)}
+ if(!t){location.replace(new URL('?reader='+encodeURIComponent(params.get('trip')||volKey||''),origin));throw Error('Trip not initialized')}
+ const id=t.id;
+ // Canonicalise legacy ?trip=/theme URLs to reader/?NN without reload loop
+ const canon='?'+String(Math.max(1,Number(t.body?.vol)||1)).padStart(2,'0');
+ try{if(location.search!==canon&&!params.has('view'))history.replaceState(null,'',location.pathname+canon+location.hash)}catch{} //(null,'',location.pathname+canon+location.hash);
  let b=TFState.clone(t.body);
  const before=JSON.stringify(b.readerDetails);TFTripCatalog.apply(b,id);
  if(JSON.stringify(b.readerDetails)!==before)TFState.update(id,x=>{x.readerDetails=TFState.clone(b.readerDetails)});

@@ -17,7 +17,7 @@ const c=makeCtx();run(c,'trips/seed.js');run(c,'core/state.js');
 // verify actual original app boot, source seed, and direct internal links
 run(c,'core/booklet.js');run(c,'core/app.js');const profile=JSON.parse(storage.get('travel_fragments_v86_atlas'));console.log('root',profile.trips.map(x=>[x.id,x.body.items.length]));
 assert.deepStrictEqual(profile.trips.map(x=>x.body.items.length),[25,25,62,0]);
-assert(c.el('root').innerHTML.includes('reader/index.html?trip=first-kyushu'));
+assert(c.el('root').innerHTML.includes('reader/?03'));
 assert(!c.el('root').innerHTML.includes('href="https://moose840827.github.io/kyushu_winter/'));
 assert.equal(profile.trips[2].body.kyushuPlanB.length,9);
 assert(profile.trips[2].body.items.every(x=>x.kyushuRef!==undefined));
@@ -41,7 +41,7 @@ for(const id of ['hongkong-01','bangkok-02','busan-spring']){
 }
 // edit actual persisted Kyushu row title/note and add unknown place: original refs must still be retained.
 let edited=JSON.parse(storage.get('travel_fragments_v86_atlas'));let b=edited.trips[2].body;b.items[0].title='已編輯航班';b.items[0].note='更新測試';b.items.push({id:'new',day:0,title:'新增景點',place:'未定位地點',note:'<script>安全</script>',start:'22:30',end:'',type:'景點'});storage.set('travel_fragments_v86_atlas',JSON.stringify(edited));
-let k=makeCtx(root+'reader/index.html?trip=first-kyushu');for(const f of ['core/state.js','trips/catalog.js','trips/packs/first-kyushu.js','core/reader-bootstrap.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/reader.js'])run(k,f);
+let k=makeCtx(root+'reader/?03');for(const f of ['core/state.js','trips/catalog.js','trips/packs/first-kyushu.js','core/reader-bootstrap.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/reader.js'])run(k,f);
 assert(k.el('body').innerHTML.includes('已編輯航班'));assert(k.el('body').innerHTML.includes('更新測試'));assert(k.el('body').innerHTML.includes('新增景點'));assert(!k.el('body').innerHTML.includes('<script>安全</script>'));
 assert.equal(vm.runInContext('baseAll.length',k),63);assert.equal(vm.runInContext('planFor(2).rows.length',k),9);assert.equal(vm.runInContext('locations(baseAll[0]).length',k),2);
 for(let d=0;d<6;d++){vm.runInContext('go(0,'+d+')',k);assert.equal((k.el('body').innerHTML.match(/id="entry-/g)||[]).length,b.items.filter(v=>v.day===d).length)}
@@ -98,11 +98,11 @@ assert(R('TFCompanion.kmBetween([22,114],[22.1,114])')>10);
 assert.equal(R('TFCompanion.parsePoint("95,114")'),null);
 assert.equal(R('TFCompanion.parsePoint("22.3，114.1")[0]'),22.3);
 const sect=R('TFBooklet.sections({body:b,days:N,base:baseAll,alternatives:all.filter(x=>x._alt),guides:RD.guides,plans:RD.plans,date:iso,dayTitle,locations,palette})');
-assert(sect.some(x=>x.blocks.join('').includes('備案 B')));assert(sect.filter(x=>/^DAY \d+$/.test(x.key)).length>=6);assert(!sect.some(x=>x.blocks.join('').includes('day-art')));
+assert(sect.some(x=>(x.sub||'').includes('備案 B')));assert(sect.filter(x=>/^DAY \d+$/.test(x.key)).length>=6);assert(!sect.some(x=>x.blocks.join('').includes('day-art')));
 assert(!sect.some(x=>x.key==='PLACES'));assert(!sect.some(x=>/旅行策略|美食與朋友推薦|出發前準備/.test(x.title)));assert(sect.filter(x=>x.key==='STAMPS').length>=3);assert(!sect.some(x=>x.blocks.join('').includes('class="tick"')&&/^DAY/.test(x.key)));
 assert(sect.some(x=>x.title.includes('路線')));
 {const bk=sect.find(x=>x.title==='交通與預約速查');assert(bk&&bk.blocks.join('').includes('class="daygroup"')&&bk.blocks.join('').includes('DAY 01')&&bk.blocks.join('').includes('class="bkcard"'),'bookings grouped by DAY cards')}
-{const dg=sect.filter(x=>x.blocks.join('').includes('class="daygroup"'));assert(dg.length>=10&&dg.some(x=>x.title.includes('路線'))&&dg.some(x=>/^DAY/.test(x.key)),'DAY group label unified across itinerary/route/bookings')}
+{const dg=sect.filter(x=>x.blocks.join('').includes('class="daygroup"'));assert(dg.length===1&&dg[0].title==='交通與預約速查','V152 DAY dedup: daygroup only in bookings, daily/route title is sole DAY marker')}
 {const routes=sect.filter(x=>x.title.includes('路線'));assert(routes.length&&routes.every(x=>x.blocks.join('').includes('class="pl-name"')&&x.blocks.join('').includes('class="map-note"')&&x.blocks.join('').includes('編號：主停靠點')&&x.blocks.join('').includes('起點')),'every route map keeps unified caption + complete station info')}
 assert(sect.some(x=>x.key==='STAMPS'));
 {const notes=sect.find(x=>x.key==='NOTES');assert(notes&&notes.blocks.join('').includes('class="lines"'),'notes ruled lines');assert(!sect.some(x=>/（續）/.test(x.title)),'no （續） in section titles; fraction added after pagination');assert(!sect.some(x=>/class="(memory|stamps)"/.test(x.blocks.join(''))),'stamps pages have no frame boxes')}

@@ -107,7 +107,7 @@ starts.friend=P.length+1;
 let friend=[["Menya ISHII","博多站前・拉麵"],["The Full Full Hakata","祇園町・麵包"],["とりまぶしベルコルテ","住吉・水炊雞肉料理"],["Sukiyaki Yamasho","祇園町・壽喜燒 ★要先預約"],["博多華味鳥 博多站前店","博多站前・水炊料亭"],["西新初喜 博多店","JR AMU PLAZA 10F"]];
 for(let i=0;i<friend.length;i+=6)add(head('FRIEND PICKS','★ 朋友特別推薦'+(i?'（續）':''),'掃 QR 直接開 Google Maps')+'<div class="friend-grid">'+friend.slice(i,i+6).map((x,j)=>'<div class="friend-tile"><div class="friend-qr">'+FOODQR[i+j]+'</div><div class="friend-name">★ '+E(x[0])+'</div><div class="friend-desc">'+E(x[1])+'</div></div>').join('')+'</div>');
 starts.links=P.length+1;
-let links=[['九州冬旅網站',new URL('reader/kyushu.html?trip=first-kyushu',TFLoader.root.href).href.replace(/^https?:\/\//,'')],['JR 九州預約','train.yoyaku.jrkyushu.co.jp'],['Toyota 租車','rent.toyota.co.jp/zh-tw'],['teamLab 福岡城跡','teamlab.art/jp/e/fukuoka-castle'],['高千穗峽划船','eipro.jp/takachiho1'],['ARIAir 直升機','ariair.arila.co.jp'],['Visit Japan Web','vjw.digital.go.jp']];
+let links=[['九州冬旅網站',new URL('reader/?03',TFLoader.root.href).href.replace(/^https?:\/\//,'')],['JR 九州預約','train.yoyaku.jrkyushu.co.jp'],['Toyota 租車','rent.toyota.co.jp/zh-tw'],['teamLab 福岡城跡','teamlab.art/jp/e/fukuoka-castle'],['高千穗峽划船','eipro.jp/takachiho1'],['ARIAir 直升機','ariair.arila.co.jp'],['Visit Japan Web','vjw.digital.go.jp']];
 for(let i=0;i<links.length;i+=7)add(head('LINKS','官方連結'+(i?'（續）':''),'')+'<div class="compact" style="font-size:8.5pt">'+links.slice(i,i+7).map(([a,b])=>'<div class="card"><h3>'+E(a)+'</h3><p>'+E(b)+'</p></div>').join('')+'</div>');
 starts.notes=P.length+1;
 for(let [k,t,s] of [['NOTES','旅途筆記','今天想記住的風景'],['MEMORIES','車票與照片','留下旅程中的小小紀念'],['RECORD','旅行回顧','最喜歡的景點、美食與意外發現']])add(head(k,t,s)+'<div class="lines">'+'<div></div>'.repeat(10)+'</div>');

@@ -96,7 +96,7 @@
      WEB_EDITIONS covers books saved before webUrl existed in local data. */
   const webEditionOf = trip => {
     if (!trip || !trip.body) return '';
-    return 'reader/index.html?trip=' + encodeURIComponent(trip.id);
+    return 'reader/?' + String(Math.max(1,Number(trip.body.vol)||1)).padStart(2,'0');
   };
   const themeNow = () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
   const THEME_PREFS = ['system', 'light', 'dark'];
@@ -107,11 +107,7 @@
     try { localStorage.setItem('tf_theme_pref', pref); localStorage.setItem('tf_theme', mode); localStorage.setItem('ky26theme', mode); } catch {}
   };
   try { matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { if (themePref() === 'system') { applyThemePref('system'); draw(); } }); } catch {}
-  const webUrlWithTheme = trip => {
-    const url = webEditionOf(trip);
-    if (!url) return '';
-    return url + (url.includes('?') ? '&' : '?') + 'theme=' + themeNow();
-  };
+  const webUrlWithTheme = trip => webEditionOf(trip); /* V152: vol URL, theme follows system/pref, no theme param */
   const webAction = (trip, label, cls = '') => {
     const url = webUrlWithTheme(trip);
     return url ? `<a class="action webBtn ${cls}" href="${esc(url)}" title="${esc(label)}" aria-label="${esc(label)}">${art.ExternalLink}<span>${esc(label)}</span></a>` : '';
@@ -702,7 +698,7 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding({ ...v, ink: bindState.ink || ink(v) })}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V151</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V152</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 
@@ -2414,12 +2410,8 @@
     const params = new URLSearchParams(location.search);
     const reader = params.get('reader');
     if (reader) {
-      const t = me.trips.find(t => t.id === reader);
-      if (t) {
-        const url = 'reader/index.html';
-        const th=params.get('theme');location.replace(url + '?trip=' + encodeURIComponent(t.id) + '&theme=' + (th==='dark'||th==='light'?th:themeNow()));
-        return;
-      }
+      const t = me.trips.find(t => t.id === reader) || me.trips.find(t => Number(t.body.vol) === Number(reader));
+      if (t) { location.replace('reader/?' + String(Math.max(1,Number(t.body.vol)||1)).padStart(2,'0')); return; }
     }
     archive = params.get('archive') === '1';
     focusBook = (archive ? me.trips.find(t=>t.body.archived) : me.trips.find(t => t.id === 'first-kyushu'))?.id || me.trips[0]?.id;
