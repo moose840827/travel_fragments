@@ -529,3 +529,7 @@ body{font-family:var(--tf-font-heading,-apple-system,BlinkMacSystemFont,"PingFan
   .tabs button span{font-size:11px}
   .entry .stop{padding:18px 12px 14px 22px}
 }
+
+/* V122 dark primary inverted */
+html[data-theme="dark"] .book-primary,html[data-theme="dark"] .maptools button.primary,html[data-theme="dark"] .playmain{background:#f3f6ff;color:#111827}
+html[data-theme="dark"] .book-primary .book-arrow{color:#111827}

@@ -1672,3 +1672,73 @@ html[data-theme="dark"] .atlasCtl button:hover { background: #2b3038; color: #ff
   .catalog .cta .spineBtn { font-size: 13px; gap: 5px; }
   .catalog .cta .spineBtn svg { width: 16px; height: 16px; flex: none; }
 }
+
+/* === V122 button system: equal-width grid rows, no orphan rows,
+   44px touch targets, dark-mode primary inverted (white bg, dark text) === */
+/* Generic button rows: 2 equal columns; odd last item spans full row
+   intentionally instead of dangling; leading primary takes its own row. */
+.btnRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btnRow>*{display:inline-flex;align-items:center;justify-content:center;min-height:48px;text-align:center}
+.btnRow>:only-child{grid-column:1/-1}
+.btnRow>.primary:first-child:not(:only-child){grid-column:1/-1}
+.btnRow:not(:has(>.primary:first-child))>:nth-child(odd):last-child:not(:first-child){grid-column:1/-1}
+@media(min-width:681px){.btnRow{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
+.stack button{min-height:48px}
+/* Catalog CTA heights */
+.catalog .cta button,.catalog .cta a{min-height:48px}
+/* Header tools + filter pills */
+.tools button{min-height:44px;min-width:44px}
+.filterGroup button,.filterToggle{min-height:44px}
+.shelfModes button,.placePills button{min-height:44px}
+body.showFilters .shelfModes{display:grid;grid-template-columns:repeat(5,1fr);width:100%}
+body.showFilters .placePills{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+body.showFilters .shelfModes button,body.showFilters .placePills button{justify-content:center;width:100%}
+/* Atlas country tags: equal grid, no 3+1 orphan */
+.countryTags{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.countryTags button{min-height:44px;justify-content:center;width:100%}
+@media(min-width:681px){.countryTags{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
+/* Editor commands: primary + square menu, aligned */
+.tripTitle .commands{display:grid;grid-template-columns:1fr 48px;gap:10px;align-items:stretch}
+.tripTitle .commands button{min-height:48px;justify-content:center}
+.tripTitle .commands .iconOnly{width:48px;padding:0}
+@media(min-width:681px){.tripTitle .commands{display:flex}.tripTitle .commands .primary{min-width:160px}}
+/* Day strip + quick segmented */
+.days button{min-height:52px}
+.quickBar{display:inline-flex;gap:0;border:1px solid var(--rule);border-radius:999px;padding:3px;background:var(--card)}
+.quickBar button{min-height:38px;min-width:64px;border:0;border-radius:999px}
+.quickBar button.border{margin-left:6px;border:1px solid var(--rule)}
+/* AI chips / modes / scope: equal grid, no orphans */
+.aiModes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aiModes button{min-height:48px;justify-content:center}
+.aiModes>:nth-child(odd):last-child{grid-column:1/-1}
+@media(min-width:681px){.aiModes{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.aiModes>:nth-child(odd):last-child{grid-column:auto}}
+.scopeBar{display:grid;grid-template-columns:2fr repeat(6,1fr);gap:6px}
+.scopeBar button{min-height:44px;padding:6px 2px;justify-content:center}
+.aiChips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aiChips button{min-height:44px;justify-content:center}
+@media(min-width:681px){.aiChips{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+/* Booklet day-theme options */
+.bookOpts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bookOpts button{min-height:48px;justify-content:center}
+@media(min-width:681px){.bookOpts{grid-template-columns:repeat(6,1fr)}}
+/* Issue actions + move buttons + share banner */
+.issueCard .iActs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.issueCard .iActs button{min-height:44px;padding:8px 12px;justify-content:center}
+.moveBtns button{min-height:44px;min-width:44px}
+.shareBanner.backupLine button{min-height:44px}
+.shareBanner.backupLine button[aria-label="關閉提醒"]{min-width:44px}
+/* Dark primary inverted: white surface, dark text (mirrors light dark-on-white) */
+html[data-theme="dark"] .primary,html[data-theme="dark"] a.primary,
+html[data-theme="dark"] .cta .primary,html[data-theme="dark"] .days .primary{
+  background:#f3f6ff;color:#111827;border-color:#f3f6ff;box-shadow:none}
+html[data-theme="dark"] .primary:hover,html[data-theme="dark"] a.primary:hover{
+  background:#ffffff;color:#111827;border-color:#ffffff}
+html[data-theme="dark"] .primary svg,html[data-theme="dark"] a.primary svg{color:#111827}
+/* V122 header + icon buttons 44px */
+header .brand{min-height:44px}
+header .themeBtn,header .action{min-height:44px}
+header .account{min-width:44px;justify-content:center}
+.iconOnly{min-width:44px;min-height:44px;justify-content:center}
+.quickBar button{min-height:44px}
+
+button{min-height:44px}

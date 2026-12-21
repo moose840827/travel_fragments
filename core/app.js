@@ -108,6 +108,7 @@
     const url = webUrlWithTheme(trip);
     return url ? `<a class="action webBtn ${cls}" href="${esc(url)}" title="${esc(label)}" aria-label="${esc(label)}">${art.ExternalLink}<span>${esc(label)}</span></a>` : '';
   };
+  // V122: demo shelf removed; IDs kept only so migrateShelf silently drops any old demo books from stored data.
   const DEMO_TRIP_IDS = new Set(['kyoto-autumn', 'hakodate-winter', 'setouchi-summer', 'paris-autumn', 'iceland-winter', 'melbourne-spring', 'newyork-summer', 'seoul-autumn', 'morocco-spring', 'taipei-winter']);
   const isDemoTrip = trip => !!(trip && trip.body && trip.body.demo) || DEMO_TRIP_IDS.has(trip && trip.id);
   const field = (l, n, v = '', type = 'text', extra = '') =>
@@ -584,7 +585,7 @@
     const compText = comps.length
       ? `旅伴 ${comps.length} 位：${comps.map(m => esc(m.name)).join('、')}`
       : '私人獨旅 · 僅限本人';
-    return `<small>VOL. ${vol(x)} <i></i> ${archive ? '已封存' : gap > 0 ? '距出發 ' + gap + ' 天' : gap <= -x.days ? '已完成' : '旅途中 · 第 ' + (1 - gap) + ' 天'}<span class="seasonTag">${esc(continentOf(x))} · ${esc(countryOf(x))} · ${seasonOf(x).name}</span>${isDemoTrip(t) ? '<span class="seasonTag">示範資料</span>' : ''}</small>
+    return `<small>VOL. ${vol(x)} <i></i> ${archive ? '已封存' : gap > 0 ? '距出發 ' + gap + ' 天' : gap <= -x.days ? '已完成' : '旅途中 · 第 ' + (1 - gap) + ' 天'}<span class="seasonTag">${esc(continentOf(x))} · ${esc(countryOf(x))} · ${seasonOf(x).name}</span></small>
       <h2>${esc(x.name)}</h2>
       <div>${art.CalendarDays} ${span(x)}</div>
       <div>${art.Route} ${x.days} 天${x.days > 1 ? ' ' + (x.days - 1) + ' 夜' : ''}　·　${x.items.length} 筆行程</div>
@@ -624,7 +625,6 @@
       ? forContinentCounts.length
       : forContinentCounts.filter(v => continentOf(v.body) === c).length;
 
-    const isExpandedDemo = me.trips.length >= 6;
     return `<section class="row title">
       <div>
         <small>PERSONAL COLLECTION · 私人旅行藏書室</small>
@@ -646,7 +646,7 @@
         <button type="button" class="${archive ? 'active' : ''}" onclick="TF.setArchive(true)">已封存 <i>${archivedBooks}</i></button>
       </div>
       <button type="button" class="filterToggle ${document.body.classList.contains('showFilters') ? 'on' : ''}" onclick="TF.toggleFilters()">篩選 ▾</button>
-      <div class="shelfModes" aria-label="季節篩選與示範切換">
+      <div class="shelfModes" aria-label="季節篩選">
         ${seasons.map(s => `<button type="button" class="${seasonFilter === s ? 'on' : ''}" onclick="TF.setSeason('${s}')">${s}<em>${seasonCount(s)}</em></button>`).join('')}
 
       </div>
@@ -673,7 +673,7 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding(v)}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V121</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V122</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 
@@ -1803,8 +1803,7 @@
       field('旅行偏好（會自動帶入 AI 助理）', 'style', me.prefs.style || '', 'text', 'placeholder="例如：保留休息時間，喜歡建築與在地小店"') +
       opts('預設時區', 'zone', zones, Math.max(0, zones.indexOf(me.prefs.zone || 'Asia/Taipei'))) +
       field('換站提醒門檻（分鐘）', 'gap', me.prefs.gap ?? 15, 'number', 'min="0" max="300"') +
-      `<p style="margin:18px 0 8px;font-weight:700">工具</p><div class="btnRow">${btn('匯入行程筆記', 'TF.tripForm(false,true)', 'border')}${btn('備份我的旅行', 'TF.backup()', 'border')}${btn('從備份還原', 'TF.restore()', 'border')}</div>` +
-      `<div class="btnRow">${btn('切換示範書架（2／12 冊）', 'TF.toggleMockShelf(me.trips.length < 6)', 'danger')}${btn('重設 12 冊示範資料', 'TF.resetDemo()', 'danger')}</div>`,
+      `<p style="margin:18px 0 8px;font-weight:700">工具</p><div class="btnRow">${btn('匯入行程筆記', 'TF.tripForm(false,true)', 'border')}${btn('備份我的旅行', 'TF.backup()', 'border')}${btn('從備份還原', 'TF.restore()', 'border')}</div>`,
       x => {
         me.prefs = { ...me.prefs, zone: zones[x.zone], style: x.style, gap: +x.gap };
         persist();
@@ -2330,28 +2329,6 @@
       download(`${b.name || 'trip'}.json`, JSON.stringify({ version: 86, app: 'travel-fragments', exportedAt: new Date().toISOString(), trips: [T] }, null, 2));
       msg('已下載此旅行完整副本 JSON');
     },
-    toggleMockShelf: expand => {
-      confirmModal(
-        '切換示範書架',
-        '這會先下載一份完整備份，然後以示範資料取代目前書架。你的編輯內容不會保留在畫面上，需要時可用剛下載的備份還原。',
-        () => {
-          backup();
-          me = seedData(expand);
-          seasonFilter = '全部';
-          continentFilter = '全部';
-          placeQuery = '';
-          focusBook = me.trips.find(t => t.id === 'first-kyushu')?.id || me.trips[0]?.id;
-          persist();
-          draw();
-          msg(expand ? '已備份並載入 12 冊示範書架' : '已備份並切回精簡 2 冊書架');
-        },
-        '備份並切換'
-      );
-    },
-    resetDemo: () => {
-      panel.close();
-      window.TF.toggleMockShelf(true);
-    }
   };
 
   /* === Keyboard Arrow Navigation on Bookshelf === */
