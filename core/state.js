@@ -71,7 +71,9 @@ function applyFavicon(body){
    Entering a book switches to that book's colour+vol favicon; returning home
    switches back to the brand mark. */
 function brandFavicon(){
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="translate(1 10) scale(0.78 1.55)"><polygon points="2,24 27,12 40,2 53,11 78,24 56,19 42,12 31,19" fill="#111111"/></g></svg>`;
+ /* Original mark is 80x28; a square viewBox centred on it keeps the true
+    aspect ratio (no non-uniform scale) and fills the width. */
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -27 80 80"><polygon points="2,24 27,12 40,2 53,11 78,24 56,19 42,12 31,19" fill="#111111"/></svg>`;
  return 'data:image/svg+xml,'+encodeURIComponent(svg);
 }
 function applyBrandFavicon(){
