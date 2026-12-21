@@ -1276,8 +1276,11 @@ const designs={
   art:`<path d="M25 345 110 247 154 299 240 219 373 318 400 363M67 396 175 365 218 390 391 358M106 453 241 434 363 408" fill="none" stroke="#fff" stroke-width="8"/><circle cx="307" cy="239" r="19" fill="#fff"/>`}
 };
 const LOGO_POINTS='2,24 27,12 40,2 53,11 78,24 56,19 42,12 31,19';
-const logoPolygon=()=>`<polygon points="${LOGO_POINTS}" fill="currentColor"/>`;
-const logoMarkup=()=>`<svg viewBox="0 0 80 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${logoPolygon()}</svg>`;
+/* Two-tone brand mark: left facet = book representative colour, right facet
+   = black/dark layer, split along the ridge (apex 40,2 to inner 42,12) so
+   the two planes read distinctly instead of one flat silhouette. */
+const logoPolygon=(main='currentColor',shade='#191919')=>`<polygon points="2,24 27,12 40,2 42,12 31,19" fill="${main}"/><polygon points="40,2 53,11 78,24 56,19 42,12" fill="${shade}"/>`;
+const logoMarkup=(main='currentColor',shade='#9aa3b2')=>`<svg viewBox="0 0 80 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${logoPolygon(main,shade)}</svg>`;
 const seasonOf=start=>{const m=Number(String(start||'').match(/^\d{4}[-/.](\d{1,2})/)?.[1])||12;return m>=3&&m<=5?{name:'春',cut:12.5}:m>=6&&m<=8?{name:'夏',cut:37.5}:m>=9&&m<=11?{name:'秋',cut:62.5}:{name:'冬',cut:87.5}};
 function urlFor(shelf,id){
  try{const u=new URL(shelf);if(u.protocol!=='https:'||u.username||u.password||/^(localhost|127\.|\[::1\]|0\.0\.0\.0)/i.test(u.hostname)||!id)return '';
@@ -1308,7 +1311,7 @@ function markup(data,back=false){
  const custom=/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(b.customCover||'')?b.customCover:'';
  let interior;
  if(back){
-  interior=`<g fill="${ink}"><path d="M407 0H420V${gapY}H407ZM407 ${gapY2}H420V592H407Z"/></g><g transform="translate(90 282) scale(3)" color="${ink}">${logoPolygon()}</g>
+  interior=`<g fill="${ink}"><path d="M407 0H420V${gapY}H407ZM407 ${gapY2}H420V592H407Z"/></g><g transform="translate(90 282) scale(3)">${logoPolygon(ink)}</g>
   <g font-family="${LATIN}" font-weight="800" fill="#191919" font-size="24" letter-spacing="9"><text x="37" y="68">TRAVEL</text><text x="37" y="98">FRAGMENTS</text></g>
   ${word('旅 行 切 片',37,128,20,'letter-spacing="3"')}<rect x="37" y="143" width="65" height="5" fill="#191919"/>
   ${qrArt(data.readerURL)}<text x="309" y="549" text-anchor="middle" font-family="${LATIN}" font-weight="800" font-size="15" letter-spacing="5" fill="#191919">TRIP WEB</text>`;
@@ -1329,7 +1332,8 @@ function markup(data,back=false){
   <rect x="82" y="501" width="203" height="59" fill="#fff" stroke="#191919" stroke-width="1.7"/>
   <text x="90" y="523" font-family="${LATIN}" font-weight="800" font-size="${date.length>22?13.5:16}" fill="#191919">${E(date)}</text>
   <path d="M90 530H277" stroke="#191919" stroke-width="1"/>
-  ${word(Array.from(route).slice(0,15).join(''),90,548,Array.from(route).length>12?11.8:14)}`;
+  ${word(Array.from(route).slice(0,15).join(''),90,548,Array.from(route).length>12?11.8:14)}
+  <g transform="translate(300 530) scale(1.4)">${logoPolygon(ink)}</g>`;
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 592" class="tf-print-cover" width="100%" height="100%" role="img" aria-label="'+E((b.name||title)+(back?' 封底':' 封面'))+'"><rect width="420" height="592" fill="#fff"/>'+interior+'</svg>';
 }
