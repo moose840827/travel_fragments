@@ -98,11 +98,12 @@ assert(R('TFCompanion.kmBetween([22,114],[22.1,114])')>10);
 assert.equal(R('TFCompanion.parsePoint("95,114")'),null);
 assert.equal(R('TFCompanion.parsePoint("22.3，114.1")[0]'),22.3);
 const sect=R('TFBooklet.sections({body:b,days:N,base:baseAll,alternatives:all.filter(x=>x._alt),guides:RD.guides,plans:RD.plans,date:iso,dayTitle,locations,palette})');
-assert(sect.some(x=>(x.sub||'').includes('備案 B')));assert(sect.filter(x=>/^DAY \d+$/.test(x.key)).length>=6);assert(!sect.some(x=>x.blocks.join('').includes('day-art')));
+assert(sect.some(x=>(x.kicker||'').includes('備案 B')||x.title.includes('備案')));assert(sect.filter(x=>/^DAY \d+$/.test(x.key)).length>=6);assert(!sect.some(x=>x.blocks.join('').includes('day-art')));
 assert(!sect.some(x=>x.key==='PLACES'));assert(!sect.some(x=>/旅行策略|美食與朋友推薦|出發前準備/.test(x.title)));assert(sect.filter(x=>x.key==='STAMPS').length>=3);assert(!sect.some(x=>x.blocks.join('').includes('class="tick"')&&/^DAY/.test(x.key)));
 assert(sect.some(x=>x.title.includes('路線')));
 {const bk=sect.find(x=>x.title==='交通與預約速查');assert(bk&&bk.blocks.join('').includes('class="daygroup"')&&bk.blocks.join('').includes('DAY 01')&&bk.blocks.join('').includes('class="bkcard"'),'bookings grouped by DAY cards')}
-{const dg=sect.filter(x=>x.blocks.join('').includes('class="daygroup"'));assert(dg.length===1&&dg[0].title==='交通與預約速查','V152 DAY dedup: daygroup only in bookings, daily/route title is sole DAY marker')}
+{const dg=sect.filter(x=>x.blocks.join('').includes('class="daygroup"'));assert(dg.length===1&&dg[0].title==='交通與預約速查','V153 daygroup only in bookings (outline label removed from daily/route)')}
+{const dp=sect.filter(x=>/^DAY \d+$/.test(x.key));assert(dp.length>=6&&dp.every(x=>/^DAY \d+ · \d{2}-\d{2}（.）/.test(x.kicker||'')&&!/^DAY \d+/.test(x.title)&&!x.title.includes('12-')),'V153 kicker=DAY+date/weekday, h1=theme/route without DAY/date repeat')}
 {const routes=sect.filter(x=>x.title.includes('路線'));assert(routes.length&&routes.every(x=>x.blocks.join('').includes('class="pl-name"')&&x.blocks.join('').includes('class="map-note"')&&x.blocks.join('').includes('編號：主停靠點')&&x.blocks.join('').includes('起點')),'every route map keeps unified caption + complete station info')}
 assert(sect.some(x=>x.key==='STAMPS'));
 {const notes=sect.find(x=>x.key==='NOTES');assert(notes&&notes.blocks.join('').includes('class="lines"'),'notes ruled lines');assert(!sect.some(x=>/（續）/.test(x.title)),'no （續） in section titles; fraction added after pagination');assert(!sect.some(x=>/class="(memory|stamps)"/.test(x.blocks.join(''))),'stamps pages have no frame boxes')}
