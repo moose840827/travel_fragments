@@ -692,7 +692,7 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding({ ...v, ink: bindState.ink || ink(v) })}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V139</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V140</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 
@@ -1837,16 +1837,19 @@
 
   function restore() {
     pop('從備份還原',
-      '<p>支援匯入完整備份（V86）與舊版 V85 JSON，會以新冊加入書架，不會覆蓋現有資料；旅伴與分享設定會一併還原，分享連結會重新產生。</p><input required type="file" accept=".json" name="file">',
+      '<p>書架資料存在這台裝置的瀏覽器裡，手機與電腦各自獨立、不會自動同步。跨裝置同步封存狀態：在另一台裝置「備份我的旅行」下載 JSON，再在這裡還原——同編號的書只同步封存狀態、不覆蓋行程、不重複建書；書架上沒有的書才會新增。</p><input required type="file" accept=".json" name="file">',
       async x => {
         try {
           const raw = await x.file.text();
           const a = JSON.parse(raw);
           if (!Array.isArray(a.trips)) throw Error('invalid');
-          let added = 0;
+          let added = 0, synced = 0;
           for (const entry of a.trips) {
             const body = entry && entry.body ? entry.body : entry;
             if (!body || !Number.isInteger(body.days) || !Array.isArray(body.items)) continue;
+            // V140 merge: same book (id or vol) -> sync archived state only, keep local itinerary; no duplicates, no data loss.
+            const match = me.trips.find(t => (entry.id && t.id === entry.id) || (body.vol && Number(t.body.vol) === Number(body.vol)));
+            if (match) { if (typeof body.archived === 'boolean' && match.body.archived !== body.archived) { match.body.archived = body.archived; synced++; } continue; }
             const newId = uid();
             me.trips.unshift({
               id: newId,
@@ -1859,9 +1862,12 @@
             });
             added++;
           }
+          const bp = a.profile && a.profile.prefs;
+          if (bp) { me.prefs = me.prefs || {}; const ci = Array.isArray(bp.customInks) ? bp.customInks : []; me.prefs.customInks = [...(me.prefs.customInks || []), ...ci.filter(c => !(me.prefs.customInks || []).some(x => String(x.hex || x).toLowerCase() === String(c.hex || c).toLowerCase()))]; }
+          me.trips.sort((x, y) => (x.body.vol || 99) - (y.body.vol || 99));
           persist();
           draw();
-          msg(added ? `已從備份還原 ${added} 冊旅行` : '備份檔中沒有有效的旅行資料');
+          msg(added || synced ? `還原完成：新增 ${added} 冊、同步封存狀態 ${synced} 冊` : '還原完成：封存狀態已與備份一致，沒有需要變更的書');
         } catch {
           msg('還原未完成，請確認備份 JSON 格式正確');
         }
@@ -1942,6 +1948,8 @@
     core.forEach(cb => {
       if (!me.trips.some(t => Number(t.body.vol) === cb.body.vol)) { me.trips.push(cb); changed = true; }
     });
+    // V140: 香港01/曼谷02 種子預設已封存；舊裝置資料若從未有 archived 欄位會誤留在收藏。只回填 undefined，她手動移回收藏的 false 不動。
+    me.trips.forEach(t => { if ([1,2].includes(Number(t.body.vol)) && t.body.archived === undefined) { t.body.archived = true; changed = true; } });
     const busan = me.trips.find(t => Number(t.body.vol) === 4);
     if (busan && !busan.body.busanDateSet) { busan.body.start = '2027-05-14'; busan.body.days = 6; busan.body.busanDateSet = true; changed = true; }
     if (busan && !busan.body.busanCleared) { busan.body.busanCleared = true; changed = true; }
