@@ -222,7 +222,7 @@
     return '亞洲';
   }
 
-  const inks = ['#0b44c9', '#206753', '#c55330', '#48557a', '#1d6fa5', '#9e6b78', '#78523d', '#252c37'];
+  const inks = ['#0b44c9', '#206753', '#e52b32', '#e9a900', '#e8734b', '#c94f7c', '#792cae', '#0e9594', '#1d6fa5', '#374151'];
   const ink = x => (/^#[a-f0-9]{6}$/i.test(x?.ink) ? x.ink : inks[x?.color || 0] || inks[0]);
   const cut = x => seasonOf(x).cut;
   const vol = x => String(Number(x?.vol) || 1).padStart(2, '0');
@@ -674,7 +674,7 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding(v)}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V134</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V135</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 
@@ -1507,7 +1507,7 @@
           <label>書脊色票
             <input name="ink" type="color" value="${ink(v)}">
             <div class="swatches">
-              ${inks.map(c => `<button type="button" class="swatch" style="background:${c}" title="${c}" onclick="TF.setColor('${c}')"></button>`).join('')}
+              ${inks.map(c => `<button type="button" class="swatch${ink(v).toLowerCase() === c ? ' on' : ''}" style="background:${c}" title="${c}" aria-label="書脊色 ${c}" aria-pressed="${ink(v).toLowerCase() === c}" onclick="TF.setColor('${c}')"></button>`).join('')}
             </div>
           </label>
           <p style="margin:10px 0;font-size:12.5px;background:#f4f3ee;padding:8px 11px;border-radius:8px">
@@ -2244,6 +2244,7 @@
     setColor: hex => {
       const inp = panel.querySelector('input[name="ink"]');
       if (inp) { inp.value = hex; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      panel.querySelectorAll('.swatch').forEach(el => { const on = el.title.toLowerCase() === hex.toLowerCase(); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); });
     },
     undo: () => {
       if (!prev) return;
