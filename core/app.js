@@ -223,6 +223,24 @@
   }
 
   const inks = ['#0b44c9', '#206753', '#e52b32', '#e9a900', '#4285f4', '#34a853', '#fbbc05', '#ea4335', '#f04e98', '#00b4aa', '#f06414', '#8a4fff'];
+  /* Custom swatches Moose adds by hex code, kept in prefs so revisiting a
+     place reuses its colour without hunting the code again. Entries are
+     {hex:'#rrggbb', name:''}; presets above are never deletable. */
+  const normHex = s => {
+    const m = String(s || '').trim().replace(/^#/, '');
+    if (/^[a-f0-9]{6}$/i.test(m)) return '#' + m.toLowerCase();
+    if (/^[a-f0-9]{3}$/i.test(m)) return '#' + [...m].map(c => c + c).join('').toLowerCase();
+    return null;
+  };
+  const customInks = () => (Array.isArray(me.prefs?.customInks) ? me.prefs.customInks : [])
+    .map(x => ({ hex: normHex(x?.hex), name: String(x?.name || '').slice(0, 24) }))
+    .filter(x => x.hex && !inks.includes(x.hex));
+  /* Preset swatches Moose hid to declutter; system colours are never
+     deleted and can be restored from edit mode. */
+  const hiddenInks = () => (Array.isArray(me.prefs?.hiddenInks) ? me.prefs.hiddenInks : [])
+    .map(normHex).filter(x => x && inks.includes(x));
+  const bindState = { i: 0, editing: false, editHex: null, ink: null };
+  const captureBindInk = () => { const el = panel.querySelector('input[name="ink"]'); if (el) bindState.ink = el.value.toLowerCase(); };
   const ink = x => (/^#[a-f0-9]{6}$/i.test(x?.ink) ? x.ink : inks[x?.color || 0] || inks[0]);
   const cut = x => seasonOf(x).cut;
   const vol = x => String(Number(x?.vol) || 1).padStart(2, '0');
@@ -570,10 +588,10 @@
     return activeList.map(({ body: v, i }) => {
       const webUrl = webUrlWithTheme(me.trips[i]);
       const chosenTag = webUrl
-        ? `<a class="chosen" aria-label="開啟 ${esc(v.name)} 隨行手冊" href="${esc(webUrl)}"><div class="backbone" style="${binding(v)}"></div>${face(v)}</a>`
-        : `<button type="button" class="chosen" aria-label="翻開 ${esc(v.name)}" onclick="TF.openTrip(${i})"><div class="backbone" style="${binding(v)}"></div>${face(v)}</button>`;
-      return `<div class="slot${i === t.i ? ' active' : ''}" data-idx="${i}" style="${binding(v)}">
-        <button type="button" class="backbone" data-tip="${vol(v)}　${esc(v.name)}（${countryOf(v)} · ${seasonOf(v).name}）" aria-label="${esc(v.name)}" style="${binding(v)}" onmouseenter="TF.hoverPick(${i})" onclick="TF.pick(${i})"></button>
+        ? `<a class="chosen" aria-label="開啟 ${esc(v.name)} 隨行手冊" href="${esc(webUrl)}"><div class="backbone" style="${binding({ ...v, ink: bindState.ink || ink(v) })}"></div>${face(v)}</a>`
+        : `<button type="button" class="chosen" aria-label="翻開 ${esc(v.name)}" onclick="TF.openTrip(${i})"><div class="backbone" style="${binding({ ...v, ink: bindState.ink || ink(v) })}"></div>${face(v)}</button>`;
+      return `<div class="slot${i === t.i ? ' active' : ''}" data-idx="${i}" style="${binding({ ...v, ink: bindState.ink || ink(v) })}">
+        <button type="button" class="backbone" data-tip="${vol(v)}　${esc(v.name)}（${countryOf(v)} · ${seasonOf(v).name}）" aria-label="${esc(v.name)}" style="${binding({ ...v, ink: bindState.ink || ink(v) })}" onmouseenter="TF.hoverPick(${i})" onclick="TF.pick(${i})"></button>
         ${chosenTag}
       </div>`;
     }).join('');
@@ -671,10 +689,10 @@
           </div>
           <div class="catalog">${catalogHTML(t)}</div>
         </section>
-        ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding(v)}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
+        ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding({ ...v, ink: bindState.ink || ink(v) })}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V137</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V138</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 
@@ -1489,6 +1507,8 @@
 
   /* === Binding Studio (Fixed Seasonal Obi + Color + Custom Cover Upload) === */
   function bindForm(i) {
+    if (!panel.open) { bindState.editing = false; bindState.editHex = null; bindState.ink = null; }
+    bindState.i = i;
     const t = me.trips[i];
     const v = t.body;
     const sInfo = seasonOf(v);
@@ -1498,18 +1518,28 @@
       <div class="bindingStudio">
         <div class="studioStage">
           <div class="chosen" id="studioBook">
-            <div class="backbone" id="sampleSpine" style="${binding(v)}"></div>
-            <div id="sampleFace" style="height:100%">${face(v)}</div>
+            <div class="backbone" id="sampleSpine" style="${binding({ ...v, ink: bindState.ink || ink(v) })}"></div>
+            <div id="sampleFace" style="height:100%">${face({ ...v, ink: bindState.ink || ink(v) })}</div>
           </div>
         </div>
         <div>
           ${field('冊號', 'vol', +vol(v), 'number', 'required min="1" max="9999"')}
           <label>書脊色票
-            <input name="ink" type="color" value="${ink(v)}">
-            <div class="swatches">
-              ${inks.map(c => `<button type="button" class="swatch${ink(v).toLowerCase() === c ? ' on' : ''}" style="background:${c}" title="${c}" aria-label="書脊色 ${c}" aria-pressed="${ink(v).toLowerCase() === c}" onclick="TF.setColor('${c}')"></button>`).join('')}
+            <input name="ink" type="color" value="${bindState.ink || ink(v)}">
+            <div class="swatches${bindState.editing ? ' editing' : ''}" id="swatchRow">
+              ${inks.map(c => { const hid = hiddenInks().includes(c); return `<span class="swatchWrap${hid ? ' isHidden' : ''}"><button type="button" class="swatch${(bindState.ink || ink(v)).toLowerCase() === c ? ' on' : ''}" style="background:${c}" title="${c}${hid ? '（已隱藏）' : ''}" aria-label="書脊色 ${c}" aria-pressed="${(bindState.ink || ink(v)).toLowerCase() === c}" onclick="TF.setColor('${c}')"></button><button type="button" class="swatchDel" aria-label="${hid ? '回復預設色' : '隱藏預設色'} ${c}" title="${hid ? '回復顯示' : '隱藏此預設色'}" onclick="TF.toggleHideInk('${c}')">${hid ? '↩' : '−'}</button></span>`; }).join('')}
+              ${customInks().map(x => `<span class="swatchWrap"><button type="button" class="swatch custom${(bindState.ink || ink(v)).toLowerCase() === x.hex ? ' on' : ''}${bindState.editHex === x.hex ? ' editingOne' : ''}" style="background:${x.hex}" title="${esc(x.name ? x.name + ' ' : '')}${x.hex}" aria-label="自訂書脊色 ${esc(x.name)} ${x.hex}" aria-pressed="${(bindState.ink || ink(v)).toLowerCase() === x.hex}" onclick="TF.customTap('${x.hex}')"></button><button type="button" class="swatchDel" aria-label="刪除自訂色 ${x.hex}" title="刪除此自訂色" onclick="TF.delCustomInk('${x.hex}')">×</button></span>`).join('')}
             </div>
           </label>
+          <div class="customInkRow">
+            <span class="customInkPreview" id="customInkPreview" aria-hidden="true"></span>
+            <input type="text" id="customInkHex" inputmode="text" autocomplete="off" spellcheck="false" placeholder="色碼 #RRGGBB" aria-label="自訂色碼" value="${bindState.editHex || ''}">
+            <input type="text" id="customInkName" autocomplete="off" placeholder="地點名稱（選填）" aria-label="自訂色名稱" value="${esc(customInks().find(x => x.hex === bindState.editHex)?.name || '')}">
+            <button type="button" class="border" id="customInkAdd">${bindState.editHex ? '儲存修改' : '加入色票'}</button>
+            ${bindState.editHex ? '<button type="button" class="border" id="customInkCancel">取消</button>' : ''}
+            <button type="button" class="border" id="customInkEdit">${bindState.editing ? '完成編輯' : '編輯色票'}</button>
+          </div>
+          <p class="customInkHint" id="customInkHint">${bindState.editHex ? '修改色碼或名稱後按「儲存修改」。' : bindState.editing ? '編輯中：點自訂色修改色碼、× 刪除自訂色、− 隱藏預設色（↩ 回復）。' : '輸入色碼加入色票，之後同地點重訪直接點選；加入後立即套用到這本書。'}</p>
           <p style="margin:10px 0;font-size:12.5px;background:#f4f3ee;padding:8px 11px;border-radius:8px">
             <strong>季節書腰已鎖定：${sInfo.name}季（距書頂 ${sInfo.cut}%）</strong><br>
             系統會依出發月份自動對應春夏秋冬高度，書架與手冊封面同步套用。
@@ -1539,6 +1569,58 @@
       $('#sampleFace').innerHTML = face(previewTrip);
     };
     form.oninput = updatePreview;
+
+    const hexEl = $('#customInkHex'), nameEl = $('#customInkName'), prevEl = $('#customInkPreview'), hintEl = $('#customInkHint');
+    const hintDefault = hintEl.textContent;
+    hexEl.oninput = () => {
+      const hex = normHex(hexEl.value);
+      prevEl.style.background = hex || 'transparent';
+      prevEl.classList.toggle('valid', !!hex);
+      hintEl.textContent = hexEl.value.trim() && !hex ? '色碼格式不對，請輸入 #RRGGBB（例如 #0B44C9）' : hintDefault;
+      hintEl.classList.toggle('err', !!hexEl.value.trim() && !hex);
+    };
+    if (bindState.editHex) { prevEl.style.background = bindState.editHex; prevEl.classList.add('valid'); }
+    const addCustom = () => {
+      const hex = normHex(hexEl.value);
+      if (!hex) { hintEl.textContent = '色碼格式不對，請輸入 #RRGGBB（例如 #0B44C9）'; hintEl.classList.add('err'); hexEl.focus(); return; }
+      const name = nameEl.value.trim().slice(0, 24);
+      if (bindState.editHex) {
+        const old = bindState.editHex;
+        if (inks.includes(hex)) { hintEl.textContent = '這是預設色碼，請換一個色碼，或刪除此自訂色後直接用預設色'; hintEl.classList.add('err'); return; }
+        let list = customInks().filter(x => x.hex !== old && x.hex !== hex);
+        list.push({ hex, name });
+        me.prefs = { ...me.prefs, customInks: list };
+        persist();
+        captureBindInk();
+        if (bindState.ink === old) bindState.ink = hex;
+        bindState.editHex = null;
+        bindForm(i);
+        TF.setColor(bindState.ink);
+        msg('已修改自訂色票');
+        return;
+      }
+      if (inks.includes(hex)) { TF.setColor(hex); msg('這是預設色票，已套用到這本書'); return; }
+      const list = customInks();
+      if (!list.some(x => x.hex === hex)) {
+        list.push({ hex, name });
+        me.prefs = { ...me.prefs, customInks: list };
+        persist();
+      }
+      bindState.ink = hex;
+      bindForm(i);
+      TF.setColor(hex);
+      msg('已加入自訂色票並套用到這本書');
+    };
+    $('#customInkAdd').onclick = addCustom;
+    hexEl.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } };
+    const cancelBtn = $('#customInkCancel');
+    if (cancelBtn) cancelBtn.onclick = () => { captureBindInk(); bindState.editHex = null; bindForm(i); };
+    $('#customInkEdit').onclick = () => {
+      captureBindInk();
+      bindState.editing = !bindState.editing;
+      if (!bindState.editing) bindState.editHex = null;
+      bindForm(i);
+    };
 
     const uploadEl = $('#coverUpload');
     if (uploadEl) {
@@ -2128,7 +2210,7 @@
       draw();
       msg('已刪除花費紀錄');
     },
-    closePanel: () => panel.close(),
+    closePanel: () => { bindState.editing = false; bindState.editHex = null; panel.close(); },
     currentIndex: () => me.trips.indexOf(T),
     setArchive: val => { archive = val; seasonFilter = '全部'; continentFilter = '全部'; placeQuery = ''; draw(); },
     setSeason: s => {
@@ -2244,7 +2326,28 @@
     setColor: hex => {
       const inp = panel.querySelector('input[name="ink"]');
       if (inp) { inp.value = hex; inp.dispatchEvent(new Event('input', { bubbles: true })); }
-      panel.querySelectorAll('.swatch').forEach(el => { const on = el.title.toLowerCase() === hex.toLowerCase(); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); });
+      panel.querySelectorAll('.swatch').forEach(el => { const on = el.title.toLowerCase().endsWith(hex.toLowerCase()); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); });
+    },
+    delCustomInk: hex => {
+      me.prefs = { ...me.prefs, customInks: customInks().filter(x => x.hex !== hex) };
+      persist();
+      if (bindState.editHex === hex) bindState.editHex = null;
+      captureBindInk();
+      bindForm(bindState.i);
+      msg('已刪除自訂色票（已套用的書不受影響）');
+    },
+    customTap: hex => {
+      if (bindState.editing) { captureBindInk(); bindState.editHex = hex; bindForm(bindState.i); $('#customInkHex')?.focus(); }
+      else TF.setColor(hex);
+    },
+    toggleHideInk: hex => {
+      const list = hiddenInks();
+      const hid = list.includes(hex);
+      me.prefs = { ...me.prefs, hiddenInks: hid ? list.filter(x => x !== hex) : [...list, hex] };
+      persist();
+      captureBindInk();
+      bindForm(bindState.i);
+      msg(hid ? '已回復顯示預設色' : '已隱藏預設色（編輯模式可回復）');
     },
     undo: () => {
       if (!prev) return;

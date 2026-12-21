@@ -1194,6 +1194,45 @@
     transform: rotate(45deg) translate(-1px, -1px);
     filter: drop-shadow(0 1px 1px rgba(0,0,0,.35));
   }
+  .swatchWrap { position: relative; display: inline-flex; flex: 0 0 auto; }
+  .swatchWrap.isHidden { display: none; }
+  .swatches.editing .swatchWrap.isHidden { display: inline-flex; opacity: .35; }
+  .swatches.editing .swatchWrap.isHidden .swatch { filter: grayscale(.7); }
+  .swatch.editingOne { box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 4px #f06414; }
+  .swatchDel {
+    display: none;
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid #fff;
+    background: #374151;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1;
+    z-index: 2;
+    box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  }
+  .swatches.editing .swatchDel { display: block; }
+  .customInkRow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .customInkPreview {
+    width: 32px; height: 32px; flex: 0 0 auto;
+    border-radius: 50%;
+    border: 2px dashed rgba(127,127,127,.55);
+    box-sizing: border-box;
+  }
+  .customInkPreview.valid { border-style: solid; border-color: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.16); }
+  .customInkRow input[type="text"] { flex: 1 1 110px; min-width: 0; min-height: 44px; }
+  .customInkRow button { min-height: 44px; flex: 0 0 auto; }
+  .customInkHint { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; opacity: .75; }
+  .customInkHint.err { color: #c2410c; opacity: 1; }
+  html[data-theme="dark"] .customInkHint.err { color: #fdba74; }
+  html[data-theme="dark"] .swatchDel { background: #e5e7eb; color: #111827; border-color: #111827; }
 
   /* Toast Notification */
   #toast:not(:empty) {
