@@ -1591,7 +1591,7 @@ html[data-theme="dark"] .filter button.on,html[data-theme="dark"] .shelfModes bu
 html[data-theme="dark"] .filter i{background:#2b3038;color:#cbd5e1}
 html[data-theme="dark"] .cta button,html[data-theme="dark"] .cta a{background:#2b3038;color:#f3f6ff;border-color:#374151}
 @media(max-width:680px){
-  .catalog{padding-bottom:96px}
+  .catalog{padding-bottom:20px} /* V121: was 96px FAB clearance (V102); catalog no longer page bottom, main already pads 104px */
   .title:not(.tripTitle) > button.primary{bottom:calc(20px + env(safe-area-inset-bottom));right:16px}
 }
 html[data-theme="dark"] .rail{background:linear-gradient(125deg,#1d2127 21%,#22262d 22% 38%,#1a1e24 39%);border-bottom:10px solid #2b3038;box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
@@ -1660,18 +1660,8 @@ html[data-theme="dark"] .atlasCtl button:hover { background: #2b3038; color: #ff
   .worldStage svg { width: 100%; height: 100%; max-width: none; }
 }
 
-/* === V120 atlas expanded above, tools collapsed at absolute page bottom === */
+/* === V120 atlas expanded; V121 tools moved into personal settings, bottom dock removed === */
 .atlas { margin-top: 28px; }
-.bottomDock { margin-top: 18px; border: 1px solid var(--rule); border-radius: 16px; background: var(--card); padding: 0 18px; }
-.bottomDock > summary { list-style: none; cursor: pointer; min-height: 56px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 2px; }
-.bottomDock > summary::-webkit-details-marker { display: none; }
-.bottomDock > summary span { font-weight: 700; font-size: 15px; letter-spacing: .04em; }
-.bottomDock > summary em { font-style: normal; font-size: 12px; color: var(--muted); }
-.bottomDock > summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .2s; }
-.bottomDock[open] > summary::after { transform: rotate(180deg); }
-.bottomDock .tools { margin: 6px 0 18px; }
-html[data-theme="dark"] .bottomDock { background: var(--card); border-color: var(--rule); }
-@media (max-width: 680px) { .bottomDock { padding: 0 12px; } }
 
 /* === V120 catalog CTA: primary full row, secondary equal width, no orphan === */
 .catalog .cta { display: flex; flex-wrap: wrap; gap: 10px; }

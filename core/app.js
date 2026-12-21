@@ -480,8 +480,6 @@
     const svg = document.querySelector('.atlasSvg');
     if (!stage || !svg || stage.dataset.atlasInit) { atlasApply(); return; }
     stage.dataset.atlasInit = '1';
-    const dock = stage.closest('.bottomDock');
-    if (dock) dock.addEventListener('toggle', () => { if (dock.open) requestAnimationFrame(atlasApply); });
     atlasApply();
     const pointers = new Map();
     let moved = 0, pinchDist = 0;
@@ -627,12 +625,6 @@
       : forContinentCounts.filter(v => continentOf(v.body) === c).length;
 
     const isExpandedDemo = me.trips.length >= 6;
-    const tools = [
-      ['匯入行程筆記', 'TF.tripForm(false,true)', 'FileInput', '文字、Markdown 或 CSV'],
-      ['備份我的旅行', 'TF.backup()', 'ArrowDownToLine', '下載完整備份（全部書冊與旅伴設定）'],
-      ['從備份還原', 'TF.restore()', 'RotateCcw', '另存新冊，保留原本旅行']
-    ];
-
     return `<section class="row title">
       <div>
         <small>PERSONAL COLLECTION · 私人旅行藏書室</small>
@@ -681,12 +673,8 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding(v)}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V120</span></footer>
-    ${visitedAtlas(activeList, isFiltering)}
-    <details class="bottomDock">
-      <summary><span>工具</span><em>匯入・備份・還原</em></summary>
-      <section class="tools">${tools.map(([n, c, k, l]) => `<button type="button" onclick="${c}"><i>${art[k]}</i><span>${n}<em>${l}</em></span>${art.ChevronRight}</button>`).join('')}</section>
-    </details>`;
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V121</span></footer>
+    ${visitedAtlas(activeList, isFiltering)}`;
   }
 
   /* === Per-Trip Companions & Independent Sharing === */
@@ -1815,9 +1803,10 @@
       field('旅行偏好（會自動帶入 AI 助理）', 'style', me.prefs.style || '', 'text', 'placeholder="例如：保留休息時間，喜歡建築與在地小店"') +
       opts('預設時區', 'zone', zones, Math.max(0, zones.indexOf(me.prefs.zone || 'Asia/Taipei'))) +
       field('換站提醒門檻（分鐘）', 'gap', me.prefs.gap ?? 15, 'number', 'min="0" max="300"') +
+      `<p style="margin:18px 0 8px;font-weight:700">工具</p><div class="btnRow">${btn('匯入行程筆記', 'TF.tripForm(false,true)', 'border')}${btn('備份我的旅行', 'TF.backup()', 'border')}${btn('從備份還原', 'TF.restore()', 'border')}</div>` +
       `<div class="btnRow">${btn('切換示範書架（2／12 冊）', 'TF.toggleMockShelf(me.trips.length < 6)', 'danger')}${btn('重設 12 冊示範資料', 'TF.resetDemo()', 'danger')}</div>`,
       x => {
-        me.prefs = { zone: zones[x.zone], style: x.style, gap: +x.gap };
+        me.prefs = { ...me.prefs, zone: zones[x.zone], style: x.style, gap: +x.gap };
         persist();
         draw();
         msg('已儲存個人偏好');
