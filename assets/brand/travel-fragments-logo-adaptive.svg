@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 28" role="img" aria-label="TRAVEL FRAGMENTS">
-  <polygon points="2,24 27,12 40,2 42,12 31,19" fill="currentColor"/>
-  <polygon points="40,2 53,11 78,24 56,19 42,12" fill="#9aa3b2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 40" role="img" aria-label="TRAVEL FRAGMENTS">
+  <circle cx="36" cy="12" r="10" fill="currentColor"/>
+  <path fill="currentColor" d="M0 35 20 4 32 21 38 15 52 35Z"/>
+  <path fill="#fff" d="m12 21 8-12 8 12-8-5Z"/>
 </svg>

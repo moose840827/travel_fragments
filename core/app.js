@@ -53,7 +53,7 @@
   };
 
   /* === User's Geometric Ridge / Open-Book Brand Mark === */
-  const BRAND_SVG = TFBookCover.logoMarkup('currentColor','#9aa3b2');
+  const BRAND_SVG = TFBookCover.logoMarkup();
 
   /* === Lucide-style Inline SVG Icons === */
   const art = {
@@ -555,10 +555,14 @@
 
   /* === Header === */
   function mast() {
+    const col = b ? ink(b) : '';
+    const luma = b ? parseInt(col.slice(1,3),16)*0.299 + parseInt(col.slice(3,5),16)*0.587 + parseInt(col.slice(5,7),16)*0.114 : 0;
+    const mark = b
+      ? `<span class="volBlock" style="background:${col};color:${luma>156?'#162239':'#fff'}">${vol(b)}</span><span>${esc(b.name)}</span>`
+      : `${BRAND_SVG}<span>旅行切片<small>TRAVEL FRAGMENTS</small></span>`;
     return `<header>
       <button type="button" class="brand" onclick="TF.openTrip(-1)">
-        ${BRAND_SVG}
-        <span>旅行切片<small>TRAVEL FRAGMENTS</small></span>
+        ${mark}
       </button>
       <div>
         ${b ? action('旅行書架', 'TF.openTrip(-1)', 'ChevronLeft', 'border') : ''}
@@ -698,7 +702,7 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding({ ...v, ink: bindState.ink || ink(v) })}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V143</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V144</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 
