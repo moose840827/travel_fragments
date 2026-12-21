@@ -99,7 +99,7 @@ assert.equal(R('TFCompanion.parsePoint("95,114")'),null);
 assert.equal(R('TFCompanion.parsePoint("22.3，114.1")[0]'),22.3);
 const sect=R('TFBooklet.sections({body:b,days:N,base:baseAll,alternatives:all.filter(x=>x._alt),guides:RD.guides,plans:RD.plans,date:iso,dayTitle,locations,palette})');
 assert(sect.some(x=>(x.sub||'').includes('備案 B')));assert(sect.filter(x=>/^DAY \d+$/.test(x.key)).length>=6);assert(!sect.some(x=>x.blocks.join('').includes('day-art')));
-assert(sect.some(x=>x.key==='PLACES'));
+assert(!sect.some(x=>x.key==='PLACES'));assert(!sect.some(x=>/旅行策略|美食與朋友推薦|出發前準備/.test(x.title)));assert(sect.filter(x=>x.key==='STAMPS').length>=3);assert(!sect.some(x=>x.blocks.join('').includes('class="tick"')&&/^DAY/.test(x.key)));
 assert(sect.some(x=>x.title.includes('路線')));
 assert(sect.some(x=>x.key==='STAMPS'));
 const h2=makeCtx(root+'reader/index.html?trip=hongkong-01');for(const f of ['core/state.js','trips/catalog.js','trips/packs/hongkong-01.js','core/reader-bootstrap.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/reader.js'])run(h2,f);

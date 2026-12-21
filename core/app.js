@@ -692,7 +692,7 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding({ ...v, ink: bindState.ink || ink(v) })}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V138</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V139</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 
@@ -789,7 +789,7 @@
       openTrip(0);
       previewReadOnly = true;
       draw();
-      pop('旅伴分享', `<p style="margin:10px 0">這是別人分享給你的《${esc(snap.body.name)}》（唯讀）。連結內容不含記帳與待辦。要把這本書加入你的書架嗎？</p>`,
+      pop('旅伴分享', `<p style="margin:10px 0">這是別人分享給你的《${esc(snap.body.name)}》（唯讀）。連結內容不含待辦。要把這本書加入你的書架嗎？</p>`,
         () => TF.importShared(), '匯入我的書架');
       return true;
     } catch {
@@ -823,7 +823,7 @@
 
     pop(`旅伴與分享 · ${t.body.name}`, `
       <p style="margin:8px 0 10px">此設定<strong>只套用於《${esc(t.body.name)}》（VOL. ${vol(t.body)}）</strong>，每一本旅行手冊的旅伴與分享連結皆各自獨立，不會互相影響。</p>
-      <div class="shareBanner" role="note"><span><strong>免後端分享連結（可用）。</strong>按下產生連結，整本書的行程會壓縮編碼進網址，對方點開就能唯讀瀏覽並匯入自己的書架，不需要帳號。連結不含記帳與待辦；但持有連結的人都能看，請只傳給旅伴。</span>
+      <div class="shareBanner" role="note"><span><strong>免後端分享連結（可用）。</strong>按下產生連結，整本書的行程會壓縮編碼進網址，對方點開就能唯讀瀏覽並匯入自己的書架，不需要帳號。連結不含待辦；但持有連結的人都能看，請只傳給旅伴。</span>
       <div class="btnRow" style="margin-top:10px">${btn('產生分享連結並複製', `TF.makeShareLink(${idx})`, 'primary')}</div></div>
 
       <div class="row" style="margin-top:14px">
@@ -1044,8 +1044,6 @@
       h += '<h2>待確認</h2>' + (pendingBk.map(row).join('') || '<p>沒有待確認的預約。</p>');
       h += '<h2>行前清單</h2>' + b.tasks.map((t, i) => `<label class="check"><input type="checkbox" ${t.done ? 'checked' : ''} ${canEdit() ? '' : 'disabled'} onchange="TF.toggleTask(${i},this.checked)"> ${esc(t.title)}</label>`).join('');
       if (canEdit()) h += `<div style="margin-top:14px">${btn('＋ 新增待辦', 'TF.task()', 'border')}</div>`;
-    } else if (tab === '記帳') {
-      h += expenseView();
     } else if (tab === 'AI 助理' || tab === '健檢') {
       h += audit();
     } else {
@@ -1054,104 +1052,6 @@
     root.innerHTML = h;
     $('.days .primary')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     if (tab === '地圖') initTripMap();
-  }
-
-  /* === Universal Per-Book Expense Tracker === */
-  function ensureExpenses() {
-    if (!b.expCfg) b.expCfg = TFState.defaultCfg(b);
-    if (!Array.isArray(b.expenses)) b.expenses = [];
-  }
-
-  function settlementText() {
-    ensureExpenses();
-    if(b.expenses.some(x=>x.cur!=='TWD'&&(!(b.expCfg.rate>0)||x.cur!==b.expCfg.cur)))return '請先確認外幣匯率與幣別，再計算結算明細。';
-    const { rate, people } = b.expCfg;
-    const list = b.expenses;
-    let foreign = 0, twd = 0;
-    const paid = {};
-    for (const x of list) {
-      const v = x.cur === 'TWD' ? x.amt : x.amt * rate;
-      if (x.cur !== 'TWD') foreign += x.amt;
-      twd += v;
-      const who = (x.payer || '共同').trim();
-      if (who && who !== '共同') paid[who] = (paid[who] || 0) + v;
-    }
-    const per = twd / Math.max(1, people);
-    const lines = [
-      `🧾 ${b.name} 結算明細`,
-      `總花費 NT$${Math.round(twd).toLocaleString()}${foreign ? `（外幣 ${Math.round(foreign).toLocaleString()}，匯率 ${rate}）` : ''}`,
-      `每人均攤（${people}人）NT$${Math.round(per).toLocaleString()}`
-    ];
-    const names = Object.keys(paid);
-    if (names.length) {
-      lines.push('', '— 墊付 —');
-      names.forEach(n => lines.push(`${n} NT$${Math.round(paid[n]).toLocaleString()}`));
-      const bal = names.map(n => ({ n, v: paid[n] - per }));
-      const unnamed = Math.max(0, people - names.length);
-      for (let i = 0; i < unnamed; i++) bal.push({ n: unnamed === 1 ? '另一位' : `同行者${i + 1}`, v: -per });
-      const debt = bal.filter(x => x.v < -0.5).map(x => ({ n: x.n, v: -x.v }));
-      const cred = bal.filter(x => x.v > 0.5).map(x => ({ n: x.n, v: x.v }));
-      if (debt.length && cred.length) {
-        lines.push('', '— 結算 —');
-        debt.forEach(d => {
-          while (d.v > 0.5 && cred.length) {
-            const c = cred[0], pay = Math.min(d.v, c.v);
-            lines.push(`${d.n} → ${c.n} NT$${Math.round(pay).toLocaleString()}`);
-            d.v -= pay; c.v -= pay;
-            if (c.v <= 0.5) cred.shift();
-          }
-        });
-      }
-    }
-    lines.push('', '— 明細 —');
-    [...list].reverse().forEach(x => lines.push(`${x.day} ${x.item} ${x.cur} ${Math.round(x.amt).toLocaleString()}（${x.payer || '共同'}）`));
-    return lines.join('\n');
-  }
-
-  function expenseView() {
-    ensureExpenses();
-    const { rate, people } = b.expCfg;
-    let foreignSum = 0, twdSum = 0;
-    for (const x of b.expenses) {
-      if (x.cur === 'TWD') twdSum += x.amt;
-      else { foreignSum += x.amt; twdSum += x.amt * rate; }
-    }
-    const per = Math.round(twdSum / Math.max(1, people));
-    const missingRate = b.expenses.some(x=>x.cur!=='TWD'&&(!(rate>0)||x.cur!==b.expCfg.cur));
-    const dayOpts = Array.from({ length: b.days }, (_, i) => `<option value="D${i + 1}">D${i + 1} (${date(i).slice(5).replace('-', '/')})</option>`).join('') + '<option value="行前">行前</option>';
-    return `<section class="expCard">
-      <div class="row" style="flex-wrap:wrap">
-        <div><small>EXPENSE TRACKER · 每冊獨立記帳</small><h2>${esc(b.name)} 旅途花費與分攤</h2></div>
-        <div class="expCfg">
-          <span>${esc(b.expCfg.cur)} → TWD</span><input type="number" step="any" min="0" value="${rate||''}" placeholder="輸入匯率" onchange="TF.setExpCfg(this.value,${people})">
-          <span>人數</span><input type="number" min="1" max="20" value="${people}" onchange="TF.setExpCfg(${rate},this.value)">
-        </div>
-      </div>
-      <div class="expSum">
-        <div class="expStat"><small>外幣總計</small><b>${Math.round(foreignSum).toLocaleString()}</b></div>
-        <div class="expStat"><small>折合台幣總計</small><b>${missingRate?'待確認外幣匯率':'NT$'+Math.round(twdSum).toLocaleString()}</b></div>
-        <div class="expStat"><small>每人均攤（${people}人）</small><b>${missingRate?'—':'NT$'+per.toLocaleString()}</b></div>
-      </div>
-      <div style="margin:10px 0"><button type="button" class="action" onclick="TF.copySettlement()">${art.Copy || ''}<span>複製結算明細</span></button></div>
-      ${canEdit() ? `<form class="expForm" onsubmit="TF.addExpense(event)">
-        <select name="day">${dayOpts}</select>
-        <input name="item" required placeholder="項目（如：餐飲、交通、門票）">
-        <select name="cur">${[...new Set([b.expCfg.cur||TFState.currency(b),'TWD'])].map(c=>'<option>'+esc(c)+'</option>').join('')}</select>
-        <input name="amt" type="number" step="any" min="1" required placeholder="金額">
-        <input name="payer" placeholder="付款人">
-        <button type="submit" class="primary" style="padding:8px 14px">＋ 記一筆</button>
-      </form>` : ''}
-      <div class="expList">
-        ${b.expenses.length ? b.expenses.map(x => {
-          const twd = Math.round(x.cur === 'TWD' ? x.amt : x.amt * rate);
-          return `<div class="expRow">
-            <div class="eMain"><b>${esc(x.item)}</b><span>${esc(x.day)} ・ 付款人：${esc(x.payer || '共同')}</span></div>
-            <div class="eAmt">${esc(x.cur)} ${Math.round(x.amt).toLocaleString()}<small>${x.cur!=='TWD'&&(!(rate>0)||x.cur!==b.expCfg.cur)?'待確認匯率':'≈ NT$'+twd.toLocaleString()}</small></div>
-            ${canEdit() ? `<button type="button" class="danger" style="padding:4px 9px;font-size:12px" onclick="TF.delExpense('${esc(x.id)}')">刪除</button>` : ''}
-          </div>`;
-        }).join('') : '<p style="padding:10px 0">這本書還沒有花費紀錄，上方輸入金額即可開始記帳。</p>'}
-      </div>
-    </section>`;
   }
 
   /* === Schedule Audit & Upgraded AI Travel Assistant === */
@@ -1876,7 +1776,7 @@
       ${webEditionOf(T) ? btn('開啟網頁版', `window.open('${webEditionOf(T)}','_blank')`) : ''}
       ${btn('發佈獨立手冊（下載 HTML）', 'TF.publishBook()')}
       ${canEdit() ? btn('匯入行程筆記', 'TF.importUI()') : ''}
-      ${btn('記帳（次要功能）', "TF.setTab('記帳')")}<small>協作</small>
+      <small>協作</small>
       ${canEdit() ? btn('旅行設定（名稱／日期／國家）', 'TF.tripForm(true)') : ''}
       ${btn('書脊與封面裝幀', `TF.bindForm(${idx})`) }
       ${btn('旅伴與獨立分享', `TF.membersModal(${idx})`) }
@@ -2114,24 +2014,6 @@
       draw();
     },
     setQuick: v => { quickMode = !!v; draw(); },
-    setExpCfg: (rate, people) => {
-      ensureExpenses();
-      b.expCfg.rate = Math.max(0, parseFloat(rate) || 0);
-      b.expCfg.people = Math.max(1, parseInt(people) || 2);
-      persist();
-      draw();
-    },
-    addExpense: e => {
-      e.preventDefault();
-      ensureExpenses();
-      const f = e.target;
-      const amt = parseFloat(f.amt.value);
-      if (!f.item.value.trim() || !(amt > 0)) return;
-      b.expenses.unshift({ id: uid(), day: f.day.value, item: f.item.value.trim(), cur: f.cur.value, amt, payer: f.payer.value.trim() || '共同' });
-      persist();
-      draw();
-      msg('已新增一筆旅途花費');
-    },
     nudge: (idx, dir) => {
       const list = items(day);
       const pos = list.indexOf(b.items[idx]);
@@ -2197,18 +2079,6 @@
       persist();
       draw();
       msg('已匯入你的書架');
-    },
-    copySettlement: () => {
-      ensureExpenses();
-      if (!b.expenses.length) { msg('尚無花費紀錄'); return; }
-      copyText(settlementText());
-    },
-    delExpense: id => {
-      ensureExpenses();
-      b.expenses = b.expenses.filter(x => x.id !== id);
-      persist();
-      draw();
-      msg('已刪除花費紀錄');
     },
     closePanel: () => { bindState.editing = false; bindState.editHex = null; panel.close(); },
     currentIndex: () => me.trips.indexOf(T),
@@ -2541,7 +2411,7 @@
     archive = params.get('archive') === '1';
     focusBook = (archive ? me.trips.find(t=>t.body.archived) : me.trips.find(t => t.id === 'first-kyushu'))?.id || me.trips[0]?.id;
     const editId=params.get('edit');const editIndex=me.trips.findIndex(t=>t.id===editId);
-    if(editIndex>=0){openTrip(editIndex);const wanted=params.get('tab');if(['行程','地圖','預約','手冊','記帳','AI 助理'].includes(wanted)){tab=wanted;draw()}}
+    if(editIndex>=0){openTrip(editIndex);const wanted=params.get('tab');if(['行程','地圖','預約','手冊','AI 助理'].includes(wanted)){tab=wanted;draw()}}
     else openTrip(-1);
     setTimeout(centerShelf, 60);
     setTimeout(centerShelf, 420);
