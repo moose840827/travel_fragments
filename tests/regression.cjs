@@ -102,7 +102,7 @@ assert(sect.some(x=>(x.sub||'').includes('備案 B')));assert(sect.filter(x=>/^D
 assert(!sect.some(x=>x.key==='PLACES'));assert(!sect.some(x=>/旅行策略|美食與朋友推薦|出發前準備/.test(x.title)));assert(sect.filter(x=>x.key==='STAMPS').length>=3);assert(!sect.some(x=>x.blocks.join('').includes('class="tick"')&&/^DAY/.test(x.key)));
 assert(sect.some(x=>x.title.includes('路線')));
 {const bk=sect.find(x=>x.title==='交通與預約速查');assert(bk&&bk.blocks.join('').includes('class="bkday"')&&bk.blocks.join('').includes('DAY 01')&&bk.blocks.join('').includes('class="bkcard"'),'bookings grouped by DAY cards')}
-{const routes=sect.filter(x=>x.title.includes('路線'));assert(routes.length&&routes.every(x=>x.blocks.join('').includes('class="map-note"')&&x.blocks.join('').includes('編號：主停靠點')&&x.blocks.join('').includes('起點')),'every route map keeps unified caption + complete station info')}
+{const routes=sect.filter(x=>x.title.includes('路線'));assert(routes.length&&routes.every(x=>x.blocks.join('').includes('class="pl-name"')&&x.blocks.join('').includes('class="map-note"')&&x.blocks.join('').includes('編號：主停靠點')&&x.blocks.join('').includes('起點')),'every route map keeps unified caption + complete station info')}
 assert(sect.some(x=>x.key==='STAMPS'));
 const h2=makeCtx(root+'reader/index.html?trip=hongkong-01');for(const f of ['core/state.js','trips/catalog.js','trips/packs/hongkong-01.js','core/reader-bootstrap.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/reader.js'])run(h2,f);
 assert.equal(vm.runInContext('planFor(0).rows[0].title',h2),'室內測試');
