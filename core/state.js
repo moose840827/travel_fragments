@@ -48,5 +48,24 @@ function migrate(me){
 }
 function expenseList(b){return (b.expenses||[]).map(x=>({id:String(x.id),date:fromDay(b,x.day),item:x.item,cur:x.cur,amount:+x.amt,amt:+x.amt,payer:x.payer||'共同'}))}
 function saveExpenses(tripId,list){return update(tripId,b=>{b.expenses=list.map(x=>({id:String(x.id||id()),day:toDay(b,x.day??x.date),item:String(x.item||''),cur:String(x.cur||currency(b)),amt:Number(x.amount??x.amt),payer:String(x.payer||'共同')}))})}
-window.TFState={KEY,load,save,trip,update,migrate,currency,defaultCfg,expenseList,saveExpenses,id,iso,short,fromDay,toDay,clone};
+/* Per-book favicon: representative colour field + white volume number.
+   New books get one automatically from their vol/ink; no asset files needed. */
+function favicon(body){
+ const ink=/^#[0-9a-f]{6}$/i.test(body?.ink)?body.ink:'#374151';
+ const vol=String(Math.max(1,Number(body?.vol)||1)).padStart(2,'0');
+ const size=vol.length<=2?34:vol.length===3?26:20;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${ink}"/><text x="32" y="33" font-family="Arial,Helvetica,sans-serif" font-size="${size}" font-weight="800" fill="#ffffff" stroke="rgba(0,0,0,0.18)" stroke-width="1" paint-order="stroke" text-anchor="middle" dominant-baseline="central">${vol}</text></svg>`;
+ return 'data:image/svg+xml,'+encodeURIComponent(svg);
+}
+function applyFavicon(body){
+ if(!body||typeof document==='undefined')return;
+ let link=document.querySelector('link[rel~="icon"]');
+ if(!link){link=document.createElement('link');link.rel='icon';document.head.appendChild(link)}
+ const href=favicon(body);
+ if(link.getAttribute('href')!==href)link.setAttribute('href',href);
+ const meta=document.querySelector('meta[name="theme-color"]');
+ const ink=/^#[0-9a-f]{6}$/i.test(body.ink)?body.ink:null;
+ if(meta&&ink&&meta.getAttribute('content')!==ink)meta.setAttribute('content',ink);
+}
+window.TFState={KEY,load,save,trip,update,migrate,currency,defaultCfg,expenseList,saveExpenses,id,iso,short,fromDay,toDay,clone,favicon,applyFavicon};
 })();
