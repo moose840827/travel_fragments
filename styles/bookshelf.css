@@ -1605,3 +1605,57 @@ html[data-theme="dark"] .shelfNum{color:#9aa7b8}
   .title:not(.tripTitle) > button.primary span{display:none}
   .title:not(.tripTitle) > button.primary svg{display:block;margin:0;flex:none}
 }
+
+/* === V115 atlas zoom + neutral cold-grey map tone === */
+.atlas { border-color: var(--rule); }
+.worldStage {
+  background: radial-gradient(circle at 50% 45%, #ffffff 0%, var(--mist) 100%);
+  border-color: var(--rule);
+  touch-action: none;
+  cursor: grab;
+}
+.worldStage:active { cursor: grabbing; }
+.atlasSvg { touch-action: none; user-select: none; -webkit-user-select: none; }
+.atlasLand { fill: #d9dfe8; stroke: #f8f9fb; }
+.atlasGrid { stroke: #c3ccd8; }
+.mapPin .pinLeader { stroke: #8a95a5; }
+.mapPin.selected .pinLeader { stroke: #374151; }
+.mapPin .tagBg { fill: #374151; }
+.mapPin.selected .tagBg { fill: #1f2937; }
+.mapPin text { fill: #ffffff; }
+.mapPin:hover .tagBg { fill: #1f2937; }
+.countryTag { border-color: var(--rule); color: var(--ink-text); }
+.atlasCtl {
+  position: absolute; right: 10px; bottom: 10px;
+  display: flex; flex-direction: column; gap: 6px; z-index: 2;
+}
+.atlasCtl button {
+  min-width: 44px; min-height: 44px; padding: 0 10px;
+  border-radius: 12px; border: 1px solid var(--rule);
+  background: rgba(255,255,255,.92); color: #1f2937;
+  font-size: 18px; font-weight: 700; line-height: 1;
+  display: grid; place-items: center;
+  box-shadow: 0 2px 8px rgba(31,41,55,.10);
+}
+.atlasCtl button.atlasHome { font-size: 13px; }
+.atlasCtl button:hover { background: #ffffff; color: #1f2937; }
+html[data-theme="dark"] .worldStage {
+  background: radial-gradient(circle at 50% 45%, #22262d 0%, #171a1f 100%);
+  border-color: var(--rule);
+}
+html[data-theme="dark"] .atlasLand { fill: #2e343e; stroke: #171a1f; }
+html[data-theme="dark"] .atlasGrid { stroke: #39414d; }
+html[data-theme="dark"] .mapPin .pinLeader { stroke: #6b7686; }
+html[data-theme="dark"] .mapPin .tagBg { fill: #e5eaf1; }
+html[data-theme="dark"] .mapPin.selected .tagBg { fill: #ffffff; }
+html[data-theme="dark"] .mapPin text { fill: #1f2937; }
+html[data-theme="dark"] .mapPin:hover .tagBg { fill: #ffffff; }
+html[data-theme="dark"] .atlasCtl button {
+  background: rgba(34,38,45,.94); color: #eef2fb; border-color: #374151;
+  box-shadow: 0 2px 8px rgba(0,0,0,.35);
+}
+html[data-theme="dark"] .atlasCtl button:hover { background: #2b3038; color: #ffffff; }
+@media (max-width: 680px) {
+  .worldStage { aspect-ratio: auto; height: 320px; overflow: hidden; }
+  .worldStage svg { width: 100%; height: 100%; max-width: none; }
+}

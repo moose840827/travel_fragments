@@ -18,6 +18,8 @@
   let hoverLockUntil = 0;
   let aiMode = 'audit', aiScope = 'all', aiExtra = '', aiPasteRaw = '', aiParsed = null;
   let seasonFilter = '全部', continentFilter = '全部', placeQuery = '';
+  const ATLAS_HOME = { cx: 795, cy: 185, w: 470 };
+  let atlasView = { ...ATLAS_HOME };
   let previewReadOnly = false;
   let quickMode = false;
   const canEdit = () => !previewReadOnly && (!T || T.role !== 'view');
@@ -27,6 +29,7 @@
   const COUNTRY_DB = {
     '日本':     { continent: '亞洲', lat: 36.2,  lon: 138.2, match: /日本|九州|福岡|熊本|阿蘇|高千穗|京都|函館|瀨戶內|輕井澤|金澤|札幌|奈良|沖繩|東京|大阪|北海道/ },
     '韓國':     { continent: '亞洲', lat: 36.0,  lon: 127.8, match: /韓國|釜山|首爾|濟州/ },
+    '香港':     { continent: '亞洲', lat: 22.3,  lon: 114.2, match: /香港/ },
     '台灣':     { continent: '亞洲', lat: 23.7,  lon: 121.0, match: /台灣|臺灣|台北|臺北|台南|花蓮|台東|台中|高雄/ },
     '泰國':     { continent: '亞洲', lat: 15.8,  lon: 100.9, match: /泰國|曼谷|清邁|普吉/ },
     '新加坡':   { continent: '亞洲', lat: 1.35,  lon: 103.8, match: /新加坡/ },
@@ -366,7 +369,7 @@
     const worldPaths = `<path d="${WORLD_BASE}"/>` + Object.entries(WORLD_COUNTRIES).map(([code, d]) => {
       const v = visitedByIso[code];
       return v
-        ? `<path d="${d}" fill="${v.color}" fill-opacity=".55" stroke="#ffffff" stroke-width=".8"/>`
+        ? `<path d="${d}" fill="${v.color}" fill-opacity=".45" stroke="#ffffff" stroke-width=".8"/>`
         : `<path d="${d}"/>`;
     }).join('');
 
@@ -375,6 +378,7 @@
       '日本': [22, -16],
       '韓國': [-32, -14],
       '台灣': [-34, 16],
+      '香港': [-42, 20],
       '法國': [-30, 14],
       '英國': [-34, -14],
       '冰島': [0, -16]
@@ -389,19 +393,20 @@
       const w = Math.max(48, text.length * 11 + 14);
       const isSelected = placeQuery.trim() === v.name;
       const dimmed = isFiltering && !matchedCountries.has(v.name);
-      return `<g class="mapPin" style="${dimmed ? 'opacity:.25' : ''}" onclick="TF.filterByCountry('${esc(v.name)}')" role="button" tabindex="0">
-        <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${isSelected ? '#374151' : '#8b97ab'}" stroke-width="1" stroke-dasharray="2 2"/>
-        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${v.color}" fill-opacity=".18"/>
-        <circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.8" fill="${isSelected ? '#374151' : v.color}" stroke="#ffffff" stroke-width="1.8"/>
-        <rect class="tagBg" x="${(lx - w / 2).toFixed(1)}" y="${(ly - 11).toFixed(1)}" width="${w}" height="21" rx="10.5" fill="${isSelected ? '#374151' : '#1b2536'}"/>
-        <text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff" font-family="'PingFang TC','Noto Sans TC',sans-serif">${esc(text)}</text>
+      const rx = lx - x, ry = ly - y;
+      return `<g class="mapPin${isSelected ? ' selected' : ''}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" style="${dimmed ? 'opacity:.25' : ''}" onclick="TF.filterByCountry('${esc(v.name)}')" role="button" tabindex="0" aria-label="${esc(v.name)} ${v.count} 冊">
+        <line class="pinLeader" x1="0" y1="0" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle r="9" fill="${v.color}" fill-opacity=".16"/>
+        <circle class="dot" r="4.8" fill="${isSelected ? '#1f2937' : v.color}" stroke="#ffffff" stroke-width="1.8"/>
+        <rect class="tagBg" x="${(rx - w / 2).toFixed(1)}" y="${(ry - 11).toFixed(1)}" width="${w}" height="21" rx="10.5"/>
+        <text x="${rx.toFixed(1)}" y="${(ry + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" font-family="'PingFang TC','Noto Sans TC',sans-serif">${esc(text)}</text>
       </g>`;
     }).join('');
 
     return `<section class="atlas" aria-label="旅遊國家足跡地圖">
       <div class="atlasHead">
         <div>
-          <small>TRAVEL ATLAS · 旅遊足跡地圖（左右滑動）</small>
+          <small>TRAVEL ATLAS · 旅遊足跡地圖（可縮放拖曳）</small>
           <h2>已收藏的旅行國家</h2>
         </div>
         <div class="atlasStats">
@@ -410,16 +415,21 @@
         </div>
       </div>
       <div class="worldStage">
-        <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="世界旅遊足跡地圖">
-          <g stroke="#e4e1d8" stroke-width="0.7" stroke-dasharray="3 4" fill="none">
+        <svg class="atlasSvg" viewBox="560 -50 470 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="世界旅遊足跡地圖，可雙指縮放與拖曳">
+          <g class="atlasGrid" stroke-width="0.7" stroke-dasharray="3 4" fill="none">
             <line x1="0" y1="250" x2="1000" y2="250"/>
             <line x1="0" y1="125" x2="1000" y2="125"/>
             <line x1="0" y1="375" x2="1000" y2="375"/>
             <line x1="500" y1="0" x2="500" y2="500"/>
           </g>
-          <g fill="#dcd8ce" stroke="#f7f6f1" stroke-width="1">${worldPaths}</g>
+          <g class="atlasLand" stroke-width="1">${worldPaths}</g>
           ${pinsSVG}
         </svg>
+        <div class="atlasCtl" role="group" aria-label="地圖縮放">
+          <button type="button" onclick="TF.atlasZoom(0.72)" aria-label="放大地圖">＋</button>
+          <button type="button" onclick="TF.atlasZoom(1.38)" aria-label="縮小地圖">－</button>
+          <button type="button" class="atlasHome" onclick="TF.atlasReset()" aria-label="回到亞洲視角">亞洲</button>
+        </div>
       </div>
       <div class="countryTags">
         ${visited.length
@@ -431,6 +441,87 @@
         }
       </div>
     </section>`;
+  }
+
+
+  /* === Atlas zoom / pan (pinch, wheel, drag, buttons) === */
+  function atlasApply() {
+    const svg = document.querySelector('.atlasSvg');
+    if (!svg) return;
+    const stage = svg.parentElement;
+    const aspect = Math.max(.6, stage.clientWidth / Math.max(1, stage.clientHeight));
+    atlasView.w = Math.min(1000, Math.max(140, atlasView.w));
+    const h = atlasView.w / aspect;
+    atlasView.cx = Math.min(1000 - atlasView.w / 2 + 60, Math.max(atlasView.w / 2 - 60, atlasView.cx));
+    atlasView.cy = Math.min(500 - h / 2 + 40, Math.max(h / 2 - 40, atlasView.cy));
+    svg.setAttribute('viewBox', `${(atlasView.cx - atlasView.w / 2).toFixed(1)} ${(atlasView.cy - h / 2).toFixed(1)} ${atlasView.w.toFixed(1)} ${h.toFixed(1)}`);
+    const s = Math.min(1.4, Math.max(.3, .9 * atlasView.w / Math.max(1, stage.clientWidth)));
+    svg.querySelectorAll('.mapPin').forEach(g => g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${s.toFixed(3)})`));
+  }
+  function atlasZoomAt(factor, px, py) {
+    const svg = document.querySelector('.atlasSvg');
+    if (!svg) return;
+    const stage = svg.parentElement, rect = stage.getBoundingClientRect();
+    const fx = px == null ? .5 : (px - rect.left) / rect.width;
+    const fy = py == null ? .5 : (py - rect.top) / rect.height;
+    const aspect = Math.max(.6, stage.clientWidth / Math.max(1, stage.clientHeight));
+    const h = atlasView.w / aspect;
+    const wx = atlasView.cx + (fx - .5) * atlasView.w;
+    const wy = atlasView.cy + (fy - .5) * h;
+    atlasView.w = Math.min(1000, Math.max(140, atlasView.w * factor));
+    const nh = atlasView.w / aspect;
+    atlasView.cx = wx - (fx - .5) * atlasView.w;
+    atlasView.cy = wy - (fy - .5) * nh;
+    atlasApply();
+  }
+  function initAtlas() {
+    const stage = document.querySelector('.worldStage');
+    const svg = document.querySelector('.atlasSvg');
+    if (!stage || !svg || stage.dataset.atlasInit) { atlasApply(); return; }
+    stage.dataset.atlasInit = '1';
+    atlasApply();
+    const pointers = new Map();
+    let moved = 0, pinchDist = 0;
+    svg.addEventListener('pointerdown', e => {
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { svg.setPointerCapture(e.pointerId); } catch {}
+      moved = 0;
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+      }
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!pointers.has(e.pointerId)) return;
+      const prev = pointers.get(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinchDist > 0 && dist > 0) atlasZoomAt(pinchDist / dist, (a.x + b.x) / 2, (a.y + b.y) / 2);
+        pinchDist = dist;
+        moved += 10;
+      } else if (pointers.size === 1) {
+        const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+        moved += Math.abs(dx) + Math.abs(dy);
+        const scale = atlasView.w / stage.clientWidth;
+        atlasView.cx -= dx * scale;
+        atlasView.cy -= dy * scale;
+        atlasApply();
+      }
+    });
+    const endPointer = e => { pointers.delete(e.pointerId); pinchDist = 0; };
+    svg.addEventListener('pointerup', endPointer);
+    svg.addEventListener('pointercancel', endPointer);
+    svg.addEventListener('wheel', e => {
+      e.preventDefault();
+      atlasZoomAt(Math.exp(e.deltaY * 0.0016), e.clientX, e.clientY);
+    }, { passive: false });
+    svg.addEventListener('dblclick', e => atlasZoomAt(0.6, e.clientX, e.clientY));
+    stage.addEventListener('click', e => {
+      if (moved > 8 && e.target.closest('.mapPin')) { e.preventDefault(); e.stopPropagation(); }
+      moved = 0;
+    }, true);
   }
 
   /* === Header === */
@@ -884,10 +975,7 @@
 
     if (!b) {
       root.innerHTML = h + library();
-      requestAnimationFrame(() => {
-        const stage = document.querySelector('.worldStage');
-        if (stage && window.innerWidth <= 680) stage.scrollLeft = stage.scrollWidth * 0.58;
-      });
+      requestAnimationFrame(initAtlas);
       return;
     }
 
@@ -2056,6 +2144,8 @@
       draw();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
+    atlasZoom: factor => atlasZoomAt(factor),
+    atlasReset: () => { atlasView = { ...ATLAS_HOME }; atlasApply(); },
     clearFilters: () => { seasonFilter = '全部'; continentFilter = '全部'; placeQuery = ''; draw(); },
     setTab: tName => { tab = tName; draw(); window.scrollTo(0, 0); },
     setDay: d => { day = d; draw(); },
