@@ -379,7 +379,8 @@
       '日本': [22, -16],
       '韓國': [-32, -14],
       '台灣': [-34, 16],
-      '香港': [-42, 20],
+      '香港': [-46, 26],
+      '泰國': [-6, -20],
       '法國': [-30, 14],
       '英國': [-34, -14],
       '冰島': [0, -16]
@@ -673,7 +674,7 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding(v)}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V129</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V130</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 

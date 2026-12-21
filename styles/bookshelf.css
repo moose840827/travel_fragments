@@ -1742,3 +1742,8 @@ header .account{min-width:44px;justify-content:center}
 .quickBar button{min-height:44px}
 
 button{min-height:44px}
+
+/* V130 自查修正：地點連結與地圖縮放鈕觸控 ≥44px、手冊發佈鈕不孤行 */
+.stopCard a{display:inline-flex;align-items:center;min-height:44px;padding:2px 4px;margin:-6px 0}
+.leafletStage .leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;font-size:20px}
+.btnRow:has(>.primary:first-child)>:nth-child(2):last-child{grid-column:1/-1}
