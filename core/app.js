@@ -681,7 +681,7 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding(v)}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V118</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V119</span></footer>
     <details class="bottomDock">
       <summary><span>工具與足跡地圖</span><em>匯入・備份・還原・已收藏國家</em></summary>
       <section class="tools">${tools.map(([n, c, k, l]) => `<button type="button" onclick="${c}"><i>${art[k]}</i><span>${n}<em>${l}</em></span>${art.ChevronRight}</button>`).join('')}</section>
@@ -1673,7 +1673,7 @@
           msg('已更新旅行設定');
         } else {
           const newBody = { ...x, vol: nextVol(), color: me.trips.length % 4, ink: inks[me.trips.length % inks.length], items: [], tasks: [] };
-          me.trips.unshift({ id: uid(), rev: 1, role: 'owner', members: {}, body: newBody });
+          me.trips.unshift({ id: uid(), rev: 1, role: 'owner', members: {}, companions: [yisaiCompanion()], body: newBody });
           persist();
           openTrip(0);
           if (imp) importUI();
@@ -1929,11 +1929,28 @@
 
 
 
+  function yisaiCompanion(existing) {
+    return existing && existing.name === '以賽'
+      ? { ...existing, name: '以賽', role: existing.role || 'edit', color: existing.color || '#206753' }
+      : { id: uid(), name: '以賽', code: '', role: 'edit', color: '#206753' };
+  }
+  // V119: Moose 指定每一本書的共同作者（旅伴）都改成以賽。
+  // 一次性遷移既有 localStorage 資料，只動 companions，不動行程；之後她自行增減旅伴不會被覆寫。
+  function migrateCompanions() {
+    me.prefs = me.prefs || {};
+    if (me.prefs.companionsYisaiV119) return;
+    (me.trips || []).forEach(t => {
+      const existing = Array.isArray(t.companions) ? t.companions.find(c => c && c.name === '以賽') : null;
+      t.companions = [yisaiCompanion(existing)];
+    });
+    me.prefs.companionsYisaiV119 = true;
+  }
+
   function coreBooks() {
     return [
-      { id: 'hongkong-01', rev: 1, role: 'owner', members: {}, companions: [], share: { mode: 'private', token: 'hk01-x1' },
+      { id: 'hongkong-01', rev: 1, role: 'owner', members: {}, companions: [yisaiCompanion()], share: { mode: 'private', token: 'hk01-x1' },
         body: { vol: 1, name: '香港秋旅', continent: '亞洲', country: '香港', start: '2025-10-04', days: 4, zone: 'Asia/Hong_Kong', color: 2, ink: '#E52B32', items: HK_ITEMS.map(x => ({ id: uid(), ...x })), tasks: [], archived: true } },
-      { id: 'bangkok-02', rev: 1, role: 'owner', members: {}, companions: [], share: { mode: 'private', token: 'bkk02-x2' },
+      { id: 'bangkok-02', rev: 1, role: 'owner', members: {}, companions: [yisaiCompanion()], share: { mode: 'private', token: 'bkk02-x2' },
         body: { vol: 2, name: '曼谷沙美島', continent: '亞洲', country: '泰國', start: '2026-02-26', days: 6, zone: 'Asia/Bangkok', color: 3, ink: '#E9A900', items: BKK_ITEMS.map(x => ({ id: uid(), ...x })), tasks: [], archived: true } }
     ];
   }
@@ -1957,9 +1974,7 @@
     const core = [...coreBooks(),
       {
         id: 'first-kyushu', rev: 1, role: 'owner', members: {},
-        companions: [
-          { id: uid(), name: '以賽', code: '', role: 'edit', color: '#206753' }
-        ],
+        companions: [yisaiCompanion()],
         share: { mode: 'view', token: 'kyushu03-a8k2' },
         body: {
           vol: 3, name: '九州冬旅', continent: '亞洲', country: '日本', start: '2026-12-26', days: 6, zone: 'Asia/Tokyo', color: 0, ink: '#0B44C9', webUrl: '',
@@ -1971,8 +1986,7 @@
       },
       {
         id: 'busan-spring', rev: 1, role: 'owner', members: {},
-        companions: [
-        ],
+        companions: [yisaiCompanion()],
         share: { mode: 'private', token: 'busan04-p9w1' },
         body: {
           vol: 4, name: '釜山春旅', continent: '亞洲', country: '韓國', start: '2027-05-14', days: 6, zone: 'Asia/Seoul', color: 1, ink: '#206753',
@@ -2256,7 +2270,7 @@
     duplicateTrip: () => {
       panel.close();
       const copyBody = { ...clone(b), vol: nextVol(), name: b.name + ' 副本', archived: false };
-      me.trips.unshift({ id: uid(), rev: 1, role: 'owner', members: {}, body: copyBody });
+      me.trips.unshift({ id: uid(), rev: 1, role: 'owner', members: {}, companions: Array.isArray(T.companions) && T.companions.length ? clone(T.companions) : [yisaiCompanion()], body: copyBody });
       persist();
       openTrip(0);
       msg('已複製為新冊');
@@ -2431,6 +2445,7 @@
     }
     migrateKyushu();
     migrateShelf();
+    migrateCompanions();
     TFState.migrate(me);
     persist();
     const params = new URLSearchParams(location.search);
