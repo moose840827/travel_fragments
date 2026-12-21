@@ -67,5 +67,21 @@ function applyFavicon(body){
  const ink=/^#[0-9a-f]{6}$/i.test(body.ink)?body.ink:null;
  if(meta&&ink&&meta.getAttribute('content')!==ink)meta.setAttribute('content',ink);
 }
-window.TFState={KEY,load,save,trip,update,migrate,currency,defaultCfg,expenseList,saveExpenses,id,iso,short,fromDay,toDay,clone,favicon,applyFavicon};
+/* Bookshelf home favicon: brand mountain logo, black on transparent, no field.
+   Entering a book switches to that book's colour+vol favicon; returning home
+   switches back to the brand mark. */
+function brandFavicon(){
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="translate(1 10) scale(0.78 1.55)"><polygon points="2,24 27,12 40,2 53,11 78,24 56,19 42,12 31,19" fill="#111111"/></g></svg>`;
+ return 'data:image/svg+xml,'+encodeURIComponent(svg);
+}
+function applyBrandFavicon(){
+ if(typeof document==='undefined')return;
+ let link=document.querySelector('link[rel~="icon"]');
+ if(!link){link=document.createElement('link');link.rel='icon';document.head.appendChild(link)}
+ const href=brandFavicon();
+ if(link.getAttribute('href')!==href)link.setAttribute('href',href);
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta&&meta.getAttribute('content')!=='#faf9f6')meta.setAttribute('content','#faf9f6');
+}
+window.TFState={KEY,load,save,trip,update,migrate,currency,defaultCfg,expenseList,saveExpenses,id,iso,short,fromDay,toDay,clone,favicon,applyFavicon,brandFavicon,applyBrandFavicon};
 })();

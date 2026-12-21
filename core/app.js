@@ -674,7 +674,7 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding(v)}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V133</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V134</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 
@@ -970,7 +970,7 @@
 
     if (!b) {
       root.innerHTML = h + library();
-      TFState.applyFavicon(me.trips.find(t => t.id === focusBook)?.body || me.trips[0]?.body);
+      TFState.applyBrandFavicon();
       requestAnimationFrame(initAtlas);
       return;
     }
@@ -1729,7 +1729,7 @@
     const target = me.trips[i];
     if (!target || target.id === focusBook && $('.books .slot.active')) return;
     focusBook = target.id;
-    TFState.applyFavicon(target.body);
+    TFState.applyBrandFavicon();
     const { activeList } = getActiveShelfList();
     const t = activeList.find(v => v.id === focusBook);
     const booksEl = $('.books'), catalogEl = $('.catalog');
