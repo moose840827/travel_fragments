@@ -99,6 +99,14 @@
     return 'reader/index.html?trip=' + encodeURIComponent(trip.id);
   };
   const themeNow = () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  const THEME_PREFS = ['system', 'light', 'dark'];
+  const themePref = () => { try { const p = localStorage.getItem('tf_theme_pref'); return THEME_PREFS.includes(p) ? p : 'system'; } catch { return 'system'; } };
+  const applyThemePref = pref => {
+    const mode = pref === 'dark' || pref === 'light' ? pref : (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = mode;
+    try { localStorage.setItem('tf_theme_pref', pref); localStorage.setItem('tf_theme', mode); localStorage.setItem('ky26theme', mode); } catch {}
+  };
+  try { matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { if (themePref() === 'system') { applyThemePref('system'); draw(); } }); } catch {}
   const webUrlWithTheme = trip => {
     const url = webEditionOf(trip);
     if (!url) return '';
@@ -547,7 +555,6 @@
 
   /* === Header === */
   function mast() {
-    const isDark = themeNow() === 'dark';
     return `<header>
       <button type="button" class="brand" onclick="TF.openTrip(-1)">
         ${BRAND_SVG}
@@ -555,7 +562,6 @@
       </button>
       <div>
         ${b ? action('旅行書架', 'TF.openTrip(-1)', 'ChevronLeft', 'border') : ''}
-        <button type="button" class="themeBtn" onclick="TF.toggleTheme()" aria-label="切換深色／淺色模式">${isDark ? '☀️ 淺色' : '🌙 深色'}</button>
         ${action('個人設定', 'TF.settings()', 'Settings2', 'account')}
       </div>
     </header>`;
@@ -692,7 +698,7 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding({ ...v, ink: bindState.ink || ink(v) })}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V141</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V142</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 
@@ -1792,11 +1798,13 @@
       `<p>${esc(me.name)} · 我的旅伴代碼</p>` +
       field('旅伴代碼', 'uid', me.uid, 'text', 'readonly onclick="this.select()"') +
       field('旅行偏好（會自動帶入 AI 助理）', 'style', me.prefs.style || '', 'text', 'placeholder="例如：保留休息時間，喜歡建築與在地小店"') +
+      opts('外觀', 'themePref', ['跟隨系統', '淺色', '深色'], Math.max(0, THEME_PREFS.indexOf(themePref()))) +
       opts('預設時區', 'zone', zones, Math.max(0, zones.indexOf(me.prefs.zone || 'Asia/Taipei'))) +
       field('換站提醒門檻（分鐘）', 'gap', me.prefs.gap ?? 15, 'number', 'min="0" max="300"') +
       `<p style="margin:18px 0 8px;font-weight:700">工具</p><div class="btnRow">${btn('匯入行程筆記', 'TF.tripForm(false,true)', 'border')}${btn('備份我的旅行', 'TF.backup()', 'border')}${btn('從備份還原', 'TF.restore()', 'border')}</div><p style="margin:18px 0 8px;font-weight:700">封存</p><p style="margin:0 0 10px">九州原版 48 頁精裝手冊（固定版，與目前行程獨立保存）。</p><div class="btnRow"><a class="border" target="_blank" rel="noopener noreferrer" href="assets/pdf/${encodeURIComponent('九州冬旅_A6小冊子_閱讀版.pdf')}">原版 A6 閱讀 PDF</a><a class="border" target="_blank" rel="noopener noreferrer" href="assets/pdf/${encodeURIComponent('九州冬旅_A6小冊子_自己印拼版_A4含出血裁切線.pdf')}">原版 A4 拼版 PDF</a></div>`,
       x => {
         me.prefs = { ...me.prefs, zone: zones[x.zone], style: x.style, gap: +x.gap };
+        applyThemePref(THEME_PREFS[x.themePref] || 'system');
         persist();
         draw();
         msg('已儲存個人偏好');
@@ -2012,15 +2020,8 @@
     ics,
     promptAI,
     imposeConfirm,
-    toggleTheme: () => {
-      const next = themeNow() === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = next;
-      try {
-        localStorage.setItem('tf_theme', next);
-        localStorage.setItem('ky26theme', next);
-      } catch {}
-      draw();
-    },
+    toggleTheme: () => { applyThemePref(themeNow() === 'dark' ? 'light' : 'dark'); draw(); },
+    setThemePref: p => { applyThemePref(THEME_PREFS.includes(p) ? p : 'system'); draw(); },
     setQuick: v => { quickMode = !!v; draw(); },
     nudge: (idx, dir) => {
       const list = items(day);

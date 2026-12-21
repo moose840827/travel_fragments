@@ -10,9 +10,8 @@
 <title>旅行切片 · Travel Fragments</title>
 <script>
 try {
-  const p = new URLSearchParams(location.search).get('theme');
-  const t = (p === 'dark' || p === 'light') ? p : (localStorage.getItem('tf_theme') || localStorage.getItem('ky26theme'));
-  const mode = t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+  const pref = localStorage.getItem('tf_theme_pref');
+  const mode = (pref === 'dark' || pref === 'light') ? pref : (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = mode;
   localStorage.setItem('tf_theme', mode);
 } catch (e) {
