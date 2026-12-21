@@ -21,6 +21,6 @@ return shell
 .replace('<script src="../core/reader-start.js"></script>',()=>[mapJs,companion,readerBase,readerExtras,booklet,reader].map(safeScript).join(''));
 
 }
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register(url('sw.js'),{scope:root.href}).catch(e=>console.warn('Offline setup unavailable',e));
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){const hadController=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!reloaded){reloaded=true;location.reload()}});navigator.serviceWorker.register(url('sw.js'),{scope:root.href,updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(e=>console.warn('Offline setup unavailable',e))}
 window.TFLoader={root,url,script,css,map,text,exportReader};
 })();
