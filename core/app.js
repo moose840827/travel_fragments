@@ -674,7 +674,7 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding(v)}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V130</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V131</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 
@@ -1012,11 +1012,16 @@
       }
     } else if (tab === '預約') {
       const byTime = (a, c) => a.day - c.day || (a.start || '').localeCompare(c.start || '');
-      const reserved = b.items.filter(v => ['預約', '交通', '住宿'].includes(v.type)).sort(byTime);
-      const lockedOther = b.items.filter(v => v.lock && !['預約', '交通', '住宿'].includes(v.type)).sort(byTime);
+      const bkText = v => String(v.title || '') + '｜' + String(v.note || '');
+      const bkPending = v => /待(?:預約|訂位|訂房|購票|訂票|確認)|暫定|尚未(?:預約|訂|確認)|未(?:預約|訂位|訂房|購票)/.test(bkText(v));
+      const bkBooked = v => /已(?:成功)?(?:預約|訂位|訂房|訂票|訂妥|購票|付款|出票|確認)|預約完成|訂位成功/.test(bkText(v));
+      const isBooking = v => ['預約', '住宿'].includes(v.type) || (v.type === '交通' && (bkBooked(v) || bkPending(v) || /航班|班機|機票|航空|租車|指定席|觀光列車|船票|渡輪/.test(v.title || '')));
+      const reserved = b.items.filter(isBooking).sort(byTime);
+      const confirmed = reserved.filter(v => !bkPending(v));
+      const pendingBk = reserved.filter(bkPending);
       const row = v => `<article><time>D${v.day + 1}<em>${esc(v.start || '待定')}</em></time><div><h3>${esc(v.title)}</h3><p>${esc(v.note)}</p></div>${canEdit() ? action('編輯', 'TF.edit(' + b.items.indexOf(v) + ')', 'Pencil', 'iconOnly') : ''}</article>`;
-      h += '<h2>預約與交通</h2>' + (reserved.map(row).join('') || '<p>尚無預約／交通／住宿項目。在行程把項目型別改成預約，就會出現在這裡。</p>');
-      if (lockedOther.length) h += '<h2>其他已鎖定</h2>' + lockedOther.map(row).join('');
+      h += '<h2>已預約</h2>' + (confirmed.map(row).join('') || '<p>尚無已預約項目。</p>');
+      h += '<h2>待確認</h2>' + (pendingBk.map(row).join('') || '<p>沒有待確認的預約。</p>');
       h += '<h2>行前清單</h2>' + b.tasks.map((t, i) => `<label class="check"><input type="checkbox" ${t.done ? 'checked' : ''} ${canEdit() ? '' : 'disabled'} onchange="TF.toggleTask(${i},this.checked)"> ${esc(t.title)}</label>`).join('');
       if (canEdit()) h += `<div style="margin-top:14px">${btn('＋ 新增待辦', 'TF.task()', 'border')}</div>`;
     } else if (tab === '記帳') {
@@ -1611,7 +1616,7 @@
   /* === Print Booklet (A6 & A4 4-up Duplex Imposition) === */
   function book() {
     const url=webUrlWithTheme(T)+'&view=book';
-    return `<div class="bookStudio noprint"><div class="tf-cover-entry"><div class="tf-print-cover">${sharedCover(b)}</div><div><h2>精裝旅行手冊</h2><p>使用共用 A6 閱讀及 A4 含 3 mm 出血拼版引擎；依目前行程動態編排。</p></div></div><div class="btnRow"><a class="primary" href="${esc(url)}">開啟閱讀／印刷工作室</a>${btn('發佈獨立手冊 HTML','TF.publishBook()','border')}</div><div class="bookOpts">${Array.from({length:b.days},(_,i)=>btn('D'+(i+1)+' 主題','TF.dayTheme('+i+')','border')).join('')}</div></div>`;
+    return `<div class="bookStudio noprint"><div class="tf-cover-entry"><div class="tf-print-cover">${sharedCover(b)}</div><div><h2>旅行手冊</h2><p>A6 閱讀與 A4 含 3 mm 出血拼版，依目前行程動態編排；線上翻閱、列印與下載都在同一個入口。</p></div></div><div class="btnRow"><a class="primary" href="${esc(url)}">開啟手冊</a>${btn('發佈獨立手冊 HTML','TF.publishBook()','border')}</div><h3 style="margin:18px 0 4px">編輯每日主題</h3><p style="margin:0 0 10px">手冊每日頁的標題，例如「南阿蘇 → 高千穗」。點一天修改，留空回復自動標題。</p><div class="bookOpts">${Array.from({length:b.days},(_,i)=>btn('DAY '+String(i+1).padStart(2,'0')+' 主題','TF.dayTheme('+i+')','border')).join('')}</div></div>`;
   }
   function imposeConfirm(){window.open(webUrlWithTheme(T)+'&view=book','_blank')}
   function impose(){imposeConfirm()}
@@ -1804,7 +1809,7 @@
       field('旅行偏好（會自動帶入 AI 助理）', 'style', me.prefs.style || '', 'text', 'placeholder="例如：保留休息時間，喜歡建築與在地小店"') +
       opts('預設時區', 'zone', zones, Math.max(0, zones.indexOf(me.prefs.zone || 'Asia/Taipei'))) +
       field('換站提醒門檻（分鐘）', 'gap', me.prefs.gap ?? 15, 'number', 'min="0" max="300"') +
-      `<p style="margin:18px 0 8px;font-weight:700">工具</p><div class="btnRow">${btn('匯入行程筆記', 'TF.tripForm(false,true)', 'border')}${btn('備份我的旅行', 'TF.backup()', 'border')}${btn('從備份還原', 'TF.restore()', 'border')}</div>`,
+      `<p style="margin:18px 0 8px;font-weight:700">工具</p><div class="btnRow">${btn('匯入行程筆記', 'TF.tripForm(false,true)', 'border')}${btn('備份我的旅行', 'TF.backup()', 'border')}${btn('從備份還原', 'TF.restore()', 'border')}</div><p style="margin:18px 0 8px;font-weight:700">封存</p><p style="margin:0 0 10px">九州原版 48 頁精裝手冊（固定版，與目前行程獨立保存）。</p><div class="btnRow"><a class="border" target="_blank" rel="noopener noreferrer" href="assets/pdf/${encodeURIComponent('九州冬旅_A6小冊子_閱讀版.pdf')}">原版 A6 閱讀 PDF</a><a class="border" target="_blank" rel="noopener noreferrer" href="assets/pdf/${encodeURIComponent('九州冬旅_A6小冊子_自己印拼版_A4含出血裁切線.pdf')}">原版 A4 拼版 PDF</a></div>`,
       x => {
         me.prefs = { ...me.prefs, zone: zones[x.zone], style: x.style, gap: +x.gap };
         persist();
@@ -2401,6 +2406,7 @@
   document.addEventListener('click', e => {
     if (Date.now() - swipeAt < 350 && e.target.closest && e.target.closest('.cabinet .rail')) { e.preventDefault(); e.stopPropagation(); }
   }, true);
+  let fabScrollTimer;window.addEventListener('scroll',()=>{document.body.classList.add('fabScrolling');clearTimeout(fabScrollTimer);fabScrollTimer=setTimeout(()=>document.body.classList.remove('fabScrolling'),220)},{passive:true});
   window.addEventListener('resize', () => { shelfX = 0; const bk = $('.cabinet .books'); if (bk) bk.style.transform = ''; centerShelf(); });
 
   function boot() {

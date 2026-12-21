@@ -1643,8 +1643,8 @@ html[data-theme="dark"] .worldStage {
   background: radial-gradient(circle at 50% 45%, #22262d 0%, #171a1f 100%);
   border-color: var(--rule);
 }
-html[data-theme="dark"] .atlasLand { fill: #2e343e; stroke: #171a1f; }
-html[data-theme="dark"] .atlasGrid { stroke: #39414d; }
+html[data-theme="dark"] .atlasLand { fill: #465264; stroke: #171a1f; }
+html[data-theme="dark"] .atlasGrid { stroke: #556274; }
 html[data-theme="dark"] .mapPin .pinLeader { stroke: #6b7686; }
 html[data-theme="dark"] .mapPin .tagBg { fill: #e5eaf1; }
 html[data-theme="dark"] .mapPin.selected .tagBg { fill: #ffffff; }
@@ -1747,3 +1747,6 @@ button{min-height:44px}
 .stopCard a{display:inline-flex;align-items:center;min-height:44px;padding:2px 4px;margin:-6px 0}
 .leafletStage .leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;font-size:20px}
 .btnRow:has(>.primary:first-child)>:nth-child(2):last-child{grid-column:1/-1}
+
+/* V131: FAB shrinks/fades while scrolling so it never covers catalog CTAs */
+@media(max-width:680px){.title:not(.tripTitle) > button.primary{transition:opacity .25s ease,transform .25s ease}body.fabScrolling .title:not(.tripTitle) > button.primary{opacity:.25;transform:scale(.72);pointer-events:none}}

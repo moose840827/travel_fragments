@@ -47,7 +47,7 @@ assert.equal(vm.runInContext('baseAll.length',k),63);assert.equal(vm.runInContex
 for(let d=0;d<6;d++){vm.runInContext('go(0,'+d+')',k);assert.equal((k.el('body').innerHTML.match(/id="entry-/g)||[]).length,b.items.filter(v=>v.day===d).length)}
 vm.runInContext('go(0,2);setPlan(2,1)',k);assert.equal((k.el('body').innerHTML.match(/id="entry-/g)||[]).length,9);
 vm.runInContext('go(2)',k);assert(k.el('body').innerHTML.includes('原始預約詳細紀錄'));
-vm.runInContext('go(3)',k);assert(k.el('body').innerHTML.includes('A6 旅行手冊'));assert(k.el('body').innerHTML.includes('原版 A6 閱讀 PDF'));
+vm.runInContext('go(3)',k);assert(k.el('body').innerHTML.includes('A6 旅行手冊'));assert(!k.el('body').innerHTML.includes('原版 A6 閱讀 PDF')); // V131 original PDFs archived in settings, single booklet entrance
 vm.runInContext('write("rate",0.23);TFState.saveExpenses(payload.id,[{id:"k",date:"12/28",item:"午餐",cur:"JPY",amt:2000,payer:"甲"}])',k);
 let kb=JSON.parse(storage.get('travel_fragments_v86_atlas')).trips.find(t=>t.id==='first-kyushu').body;assert.equal(kb.expenses[0].day,'D3');assert.equal(kb.expCfg.rate,.23);
 assert.equal(vm.runInContext("pointFor(baseAll.find(x=>x.title==='新增景點'))",k),null);
