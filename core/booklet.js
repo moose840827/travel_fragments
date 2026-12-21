@@ -1277,8 +1277,10 @@ const designs={
 };
 const LOGO_POINTS='2,24 27,12 40,2 53,11 78,24 56,19 42,12 31,19';
 /* One identifier per layer (Moose): bookshelf home = mountain+sun brand
-   logo; inside a book = volume colour block only. Booklet covers and the
-   reader carry no mountain+sun mark. */
+   logo; inside a book = volume colour block only (cover info box, reader
+   header). Exception: the booklet back cover keeps the brand mountain+sun
+   logo, consistent with the bookshelf brand mark — do not replace it with
+   the volume block. */
 const logoPolygon=()=>`<polygon points="${LOGO_POINTS}" fill="currentColor"/>`;
 const logoMarkup=()=>`<svg viewBox="0 0 52 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="36" cy="12" r="10" fill="currentColor"/><path fill="currentColor" d="M0 35 20 4 32 21 38 15 52 35Z"/><path fill="#fff" d="m12 21 8-12 8 12-8-5Z"/></svg>`;
 const seasonOf=start=>{const m=Number(String(start||'').match(/^\d{4}[-/.](\d{1,2})/)?.[1])||12;return m>=3&&m<=5?{name:'春',cut:12.5}:m>=6&&m<=8?{name:'夏',cut:37.5}:m>=9&&m<=11?{name:'秋',cut:62.5}:{name:'冬',cut:87.5}};
@@ -1311,7 +1313,7 @@ function markup(data,back=false){
  const custom=/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(b.customCover||'')?b.customCover:'';
  let interior;
  if(back){
-  interior=`<g fill="${ink}"><path d="M407 0H420V${gapY}H407ZM407 ${gapY2}H420V592H407Z"/></g><rect x="178" y="268" width="64" height="64" fill="${ink}"/><text x="210" y="310" text-anchor="middle" font-family="${LATIN}" font-size="${vol.length>3?24:34}" font-weight="800" fill="${on}">${E(vol)}</text>
+  interior=`<g fill="${ink}"><path d="M407 0H420V${gapY}H407ZM407 ${gapY2}H420V592H407Z"/></g><g transform="translate(90 282) scale(3)" color="${ink}">${logoPolygon()}</g>
   <g font-family="${LATIN}" font-weight="800" fill="#191919" font-size="24" letter-spacing="9"><text x="37" y="68">TRAVEL</text><text x="37" y="98">FRAGMENTS</text></g>
   ${word('旅 行 切 片',37,128,20,'letter-spacing="3"')}<rect x="37" y="143" width="65" height="5" fill="#191919"/>
   ${qrArt(data.readerURL)}<text x="309" y="549" text-anchor="middle" font-family="${LATIN}" font-weight="800" font-size="15" letter-spacing="5" fill="#191919">TRIP WEB</text>`;
