@@ -263,6 +263,15 @@
     return `--ink:${col};--cut:${c}%;--text:${textCol};--w:${spineWidth(x)}`;
   }
 
+  /* V158: bindState.ink is the colour being previewed for ONE book in the
+     binding studio. It must never leak onto the whole shelf: only the book
+     being bound (bindState.i) previews it, and only while the studio is
+     open. Every other book always renders its own ink. Previously the
+     shelf applied bindState.ink to every book, so after applying a colour
+     all books turned that colour until a refresh cleared bindState. */
+  const shelfBody = (v, i) => (panel.open && i === bindState.i && bindState.ink) ? { ...v, ink: bindState.ink } : v;
+  const shelfBinding = (v, i) => binding(shelfBody(v, i));
+
   /* === Covers (Kyushu Vol. 03 Original Vector + Editorial Geometric Covers) === */
   const isKyushuOrig = x => x?.name === '九州冬旅' && vol(x) === '03' && !x.customCover;
 
@@ -594,10 +603,10 @@
     return activeList.map(({ body: v, i }) => {
       const webUrl = webUrlWithTheme(me.trips[i]);
       const chosenTag = webUrl
-        ? `<a class="chosen" aria-label="開啟 ${esc(v.name)} 隨行手冊" href="${esc(webUrl)}"><div class="backbone" style="${binding({ ...v, ink: bindState.ink || ink(v) })}"></div>${face(v)}</a>`
-        : `<button type="button" class="chosen" aria-label="翻開 ${esc(v.name)}" onclick="TF.openTrip(${i})"><div class="backbone" style="${binding({ ...v, ink: bindState.ink || ink(v) })}"></div>${face(v)}</button>`;
-      return `<div class="slot${i === t.i ? ' active' : ''}" data-idx="${i}" style="${binding({ ...v, ink: bindState.ink || ink(v) })}">
-        <button type="button" class="backbone" data-tip="${vol(v)}　${esc(v.name)}（${countryOf(v)} · ${seasonOf(v).name}）" aria-label="${esc(v.name)}" style="${binding({ ...v, ink: bindState.ink || ink(v) })}" onmouseenter="TF.hoverPick(${i})" onclick="TF.pick(${i})"></button>
+        ? `<a class="chosen" aria-label="開啟 ${esc(v.name)} 隨行手冊" href="${esc(webUrl)}"><div class="backbone" style="${shelfBinding(v, i)}"></div>${face(shelfBody(v, i))}</a>`
+        : `<button type="button" class="chosen" aria-label="翻開 ${esc(v.name)}" onclick="TF.openTrip(${i})"><div class="backbone" style="${shelfBinding(v, i)}"></div>${face(shelfBody(v, i))}</button>`;
+      return `<div class="slot${i === t.i ? ' active' : ''}" data-idx="${i}" style="${shelfBinding(v, i)}">
+        <button type="button" class="backbone" data-tip="${vol(v)}　${esc(v.name)}（${countryOf(v)} · ${seasonOf(v).name}）" aria-label="${esc(v.name)}" style="${shelfBinding(v, i)}" onmouseenter="TF.hoverPick(${i})" onclick="TF.pick(${i})"></button>
         ${chosenTag}
       </div>`;
     }).join('');
@@ -695,10 +704,10 @@
           </div>
           <div class="catalog">${catalogHTML(t)}</div>
         </section>
-        ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding({ ...v, ink: bindState.ink || ink(v) })}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
+        ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${shelfBinding(v, i)}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V157</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V158</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 
@@ -1462,6 +1471,7 @@
       if (tempCover) v.customCover = tempCover;
       else delete v.customCover;
       focusBook = t.id;
+      bindState.ink = null;
       persist();
       draw();
       msg('已更新書脊與封面裝幀');
@@ -2089,7 +2099,7 @@
       draw();
       msg('已匯入你的書架');
     },
-    closePanel: () => { bindState.editing = false; bindState.editHex = null; panel.close(); },
+    closePanel: () => { bindState.editing = false; bindState.editHex = null; bindState.ink = null; panel.close(); },
     currentIndex: () => me.trips.indexOf(T),
     setArchive: val => { archive = val; seasonFilter = '全部'; continentFilter = '全部'; placeQuery = ''; draw(); },
     setSeason: s => {
