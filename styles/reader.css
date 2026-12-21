@@ -533,3 +533,14 @@ body{font-family:var(--tf-font-heading,-apple-system,BlinkMacSystemFont,"PingFan
 /* V122 dark primary inverted */
 html[data-theme="dark"] .book-primary,html[data-theme="dark"] .maptools button.primary,html[data-theme="dark"] .playmain{background:#f3f6ff;color:#111827}
 html[data-theme="dark"] .book-primary .book-arrow{color:#111827}
+.book-intro .book-actions.book-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.book-two .book-primary{justify-content:flex-start;text-align:left;padding:12px 40px 12px 16px;min-height:64px}
+.book-two .book-primary small{display:block;font-size:12px;font-weight:400;opacity:.82;margin-top:3px;line-height:1.35}
+.book-two .book-primary.secondary{background:var(--mist);color:var(--deep);border:1px solid var(--line)}
+html[data-theme="dark"] .book-two .book-primary.secondary{background:var(--mist);color:#d7e3ff}
+@media(max-width:560px){.book-intro .book-actions.book-two{grid-template-columns:1fr}}
+.book-two .book-primary:not(.secondary),.book-two .book-primary:not(.secondary) span{color:#fff}
+.book-two .book-primary.secondary,.book-two .book-primary.secondary span{color:var(--deep)}
+html[data-theme="dark"] .book-two .book-primary.secondary,html[data-theme="dark"] .book-two .book-primary.secondary span{color:#d7e3ff}
+.book-two .book-primary:not(.secondary) small{color:#dbe7ff}
+.book-two .book-primary.secondary small{color:var(--muted,#51627d)}

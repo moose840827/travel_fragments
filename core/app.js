@@ -674,7 +674,7 @@
         ${activeList.length > 1 ? `<div class="pager" aria-label="書冊索引">${activeList.map(({ body: v, i }) => `<button type="button" data-idx="${i}" aria-pressed="${i === t.i}" onmouseenter="TF.hoverPick(${i},true)" onclick="TF.pick(${i})"><i style="${binding(v)}"></i><span class="pMeta"><span class="pTitle">${vol(v)}　${esc(v.name)}</span><span class="pSub">${esc(countryOf(v))} · ${seasonOf(v).name} · ${v.days}天</span></span></button>`).join('')}</div>` : ''}`
     }
 
-    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V131</span></footer>
+    <footer><span>TRAVEL FRAGMENTS · PRIVATE LIBRARY</span><span>V132</span></footer>
     ${visitedAtlas(activeList, isFiltering)}`;
   }
 
@@ -1616,7 +1616,7 @@
   /* === Print Booklet (A6 & A4 4-up Duplex Imposition) === */
   function book() {
     const url=webUrlWithTheme(T)+'&view=book';
-    return `<div class="bookStudio noprint"><div class="tf-cover-entry"><div class="tf-print-cover">${sharedCover(b)}</div><div><h2>旅行手冊</h2><p>A6 閱讀與 A4 含 3 mm 出血拼版，依目前行程動態編排；線上翻閱、列印與下載都在同一個入口。</p></div></div><div class="btnRow"><a class="primary" href="${esc(url)}">開啟手冊</a>${btn('發佈獨立手冊 HTML','TF.publishBook()','border')}</div><h3 style="margin:18px 0 4px">編輯每日主題</h3><p style="margin:0 0 10px">手冊每日頁的標題，例如「南阿蘇 → 高千穗」。點一天修改，留空回復自動標題。</p><div class="bookOpts">${Array.from({length:b.days},(_,i)=>btn('DAY '+String(i+1).padStart(2,'0')+' 主題','TF.dayTheme('+i+')','border')).join('')}</div></div>`;
+    return `<div class="bookStudio noprint"><div class="tf-cover-entry"><div class="tf-print-cover">${sharedCover(b)}</div><div><h2>旅行手冊</h2><p>依目前行程動態編排，同一入口分「線上閱讀版」與「A4 拼版印刷版」兩種用途。</p></div></div><div class="btnRow"><a class="primary" href="${esc(url)}">開啟手冊（線上閱讀／A4 拼版）</a>${btn('發佈獨立手冊 HTML','TF.publishBook()','border')}</div><h3 style="margin:18px 0 4px">編輯每日主題</h3><p style="margin:0 0 10px">手冊每日頁的標題，例如「南阿蘇 → 高千穗」。點一天修改，留空回復自動標題。</p><div class="bookOpts">${Array.from({length:b.days},(_,i)=>btn('DAY '+String(i+1).padStart(2,'0')+' 主題','TF.dayTheme('+i+')','border')).join('')}</div></div>`;
   }
   function imposeConfirm(){window.open(webUrlWithTheme(T)+'&view=book','_blank')}
   function impose(){imposeConfirm()}
