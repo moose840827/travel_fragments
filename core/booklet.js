@@ -1324,19 +1324,25 @@ function markup(data,back=false){
   const heading=word(title,30,166,sz,'letter-spacing="'+(n<=2?4:1)+'" stroke="#191919" stroke-width="'+(n<=2?1.1:.7)+'" paint-order="stroke"');
   const stamp=custom?'<defs><clipPath id="tf-custom-cover"><polygon points="'+a.polygon+'"/></clipPath></defs><image href="'+E(custom)+'" x="8" y="140" width="402" height="405" preserveAspectRatio="xMidYMid slice" clip-path="url(#tf-custom-cover)"/>':'<g color="'+ink+'">'+a.art+'</g>';
   const labelSize=a.english.length>8?22:27;
+  /* English label runs parallel to the slice lower-right edge (computed per
+     design, not a fixed angle), offset inside the slice. */
+  const pts=a.polygon.split(' ').map(q=>q.split(',').map(Number)),vi=pts.findIndex(q=>q[0]===305&&q[1]===543),pv=pts[vi-1];
+  const eAng=Math.atan2(543-pv[1],305-pv[0]),eDeg=(eAng*180/Math.PI-180).toFixed(1);
+  const eMx=(pv[0]+305)/2,eMy=(pv[1]+543)/2,eNx=Math.sin(eAng),eNy=-Math.cos(eAng);
+  const eX=(eMx-eNx*22).toFixed(1),eY=(eMy-eNy*22).toFixed(1);
   interior=`<path d="M0 0H13V${gapY}H0ZM0 ${gapY2}H13V592H0Z" fill="${ink}"/>
   <path d="M346 47V196" stroke="#191919" stroke-width="2"/>
   ${sub.map((s,i)=>word(s,376,76+i*36,30,'text-anchor="middle"')).join('')}
   <polygon points="${a.polygon}" fill="${ink}"/>${stamp}${heading}
   ${custom?'<path d="M293 541 408 376 399 427 305 543Z" fill="'+ink+'"/>':''}
-  <text x="305" y="516" font-family="${LATIN}" font-size="${labelSize}" font-weight="900" fill="${on}" letter-spacing=".5" transform="rotate(-52 305 516)">${E(a.english)}</text>
-  <rect x="22" y="500" width="270" height="62" fill="#fff"/>
-  <rect x="23" y="501" width="59" height="59" fill="${ink}"/>
-  <text x="52.5" y="540" text-anchor="middle" font-family="${LATIN}" font-size="${vol.length>3?21:32}" font-weight="800" fill="${on}">${E(vol)}</text>
-  <rect x="82" y="501" width="203" height="59" fill="#fff" stroke="#191919" stroke-width="1.7"/>
-  <text x="90" y="523" font-family="${LATIN}" font-weight="800" font-size="${date.length>22?13.5:16}" fill="#191919">${E(date)}</text>
-  <path d="M90 530H277" stroke="#191919" stroke-width="1"/>
-  ${word(Array.from(route).slice(0,15).join(''),90,548,Array.from(route).length>12?11.8:14)}`;
+  <text x="${eX}" y="${eY}" text-anchor="middle" font-family="${LATIN}" font-size="${labelSize}" font-weight="900" fill="${on}" letter-spacing=".5" transform="rotate(${eDeg} ${eX} ${eY})">${E(a.english)}</text>
+  <rect x="14" y="504" width="286" height="74" fill="#fff"/>
+  <rect x="20" y="510" width="62" height="62" fill="${ink}"/>
+  <text x="51" y="552" text-anchor="middle" font-family="${LATIN}" font-size="${vol.length>3?22:34}" font-weight="800" fill="${on}">${E(vol)}</text>
+  <rect x="82" y="510" width="212" height="62" fill="#fff" stroke="#191919" stroke-width="2"/>
+  <text x="92" y="535" font-family="${LATIN}" font-weight="800" font-size="${date.length>22?14.5:17.5}" fill="#191919">${E(date)}</text>
+  <path d="M92 543H284" stroke="#191919" stroke-width="1"/>
+  ${word(Array.from(route).slice(0,15).join(''),92,563,Array.from(route).length>12?13:15.5)}`;
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 592" class="tf-print-cover" width="100%" height="100%" role="img" aria-label="'+E((b.name||title)+(back?' 封底':' 封面'))+'"><rect width="420" height="592" fill="#fff"/>'+interior+'</svg>';
 }
