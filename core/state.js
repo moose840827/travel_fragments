@@ -57,12 +57,46 @@ function favicon(body){
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${ink}"/><text x="32" y="33" font-family="Arial,Helvetica,sans-serif" font-size="${size}" font-weight="800" fill="#ffffff" stroke="rgba(0,0,0,0.18)" stroke-width="1" paint-order="stroke" text-anchor="middle" dominant-baseline="central">${vol}</text></svg>`;
  return 'data:image/svg+xml,'+encodeURIComponent(svg);
 }
+/* iOS home-screen icon: Safari/Chrome on iOS ignore SVG favicons for
+   Add to Home Screen and fall back to the title's first character (旅).
+   They need an opaque 180x180 PNG apple-touch-icon. The snapshot push is
+   UTF-8 only, so the PNG is drawn on canvas at runtime and set as a data
+   URI; every book (incl. new ones) gets its colour+vol automatically. */
+function touchIcon(body){
+ try{
+  const ink=/^#[0-9a-f]{6}$/i.test(body?.ink)?body.ink:'#374151';
+  const vol=String(Math.max(1,Number(body?.vol)||1)).padStart(2,'0');
+  const c=document.createElement('canvas');c.width=c.height=180;
+  const x=c.getContext('2d');x.fillStyle=ink;x.fillRect(0,0,180,180);
+  const lum=parseInt(ink.slice(1,3),16)*0.299+parseInt(ink.slice(3,5),16)*0.587+parseInt(ink.slice(5,7),16)*0.114;
+  x.fillStyle=lum>156?'#162239':'#ffffff';
+  x.font='800 '+(vol.length<=2?96:vol.length===3?72:56)+'px Arial,Helvetica,sans-serif';
+  x.textAlign='center';x.textBaseline='middle';x.fillText(vol,90,94);
+  return c.toDataURL('image/png');
+ }catch{return null}
+}
+function brandTouchIcon(){
+ try{
+  const c=document.createElement('canvas');c.width=c.height=180;
+  const x=c.getContext('2d');x.fillStyle='#faf9f6';x.fillRect(0,0,180,180);
+  const pts=[[2,24],[27,12],[40,2],[53,11],[78,24],[56,19],[42,12],[31,19]],sc=140/80,ox=20,oy=(180-28*sc)/2;
+  x.fillStyle='#111111';x.beginPath();pts.forEach((pt,i)=>i?x.lineTo(ox+pt[0]*sc,oy+pt[1]*sc):x.moveTo(ox+pt[0]*sc,oy+pt[1]*sc));x.closePath();x.fill();
+  return c.toDataURL('image/png');
+ }catch{return null}
+}
+function setTouchIcon(href){
+ if(!href||typeof document==='undefined')return;
+ let link=document.querySelector('link[rel="apple-touch-icon"]');
+ if(!link){link=document.createElement('link');link.rel='apple-touch-icon';link.sizes='180x180';document.head.appendChild(link)}
+ if(link.getAttribute('href')!==href)link.setAttribute('href',href);
+}
 function applyFavicon(body){
  if(!body||typeof document==='undefined')return;
  let link=document.querySelector('link[rel~="icon"]');
  if(!link){link=document.createElement('link');link.rel='icon';document.head.appendChild(link)}
  const href=favicon(body);
  if(link.getAttribute('href')!==href)link.setAttribute('href',href);
+ setTouchIcon(touchIcon(body));
  const meta=document.querySelector('meta[name="theme-color"]');
  const ink=/^#[0-9a-f]{6}$/i.test(body.ink)?body.ink:null;
  if(meta&&ink&&meta.getAttribute('content')!==ink)meta.setAttribute('content',ink);
@@ -82,8 +116,9 @@ function applyBrandFavicon(){
  if(!link){link=document.createElement('link');link.rel='icon';document.head.appendChild(link)}
  const href=brandFavicon();
  if(link.getAttribute('href')!==href)link.setAttribute('href',href);
+ setTouchIcon(brandTouchIcon());
  const meta=document.querySelector('meta[name="theme-color"]');
  if(meta&&meta.getAttribute('content')!=='#faf9f6')meta.setAttribute('content','#faf9f6');
 }
-window.TFState={KEY,load,save,trip,update,migrate,currency,defaultCfg,expenseList,saveExpenses,id,iso,short,fromDay,toDay,clone,favicon,applyFavicon,brandFavicon,applyBrandFavicon};
+window.TFState={KEY,load,save,trip,update,migrate,currency,defaultCfg,expenseList,saveExpenses,id,iso,short,fromDay,toDay,clone,favicon,applyFavicon,brandFavicon,applyBrandFavicon,touchIcon,brandTouchIcon,setTouchIcon};
 })();

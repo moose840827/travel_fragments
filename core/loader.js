@@ -11,7 +11,8 @@ if(window.TFLoader){if(!window.TFTripCatalog)await script('trips/catalog.js');aw
 const [shell,tokens,base,extra,v95,mapCss,mapJs,companion,readerBase,readerExtras,booklet,reader]=await Promise.all(['reader/index.html','styles/tokens.css','styles/reader.css','styles/reader-generic.css','styles/reader-v95.css','assets/vendor/leaflet.css','assets/vendor/leaflet.js','core/companion.js','core/reader-base.js','core/reader-extras.js','core/booklet.js','core/reader.js'].map(text));
 const safeScript=s=>'<script>'+s.replace(/<\/script/gi,'<\\/script')+'</script>';
 const _ink=/^#[0-9a-f]{6}$/i.test(data.body?.ink)?data.body.ink:'#374151',_vol=String(Math.max(1,Number(data.body?.vol)||1)).padStart(2,'0'),_fav='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="'+_ink+'"/><text x="32" y="33" font-family="Arial,Helvetica,sans-serif" font-size="'+(_vol.length<=2?34:_vol.length===3?26:20)+'" font-weight="800" fill="#ffffff" stroke="rgba(0,0,0,0.18)" stroke-width="1" paint-order="stroke" text-anchor="middle" dominant-baseline="central">'+_vol+'</text></svg>');
-return shell.replace('<meta name="theme-color" content="#1641a6">','<meta name="theme-color" content="'+_ink+'"><link rel="icon" href="'+_fav+'">')
+const _touch=window.TFState?.touchIcon?TFState.touchIcon(data.body):null;
+return shell.replace(/<link rel="apple-touch-icon"[^>]*>/,'').replace('<meta name="theme-color" content="#1641a6">','<meta name="theme-color" content="'+_ink+'"><link rel="icon" href="'+_fav+'">'+(_touch?'<link rel="apple-touch-icon" sizes="180x180" href="'+_touch+'">':''))
 .replace('<link rel="stylesheet" href="../styles/tokens.css">',()=>'<style>'+tokens+'</style>')
 .replace('<link rel="stylesheet" href="../styles/reader.css">',()=>'<style>'+mapCss+base+extra+v95+'</style>')
 .replace('<link rel="stylesheet" href="../styles/reader-generic.css">','')
